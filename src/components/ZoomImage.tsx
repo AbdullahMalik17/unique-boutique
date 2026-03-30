@@ -38,10 +38,10 @@ export function ZoomImage({ src, alt }: ZoomImageProps) {
   };
 
   return (
-    <div className="relative w-full">
+    <div className="relative flex justify-center">
       <div
         ref={imgRef}
-        className="relative w-full max-w-[500px] mx-auto overflow-hidden bg-cream cursor-crosshair rounded-sm"
+        className="relative w-full max-w-[400px] overflow-hidden bg-cream cursor-crosshair rounded-sm"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => isZoomed && handleZoomOut()}
         style={{ aspectRatio: '3/4' }}
@@ -49,10 +49,10 @@ export function ZoomImage({ src, alt }: ZoomImageProps) {
         <Image
           src={src}
           alt={alt}
-          width={300}
-          height={400}
-          className="object-cover w-full h-full"
-          sizes="(max-width: 768px) 100vw, 300px"
+          width={400}
+          height={533}
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, 400px"
           priority
         />
 
