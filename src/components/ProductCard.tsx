@@ -20,23 +20,32 @@ export function ProductCard({ product }: ProductCardProps) {
     >
       <Link href={`/product/${product.id}`}>
         <div className="relative aspect-[3/4] overflow-hidden bg-cream rounded-sm mb-4">
-          {/* Placeholder Image - Replace with actual product images */}
-          <div className="absolute inset-0 bg-gradient-to-br from-cream to-ivory flex items-center justify-center">
-            <div className="text-center p-4">
-              <div className="w-24 h-24 mx-auto mb-4 bg-gold/20 rounded-full flex items-center justify-center">
-                <span className="text-4xl">
-                  {product.category === 'gota' && '✨'}
-                  {product.category === 'mukesh' && '💫'}
-                  {product.category === 'karahi' && '⭐'}
-                  {product.category === 'mixed' && '🌟'}
-                </span>
+          {product.images && product.images.length > 0 ? (
+            <Image
+              src={product.images[0]}
+              alt={product.name}
+              fill
+              className="object-cover"
+              sizes="(max-width: 768px) 100vw, 33vw"
+              priority={product.featured}
+            />
+          ) : (
+            <div className="absolute inset-0 bg-gradient-to-br from-cream to-ivory flex items-center justify-center">
+              <div className="text-center p-4">
+                <div className="w-24 h-24 mx-auto mb-4 bg-gold/20 rounded-full flex items-center justify-center">
+                  <span className="text-4xl">
+                    {product.category === 'gota' && '✨'}
+                    {product.category === 'mukesh' && '💫'}
+                    {product.category === 'karahi' && '⭐'}
+                    {product.category === 'mixed' && '🌟'}
+                  </span>
+                </div>
+                <p className="text-xs text-charcoal/60 font-medium">
+                  {product.category.toUpperCase()}
+                </p>
               </div>
-              <p className="text-xs text-charcoal/60 font-medium">
-                {product.category.toUpperCase()}
-              </p>
             </div>
-          </div>
-          
+          )}          
           {/* Overlay on hover */}
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
             <div className="text-center">

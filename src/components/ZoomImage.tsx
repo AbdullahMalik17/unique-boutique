@@ -38,23 +38,23 @@ export function ZoomImage({ src, alt }: ZoomImageProps) {
   };
 
   return (
-    <div className="relative">
+    <div className="relative w-full">
       <div
         ref={imgRef}
-        className="relative aspect-square overflow-hidden bg-cream cursor-crosshair"
+        className="relative w-full max-w-[500px] mx-auto overflow-hidden bg-cream cursor-crosshair rounded-sm"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => isZoomed && handleZoomOut()}
+        style={{ aspectRatio: '3/4' }}
       >
-        {/* Placeholder for product image */}
-        <div className="absolute inset-0 bg-gradient-to-br from-cream to-ivory flex items-center justify-center">
-          <div className="text-center p-8">
-            <div className="w-32 h-32 mx-auto mb-4 bg-gold/20 rounded-full flex items-center justify-center">
-              <span className="text-6xl">👗</span>
-            </div>
-            <p className="text-sm text-charcoal/60 font-medium">Product Image</p>
-            <p className="text-xs text-gray-500 mt-2">Upload your product photo</p>
-          </div>
-        </div>
+        <Image
+          src={src}
+          alt={alt}
+          width={300}
+          height={400}
+          className="object-cover w-full h-full"
+          sizes="(max-width: 768px) 100vw, 300px"
+          priority
+        />
 
         {/* Zoom overlay effect */}
         {isZoomed && (
@@ -66,6 +66,7 @@ export function ZoomImage({ src, alt }: ZoomImageProps) {
               backgroundImage: `url(${src})`,
               backgroundSize: `${scale * 100}%`,
               backgroundPosition: `${position.x}% ${position.y}%`,
+              backgroundRepeat: 'no-repeat',
             }}
           />
         )}

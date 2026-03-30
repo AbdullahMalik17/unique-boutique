@@ -80,11 +80,11 @@ export function Footer() {
               </li>
               <li className="flex items-center space-x-2">
                 <Phone className="w-4 h-4 text-gold" />
-                <span>+92 300 1234567</span>
+                <span>0323 0723602</span>
               </li>
               <li className="flex items-center space-x-2">
                 <Mail className="w-4 h-4 text-gold" />
-                <span>hello@uniqueboutique.pk</span>
+                <span>uniqueboutique.pk@gmail.com</span>
               </li>
             </ul>
 
@@ -93,7 +93,7 @@ export function Footer() {
               <a href="#" className="text-gray-300 hover:text-gold transition-colors">
                 <Facebook className="w-5 h-5" />
               </a>
-              <a href="#" className="text-gray-300 hover:text-gold transition-colors">
+              <a href="https://www.instagram.com/uni.queboutique1/" target="_blank" rel="noopener noreferrer" className="text-gray-300 hover:text-gold transition-colors">
                 <Instagram className="w-5 h-5" />
               </a>
               <a href="#" className="text-gray-300 hover:text-gold transition-colors">

@@ -2,6 +2,8 @@
 
 import { motion } from 'framer-motion';
 import { Heart, MapPin, Award, Users, Sparkles, Clock } from 'lucide-react';
+import { products } from '@/data/products';
+import { ProductCard } from '@/components/ProductCard';
 
 export default function OurCraftPage() {
   return (
@@ -146,21 +148,21 @@ export default function OurCraftPage() {
                 icon: '✨',
                 name: 'Gota Work',
                 description: 'An ancient art form where gold and silver ribbons are meticulously appliquéd onto fabric to create stunning patterns. Our artisans skillfully cut, fold, and stitch each piece of gota, creating designs that shimmer with royal elegance.',
-                time: '15-20 hours per piece',
+                time: '20 to 30 days per piece',
                 difficulty: 'Advanced',
               },
               {
                 icon: '💫',
                 name: 'Mukesh Work',
                 description: 'A delicate technique using fine metal threads to create intricate embroidery patterns. The mukesh threads are woven through the fabric with precision, resulting in designs that catch light beautifully and add sophistication to any garment.',
-                time: '20-30 hours per piece',
+                time: '30 to 60 days per piece',
                 difficulty: 'Expert',
               },
               {
                 icon: '⭐',
                 name: 'Karahi Work',
                 description: 'A raised embroidery technique that creates dimensional patterns using metallic threads. The karahi method involves building up layers of stitching to create texture and depth, resulting in truly three-dimensional artwork.',
-                time: '18-25 hours per piece',
+                time: '15 to 25 per piece',
                 difficulty: 'Advanced',
               },
             ].map((technique, index) => (
@@ -268,6 +270,35 @@ export default function OurCraftPage() {
                   <p className="text-gray-600 text-sm">{item.description}</p>
                 </div>
               </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Craft Products */}
+      <section className="py-20 bg-cream">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-12"
+          >
+            <span className="text-gold font-medium text-sm tracking-widest uppercase">
+              Craft Showcase
+            </span>
+            <h2 className="text-4xl md:text-5xl font-serif font-bold text-charcoal mt-2 mb-4">
+              Highlights from Our Artisan Collection
+            </h2>
+            <p className="text-gray-600 max-w-2xl mx-auto">
+              Curated selection of handcrafted outfits with real rates and detailed craft descriptions.
+            </p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {products.slice(0, 6).map((product) => (
+              <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </div>

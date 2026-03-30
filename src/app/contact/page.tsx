@@ -168,8 +168,8 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-serif font-semibold text-charcoal mb-1">Email</h3>
-                  <a href="mailto:hello@uniqueboutique.pk" className="text-gray-600 hover:text-gold transition-colors">
-                    hello@uniqueboutique.pk
+                  <a href="mailto:uniqueboutique.pk@gmail.com" className="text-gray-600 hover:text-gold transition-colors">
+                    uniqueboutique.pk@gmail.com
                   </a>
                   <p className="text-sm text-gray-500 mt-1">For general inquiries</p>
                 </div>
@@ -181,8 +181,8 @@ export default function ContactPage() {
                 </div>
                 <div>
                   <h3 className="font-serif font-semibold text-charcoal mb-1">Phone / WhatsApp</h3>
-                  <a href="tel:+923001234567" className="text-gray-600 hover:text-gold transition-colors">
-                    +92 300 1234567
+                  <a href="tel:03230723602" className="text-gray-600 hover:text-gold transition-colors">
+                    0323 0723602
                   </a>
                   <p className="text-sm text-gray-500 mt-1">Mon - Sat, 10 AM - 7 PM PKT</p>
                 </div>
@@ -222,7 +222,7 @@ export default function ContactPage() {
                 during business hours.
               </p>
               <a
-                href="https://wa.me/923001234567"
+                href="https://wa.me/923230723602"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block bg-white text-green-600 font-medium px-6 py-3 rounded-md hover:bg-green-50 transition-colors"

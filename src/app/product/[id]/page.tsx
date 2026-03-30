@@ -2,16 +2,21 @@
 
 import { useState } from 'react';
 import { useParams } from 'next/navigation';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Heart, Share2, Check, Truck, RotateCcw } from 'lucide-react';
-import { products } from '@/data/products';
+import { ShoppingBag, Heart, Share2, Check, Truck, RotateCcw, Tag } from 'lucide-react';
+import { getProductById } from '@/data/products';
 import { Button } from '@/components/ui/Button';
 import { ZoomImage } from '@/components/ZoomImage';
+
+function capitalize(str: string) {
+  return str.charAt(0).toUpperCase() + str.slice(1);
+}
 
 export default function ProductPage() {
   const params = useParams();
   const productId = params.id as string;
-  const product = products.find(p => p.id === productId);
+  const product = getProductById(productId);
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -67,11 +72,13 @@ export default function ProductPage() {
                     selectedImage === index ? 'border-gold' : 'border-transparent'
                   }`}
                 >
-                  <div className="w-full h-full bg-cream flex items-center justify-center">
-                    <span className="text-2xl">
-                      {index === 0 ? '👗' : '✨'}
-                    </span>
-                  </div>
+                  <Image
+                    src={image}
+                    alt={`${product.name} - View ${index + 1}`}
+                    fill
+                    className="object-cover"
+                    sizes="80px"
+                  />
                 </button>
               ))}
             </div>
@@ -121,9 +128,45 @@ export default function ProductPage() {
                 </div>
                 <div>
                   <p className="text-sm text-gray-500">Work Type</p>
-                  <p className="font-medium text-charcoal capitalize">{product.category} Embroidery</p>
+                  <p className="font-medium text-charcoal">{product.workType || `${capitalize(product.category)} Embroidery`}</p>
                 </div>
               </div>
+
+              {product.color && (
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-cream rounded-full flex items-center justify-center">
+                    <span className="text-lg">🎨</span>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Color</p>
+                    <p className="font-medium text-charcoal">{product.color}</p>
+                  </div>
+                </div>
+              )}
+
+              {product.size && (
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-cream rounded-full flex items-center justify-center">
+                    <span className="text-lg">📏</span>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Size</p>
+                    <p className="font-medium text-charcoal">{product.size}</p>
+                  </div>
+                </div>
+              )}
+
+              {product.occasion && (
+                <div className="flex items-center space-x-3">
+                  <div className="w-10 h-10 bg-cream rounded-full flex items-center justify-center">
+                    <span className="text-lg">🎉</span>
+                  </div>
+                  <div>
+                    <p className="text-sm text-gray-500">Occasion</p>
+                    <p className="font-medium text-charcoal">{product.occasion}</p>
+                  </div>
+                </div>
+              )}
 
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-cream rounded-full flex items-center justify-center">
@@ -198,6 +241,41 @@ export default function ProductPage() {
                     <Share2 className="w-5 h-5" />
                   </Button>
                 </div>
+              </div>
+            )}
+
+            {/* Extra Details */}
+            {(product.designNumber || product.collection || product.dispatchTime) && (
+              <div className="border-t pt-6 space-y-4">
+                {product.designNumber && (
+                  <div className="flex items-center space-x-3">
+                    <Tag className="w-5 h-5 text-gold" />
+                    <div>
+                      <p className="text-sm text-gray-500">Design Number</p>
+                      <p className="font-medium text-charcoal">{product.designNumber}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {product.collection && (
+                  <div className="flex items-center space-x-3">
+                    <Tag className="w-5 h-5 text-gold" />
+                    <div>
+                      <p className="text-sm text-gray-500">Collection</p>
+                      <p className="font-medium text-charcoal">{product.collection}</p>
+                    </div>
+                  </div>
+                )}
+                
+                {product.dispatchTime && (
+                  <div className="flex items-center space-x-3">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <div>
+                      <p className="text-sm text-gray-500">Dispatch Time</p>
+                      <p className="font-medium text-charcoal">{product.dispatchTime}</p>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
 
