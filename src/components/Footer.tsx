@@ -36,6 +36,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/orders/track" className="text-gray-300 hover:text-gold transition-colors">
+                  Track Your Order
+                </Link>
+              </li>
+              <li>
                 <Link href="/shipping" className="text-gray-300 hover:text-gold transition-colors">
                   Shipping Info
                 </Link>

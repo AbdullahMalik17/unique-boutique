@@ -4,10 +4,11 @@ import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Heart, Share2, Check, Truck, RotateCcw, Tag } from 'lucide-react';
+import { ShoppingBag, Heart, Share2, Check, Truck, RotateCcw, Tag, Minus, Plus } from 'lucide-react';
 import { getProductById } from '@/data/products';
 import { Button } from '@/components/ui/Button';
 import { ZoomImage } from '@/components/ZoomImage';
+import { useCart } from '@/contexts/CartContext';
 
 function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
@@ -17,6 +18,7 @@ export default function ProductPage() {
   const params = useParams();
   const productId = params.id as string;
   const product = getProductById(productId);
+  const { addToCart } = useCart();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -35,12 +37,104 @@ export default function ProductPage() {
   }
 
   const handleAddToCart = () => {
+    addToCart(product, quantity);
     setAddedToCart(true);
     setTimeout(() => setAddedToCart(false), 2000);
   };
 
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": product.name,
+    "image": product.images.map(img => `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}${img}`),
+    "description": product.description,
+    "sku": product.designNumber || product.id,
+    "brand": {
+      "@type": "Brand",
+      "name": "Unique Boutique"
+    },
+    "offers": {
+      "@type": "Offer",
+      "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/product/${product.id}`,
+      "priceCurrency": "PKR",
+      "price": product.price,
+      "availability": product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      "itemCondition": "https://schema.org/NewCondition",
+      "seller": {
+        "@type": "Organization",
+        "name": "Unique Boutique"
+      }
+    },
+    "category": product.category,
+    "material": product.fabric,
+    "color": product.color,
+    "size": product.size,
+    "additionalProperty": [
+      {
+        "@type": "PropertyValue",
+        "name": "Work Type",
+        "value": product.workType || capitalize(product.category)
+      },
+      {
+        "@type": "PropertyValue",
+        "name": "Occasion",
+        "value": product.occasion
+      },
+      {
+        "@type": "PropertyValue",
+        "name": "Collection",
+        "value": product.collection
+      },
+      {
+        "@type": "PropertyValue",
+        "name": "Made In",
+        "value": product.madeIn
+      },
+      {
+        "@type": "PropertyValue",
+        "name": "Dispatch Time",
+        "value": product.dispatchTime
+      }
+    ]
+  };
+
+  const breadcrumbSchema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Shop",
+        "item": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/shop`
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": product.name,
+        "item": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/product/${product.id}`
+      }
+    ]
+  };
+
   return (
     <main className="min-h-screen pt-20 pb-20">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+        />
+      </head>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="py-4 text-sm">
@@ -202,15 +296,17 @@ export default function ProductPage() {
                     <button
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       className="px-4 py-2 text-charcoal hover:bg-cream transition-colors"
+                      aria-label="Decrease quantity"
                     >
-                      -
+                      <Minus className="w-4 h-4" />
                     </button>
-                    <span className="px-6 py-2 font-medium text-charcoal">{quantity}</span>
+                    <span className="px-6 py-2 font-medium text-charcoal min-w-[3rem] text-center">{quantity}</span>
                     <button
                       onClick={() => setQuantity(quantity + 1)}
                       className="px-4 py-2 text-charcoal hover:bg-cream transition-colors"
+                      aria-label="Increase quantity"
                     >
-                      +
+                      <Plus className="w-4 h-4" />
                     </button>
                   </div>
                 </div>

@@ -6,11 +6,13 @@ import { usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ShoppingBag } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useCart } from '@/contexts/CartContext';
 
 export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const { itemCount } = useCart();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -64,9 +66,11 @@ export function Header() {
           <div className="flex items-center space-x-4">
             <Link href="/cart" className="relative p-2 text-charcoal hover:text-gold transition-colors">
               <ShoppingBag className="w-6 h-6" />
-              <span className="absolute -top-1 -right-1 bg-gold text-ivory text-xs w-5 h-5 rounded-full flex items-center justify-center">
-                0
-              </span>
+              {itemCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-gold text-ivory text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                  {itemCount}
+                </span>
+              )}
             </Link>
 
             {/* Mobile Menu Button */}

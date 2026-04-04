@@ -1,22 +1,84 @@
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { CartProvider } from "@/contexts/CartContext";
 import "./globals.css";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk";
+
 export const metadata: Metadata = {
-  title: "Unique Boutique | Handcrafted Gota, Mukesh & Karahi Embroidery",
-  description: "Exquisite hand-embroidered traditional clothing from Bahawalpur. Shop authentic Gota work, Mukesh embroidery, and Karahi craftsmanship online.",
-  keywords: ["gota work", "mukesh embroidery", "karahi work", "Pakistani traditional clothing", "handcrafted embroidery", "Bahawalpur crafts"],
-  authors: [{ name: "Unique Boutique" }],
+  title: {
+    default: "Unique Boutique | Handcrafted Gota, Mukesh & Karahi Embroidery Bahawalpur",
+    template: "%s | Unique Boutique",
+  },
+  description: "Exquisite hand-embroidered traditional Pakistani clothing from Bahawalpur. Shop authentic Gota work, Mukesh embroidery, and Karahi craftsmanship. Premium tissue silk, chiffon & silk suits with intricate metallic embroidery. Nationwide delivery.",
+  keywords: [
+    "gota work pakistan",
+    "mukesh embroidery",
+    "karahi work",
+    "pakistani traditional clothing",
+    "handcrafted embroidery",
+    "bahawalpur crafts",
+    "bridal suits pakistan",
+    "formal wear pakistan",
+    "tissue silk suits",
+    "chiffon embroidery",
+    "metallic thread work",
+    "pakistani wedding outfits",
+    "designer suits bahawalpur",
+    "handmade embroidery pakistan",
+    "luxury pret pakistan",
+  ],
+  authors: [{ name: "Unique Boutique", url: SITE_URL }],
+  creator: "Unique Boutique",
+  publisher: "Unique Boutique",
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: SITE_URL,
+  },
   openGraph: {
-    title: "Unique Boutique | Traditional Embroidery Art",
-    description: "Handcrafted Gota, Mukesh & Karahi embroidery from Bahawalpur",
     type: "website",
     locale: "en_PK",
+    url: SITE_URL,
+    title: "Unique Boutique | Traditional Embroidery Art",
+    description: "Handcrafted Gota, Mukesh & Karahi embroidery from Bahawalpur. Premium Pakistani traditional clothing with intricate metallic embroidery.",
+    siteName: "Unique Boutique",
+    images: [
+      {
+        url: `${SITE_URL}/og-image.jpg`,
+        width: 1200,
+        height: 630,
+        alt: "Unique Boutique - Handcrafted Traditional Embroidery",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Unique Boutique | Handcrafted Traditional Embroidery",
+    description: "Exquisite hand-embroidered traditional Pakistani clothing from Bahawalpur",
+    images: [`${SITE_URL}/twitter-image.jpg`],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
+  verification: {
+    // Add your verification codes here when available
+    // google: 'your-google-verification-code',
+    // yandex: 'your-yandex-verification-code',
   },
   icons: {
-    icon: '/data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">✨</text></svg>',
+    icon: '/favicon.ico',
+    apple: '/apple-icon.png',
   },
+  category: "Shopping & Retail",
 };
 
 export default function RootLayout({
@@ -24,12 +86,60 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "Unique Boutique",
+    "url": SITE_URL,
+    "description": "Handcrafted traditional Pakistani clothing with Gota, Mukesh & Karahi embroidery",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Bahawalpur",
+      "addressCountry": "PK"
+    },
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "telephone": "+92-323-0723602",
+      "contactType": "Customer Service",
+      "email": "uniqueboutique.pk@gmail.com"
+    },
+    "sameAs": [
+      "https://www.instagram.com/uni.queboutique1/"
+    ],
+    "logo": `${SITE_URL}/logo.png`
+  };
+
+  const websiteSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Unique Boutique",
+    "url": SITE_URL,
+    "description": "Handcrafted Gota, Mukesh & Karahi embroidery from Bahawalpur",
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": `${SITE_URL}/shop?q={search_term_string}`,
+      "query-input": "required name=search_term_string"
+    }
+  };
+
   return (
     <html lang="en">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
+        />
+      </head>
       <body className="antialiased bg-ivory">
-        <Header />
-        {children}
-        <Footer />
+        <CartProvider>
+          <Header />
+          {children}
+          <Footer />
+        </CartProvider>
       </body>
     </html>
   );

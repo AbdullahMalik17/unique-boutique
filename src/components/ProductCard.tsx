@@ -4,13 +4,25 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { Product } from '@/data/products';
-import { ShoppingCart } from 'lucide-react';
+import { ShoppingCart, Check } from 'lucide-react';
+import { useCart } from '@/contexts/CartContext';
+import { useState } from 'react';
 
 interface ProductCardProps {
   product: Product;
 }
 
 export function ProductCard({ product }: ProductCardProps) {
+  const { addToCart } = useCart();
+  const [isAdded, setIsAdded] = useState(false);
+
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(product, 1);
+    setIsAdded(true);
+    setTimeout(() => setIsAdded(false), 2000);
+  };
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -83,8 +95,12 @@ export function ProductCard({ product }: ProductCardProps) {
               PKR {product.price.toLocaleString()}
             </span>
             {product.inStock && (
-              <button className="p-2 text-charcoal hover:text-gold transition-colors">
-                <ShoppingCart className="w-5 h-5" />
+              <button 
+                onClick={handleAddToCart}
+                className={`p-2 transition-colors rounded-full ${isAdded ? 'text-green-600 bg-green-50' : 'text-charcoal hover:text-gold hover:bg-gold/10'}`}
+                title="Add to Cart"
+              >
+                {isAdded ? <Check className="w-5 h-5" /> : <ShoppingCart className="w-5 h-5" />}
               </button>
             )}
           </div>

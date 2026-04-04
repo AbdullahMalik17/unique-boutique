@@ -14,6 +14,34 @@ export default function ContactPage() {
   });
   const [submitted, setSubmitted] = useState(false);
 
+  const localBusinessSchema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "Unique Boutique",
+    "image": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/logo.png`,
+    "telephone": "+92-323-0723602",
+    "email": "uniqueboutique.pk@gmail.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Bahawalpur",
+      "addressRegion": "Punjab",
+      "addressCountry": "PK"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        "opens": "10:00",
+        "closes": "19:00"
+      }
+    ],
+    "priceRange": "PKR",
+    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk",
+    "sameAs": [
+      "https://www.instagram.com/uni.queboutique1/"
+    ]
+  };
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
@@ -30,6 +58,12 @@ export default function ContactPage() {
 
   return (
     <main className="min-h-screen pt-20 pb-20 bg-ivory">
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+        />
+      </head>
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-cream to-ivory py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
