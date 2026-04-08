@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
+import GeminiNanoPanel from "@/components/GeminiNanoPanel";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk";
@@ -139,6 +140,7 @@ export default function RootLayout({
           <Header />
           {children}
           <Footer />
+          <GeminiNanoPanel />
         </CartProvider>
       </body>
     </html>

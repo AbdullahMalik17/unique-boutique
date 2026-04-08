@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Clock, Send, MessageCircle } from 'lucide-react';
+import { Mail, Phone, MapPin, Clock, Send, MessageCircle, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function ContactPage() {
@@ -12,7 +12,9 @@ export default function ContactPage() {
     subject: '',
     message: '',
   });
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const localBusinessSchema = {
     "@context": "https://schema.org",
@@ -42,18 +44,45 @@ export default function ContactPage() {
     ]
   };
 
+  const [lastSubmission, setLastSubmission] = useState({ name: '', subject: '' });
+
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
+    if (error) setError(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    setTimeout(() => {
-      setSubmitted(false);
+    setIsSubmitting(true);
+    setError(null);
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(formData),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Something went wrong. Please try again.');
+      }
+
+      setLastSubmission({ name: formData.name, subject: formData.subject });
+      setSubmitted(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
-    }, 3000);
+      
+      // Scroll to top of form
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -102,17 +131,43 @@ export default function ContactPage() {
               {submitted ? (
                 <div className="text-center py-12">
                   <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
-                    <Send className="w-8 h-8 text-green-600" />
+                    <CheckCircle2 className="w-8 h-8 text-green-600" />
                   </div>
                   <h3 className="text-xl font-serif font-semibold text-charcoal mb-2">
-                    Message Sent!
+                    Message Sent Successfully!
                   </h3>
-                  <p className="text-gray-600">
-                    We'll get back to you within 24 hours.
+                  <p className="text-gray-600 mb-6">
+                    Thank you for reaching out. We have received your message and will get back to you within 24 hours.
                   </p>
+                  
+                  <div className="space-y-3">
+                    <a
+                      href={`https://wa.me/923230723602?text=${encodeURIComponent(`Hi Unique Boutique! My name is ${lastSubmission.name}. I just sent a message via your website regarding "${lastSubmission.subject}".`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center justify-center w-full bg-green-500 text-white font-medium px-6 py-3 rounded-md hover:bg-green-600 transition-colors"
+                    >
+                      <MessageCircle className="w-5 h-5 mr-2" />
+                      Notify us on WhatsApp
+                    </a>
+                    
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setSubmitted(false)}
+                      className="w-full"
+                    >
+                      Send another message
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
+                  {error && (
+                    <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm flex items-start gap-2">
+                      <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                      {error}
+                    </div>
+                  )}
                   <div>
                     <label className="block text-sm font-medium text-charcoal mb-2">
                       Your Name
@@ -125,6 +180,7 @@ export default function ContactPage() {
                       className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
                       placeholder="Ali Khan"
                       required
+                      disabled={isSubmitting}
                     />
                   </div>
                   <div>
@@ -139,6 +195,7 @@ export default function ContactPage() {
                       className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
                       placeholder="ali@example.com"
                       required
+                      disabled={isSubmitting}
                     />
                   </div>
                   <div>
@@ -153,6 +210,7 @@ export default function ContactPage() {
                       className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
                       placeholder="Order Inquiry"
                       required
+                      disabled={isSubmitting}
                     />
                   </div>
                   <div>
@@ -167,11 +225,27 @@ export default function ContactPage() {
                       className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
                       placeholder="How can we help you?"
                       required
+                      disabled={isSubmitting}
                     />
                   </div>
-                  <Button type="submit" variant="primary" size="lg" className="w-full">
-                    <Send className="w-5 h-5 mr-2" />
-                    Send Message
+                  <Button 
+                    type="submit" 
+                    variant="primary" 
+                    size="lg" 
+                    className="w-full"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <RefreshCw className="w-5 h-5 mr-2 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-5 h-5 mr-2" />
+                        Send Message
+                      </>
+                    )}
                   </Button>
                 </form>
               )}
