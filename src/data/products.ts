@@ -179,28 +179,6 @@ export const products: Product[] = [
     dispatchTime: '2 months',
   },
 
-  // IMAGE 10
-  {
-    id: '8',
-    name: 'Product 10 - Add Name',
-    price: 0,
-    category: 'gota',
-    fabric: 'Add fabric type',
-    description: 'Add description here',
-    careInstructions: 'Add care instructions',
-    images: ['/products/image10.png'],
-    inStock: true,
-    featured: false,
-    designNumber: '',
-    workType: '',
-    color: '',
-    size: '',
-    occasion: '',
-    collection: '',
-    madeIn: 'Bahawalpur',
-    dispatchTime: '2-3 business days',
-  },
-
   // IMAGE 11
   {
     id: '9',

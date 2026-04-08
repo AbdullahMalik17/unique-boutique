@@ -2,8 +2,9 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Sparkles, X, Loader2, ShoppingBag, ChevronDown, ChevronUp } from 'lucide-react';
+import { Send, Sparkles, X, Loader2, ShoppingBag, ChevronDown, ChevronUp, Check, Plus } from 'lucide-react';
 import Link from 'next/link';
+import { useCart } from '@/contexts/CartContext';
 
 interface Message {
   id: string;
@@ -20,6 +21,7 @@ interface StylingAssistantProps {
 }
 
 export default function StylingAssistant({ isOpen, onClose }: StylingAssistantProps) {
+  const { addToCart } = useCart();
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -32,9 +34,27 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
     season: '',
     preferences: '',
   });
+  const [sessionPreferences, setSessionPreferences] = useState<string[]>([]);
   const [expandedMessage, setExpandedMessage] = useState<string | null>(null);
+  const [addedToCart, setAddedToCart] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleAddToCart = (product: any) => {
+    addToCart(product);
+    setAddedToCart(product.id);
+    setTimeout(() => setAddedToCart(null), 2000);
+  };
+
+  const handleAddEnsembleToCart = (products: any[]) => {
+    products.forEach((match) => {
+      if (match.bestMatch) {
+        addToCart(match.bestMatch.product);
+      }
+    });
+    setAddedToCart('ensemble');
+    setTimeout(() => setAddedToCart(null), 2000);
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -51,7 +71,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
           id: 'welcome',
           role: 'assistant',
           content:
-            "👋 Hello! I'm your personal AI styling assistant. I'll help you find the perfect outfit for any occasion within your budget. Let's get started!\n\nWhat occasion or ceremony are you dressing for?",
+            "✨ Assalam-o-Alaikum! Welcome to Unique Boutique. I am your Lead Stylist, here to help you discover the perfect handcrafted masterpiece from Bahawalpur.\n\nTo begin our styling consultation, may I ask which exquisite ceremony or occasion you are preparing for? (e.g., Barat, Mehndi, Walima, or a grand festive event)",
           timestamp: new Date(),
         },
       ]);
@@ -104,7 +124,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
         {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: `Great! ${userInput} sounds wonderful. What's your budget for this outfit? (Please enter amount in PKR)`,
+          content: `A ${userInput} is a beautiful choice! To help me curate the most exquisite look for you, what is your intended investment (budget) for this ensemble? (Please enter the amount in PKR)`,
           timestamp: new Date(),
         },
       ]);
@@ -116,7 +136,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
           {
             id: (Date.now() + 1).toString(),
             role: 'assistant',
-            content: 'Please enter a valid budget amount.',
+            content: 'Please enter a valid investment amount.',
             timestamp: new Date(),
           },
         ]);
@@ -128,7 +148,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
         {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: 'Perfect! Do you have a gender preference? (e.g., mens, womens, unisex, or prefer not to say)',
+          content: 'Excellent. Should we focus on womenswear, menswear, or a specialized ensemble?',
           timestamp: new Date(),
         },
       ]);
@@ -139,7 +159,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
         {
           id: (Date.now() + 1).toString(),
           role: 'assistant',
-          content: 'What style do you prefer? (e.g., traditional, modern, minimalist, bold, elegant)',
+          content: 'Finally, which aesthetic calls to you most—traditional heritage (rivayati), modern minimalist, or bold royal elegance?',
           timestamp: new Date(),
         },
       ]);
@@ -195,7 +215,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
           recommendations: recommendations.recommendations,
           budget: parseFloat(formData.budget),
           ceremony: formData.ceremony,
-          preferences: formData.style,
+          preferences: `${formData.style}${sessionPreferences.length > 0 ? `, ${sessionPreferences.join(', ')}` : ''}`,
         },
       }),
     });
@@ -219,6 +239,13 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
   };
 
   const handleFollowUpMessage = async (userInput: string) => {
+    // Detect preferences in follow-up (Simple memory implementation)
+    const preferencesKeywords = ['red', 'maroon', 'gold', 'silver', 'white', 'black', 'blue', 'green', 'pink', 'peach', 'cream', 'ivory', 'silk', 'chiffon', 'raw silk', 'gota', 'mukesh'];
+    const mentionedPrefs = preferencesKeywords.filter(pref => userInput.toLowerCase().includes(pref));
+    if (mentionedPrefs.length > 0) {
+      setSessionPreferences(prev => [...new Set([...prev, ...mentionedPrefs])]);
+    }
+
     const conversationHistory = messages.map((m) => ({
       role: m.role,
       content: m.content,
@@ -231,7 +258,9 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
         type: 'continue_conversation',
         data: {
           conversationHistory,
-          userMessage: userInput,
+          userMessage: sessionPreferences.length > 0 
+            ? `${userInput} (Memory of my preferences: ${sessionPreferences.join(', ')})`
+            : userInput,
         },
       }),
     });
@@ -335,9 +364,29 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
                       <span className="text-purple-300 font-semibold">
                         PKR {match.bestMatch.product.price.toLocaleString()}
                       </span>
-                      <span className="text-xs text-purple-200 underline">
-                        View Details →
-                      </span>
+                      <div className="flex gap-2">
+                        <button
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            handleAddToCart(match.bestMatch.product);
+                          }}
+                          className={`p-1.5 rounded-full transition-colors ${
+                            addedToCart === match.bestMatch.product.id
+                              ? 'bg-green-500 text-white'
+                              : 'bg-purple-600/50 hover:bg-purple-600 text-purple-100'
+                          }`}
+                        >
+                          {addedToCart === match.bestMatch.product.id ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <Plus className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                        <span className="text-xs text-purple-200 underline flex items-center">
+                          View Details →
+                        </span>
+                      </div>
                     </div>
                   </Link>
                 ) : (
@@ -351,12 +400,32 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
 
             {recommendations.totalEstimatedCost && (
               <div className="mt-3 p-3 bg-purple-900/40 rounded-lg border border-purple-500/30">
-                <div className="flex justify-between items-center text-sm">
+                <div className="flex justify-between items-center text-sm mb-3">
                   <span className="text-gray-300">Total Estimated Cost:</span>
                   <span className="text-white font-bold">
                     PKR {recommendations.totalEstimatedCost.toLocaleString()}
                   </span>
                 </div>
+
+                <button
+                  onClick={() => handleAddEnsembleToCart(matchedProducts)}
+                  className={`w-full py-2 rounded-lg flex items-center justify-center gap-2 text-sm font-bold transition-all ${
+                    addedToCart === 'ensemble'
+                      ? 'bg-green-600 text-white'
+                      : 'bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg'
+                  }`}
+                >
+                  {addedToCart === 'ensemble' ? (
+                    <>
+                      <Check className="w-4 h-4" /> Added to Collection
+                    </>
+                  ) : (
+                    <>
+                      <ShoppingBag className="w-4 h-4" /> Add Entire Ensemble to Cart
+                    </>
+                  )}
+                </button>
+
                 {recommendations.budgetUtilization && (
                   <div className="mt-2">
                     <div className="flex justify-between text-xs text-gray-400 mb-1">
@@ -452,7 +521,7 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
               <div className="bg-gray-800/80 rounded-xl p-4 border border-purple-500/20">
                 <div className="flex items-center gap-2 text-purple-300">
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span className="text-sm">Thinking...</span>
+                  <span className="text-sm italic font-serif">Curating your exquisite look...</span>
                 </div>
               </div>
             </motion.div>
@@ -472,8 +541,8 @@ export default function StylingAssistant({ isOpen, onClose }: StylingAssistantPr
               onKeyPress={(e) => e.key === 'Enter' && handleSend()}
               placeholder={
                 step === 'collecting'
-                  ? 'Type your answer...'
-                  : 'Ask a follow-up question...'
+                  ? 'Share your thoughts...'
+                  : 'Ask your stylist anything...'
               }
               disabled={isLoading}
               className="flex-1 bg-gray-800 border border-purple-500/30 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:border-purple-500"

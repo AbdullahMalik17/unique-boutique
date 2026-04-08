@@ -52,3 +52,6 @@ public/uploads/**
 # Images (optional - uncomment if you don't want to track product images)
 # public/products/*.jpg
 # public/products/*.png
+
+# Gemini
+.gemini/
