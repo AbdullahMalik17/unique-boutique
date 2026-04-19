@@ -41,7 +41,7 @@ export function Header() {
         <div className="flex items-center justify-between h-20">
           {/* Logo */}
           <Link href="/" className="flex-shrink-0">
-            <h1 className="text-2xl md:text-3xl font-serif font-bold text-charcoal">
+            <h1 className="text-xl sm:text-2xl md:text-3xl font-serif font-bold text-charcoal">
               Unique<span className="text-gold">Boutique</span>
             </h1>
           </Link>

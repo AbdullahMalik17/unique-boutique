@@ -23,6 +23,7 @@ class APIKeyRotation {
 
   private initializeKeys() {
     const keyNames = [
+      'GEMINI_API_KEY',
       'GEMINI_API_KEY_1',
       'GEMINI_API_KEY_2',
       'GEMINI_API_KEY_3',
@@ -30,12 +31,15 @@ class APIKeyRotation {
 
     for (const name of keyNames) {
       const keyValue = process.env[name];
-      if (keyValue && keyValue !== `your-gemini-api-key-${name.slice(-1)}`) {
-        this.keys.push({
-          key: keyValue,
-          isActive: true,
-          failureCount: 0,
-        });
+      if (keyValue && keyValue !== `your-gemini-api-key-${name.slice(-1)}` && keyValue !== 'your_gemini_key_here') {
+        // Avoid duplicates if GEMINI_API_KEY is the same as GEMINI_API_KEY_1
+        if (!this.keys.find(k => k.key === keyValue)) {
+          this.keys.push({
+            key: keyValue,
+            isActive: true,
+            failureCount: 0,
+          });
+        }
       }
     }
 

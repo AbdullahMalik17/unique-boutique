@@ -54,18 +54,18 @@ export default function GeminiNanoPanel() {
       >
         <button
           onClick={() => setIsOpen(true)}
-          className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white p-4 rounded-full shadow-2xl flex items-center gap-2 group transition-all border-2 border-white/20"
+          className="bg-charcoal hover:bg-deep-charcoal text-gold p-3 sm:p-4 rounded-full shadow-2xl flex items-center gap-2 group transition-all border-2 border-gold/20"
         >
-          <Sparkles className="w-6 h-6" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap font-medium text-sm">
+          <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
+          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap font-serif font-bold text-[10px] sm:text-xs uppercase tracking-widest">
             AI Shopkeeper
           </span>
         </button>
         
         {/* Pulse animation */}
         <motion.div
-          className="absolute inset-0 rounded-full bg-purple-500"
-          animate={{ scale: [1, 1.5, 1], opacity: [0.4, 0, 0.4] }}
+          className="absolute inset-0 rounded-full bg-gold"
+          animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0, 0.3] }}
           transition={{ duration: 2, repeat: Infinity }}
           style={{ zIndex: -1 }}
         />
@@ -73,176 +73,189 @@ export default function GeminiNanoPanel() {
 
       <AnimatePresence>
         {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed bottom-24 left-6 z-50 w-[380px] md:w-[450px] h-[600px] bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900 rounded-2xl shadow-2xl border border-purple-500/30 flex flex-col overflow-hidden"
-          >
-            {/* Header */}
-            <div className="bg-gradient-to-r from-purple-600 to-pink-600 p-4 text-white flex items-center justify-between flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-11 h-11 bg-white/20 backdrop-blur-sm rounded-full flex items-center justify-center">
-                  <Bot className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base">AI Shopkeeper</h3>
-                  <p className="text-xs text-purple-100 flex items-center gap-1.5">
-                    <span className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
-                    Online | Expert Consultant
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={handleReset}
-                  className="hover:bg-white/20 p-2 rounded-lg transition-colors"
-                  title="Reset conversation"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="hover:bg-white/20 p-2 rounded-lg transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Chat Area */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gray-900/50">
-              {chatHistory.length === 0 && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="text-center py-8"
-                >
-                  <div className="w-16 h-16 bg-gradient-to-br from-purple-500 to-pink-500 rounded-full mx-auto mb-4 flex items-center justify-center">
-                    <MessageSquare className="w-8 h-8 text-white" />
+          <>
+            {/* Backdrop for mobile/tablet focus */}
+            <motion.div 
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsOpen(false)}
+              className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 sm:hidden"
+            />
+            
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 20, scale: 0.95 }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="fixed bottom-24 left-6 z-50 w-[calc(100vw-3rem)] sm:w-[400px] h-[calc(100vh-10rem)] sm:h-[600px] max-h-[750px] bg-deep-charcoal rounded-2xl shadow-[0_0_50px_rgba(212,175,55,0.15)] border border-gold/30 flex flex-col overflow-hidden"
+            >
+              {/* Header */}
+              <div className="bg-charcoal p-4 text-gold flex items-center justify-between flex-shrink-0 border-b border-gold/50">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 bg-gold/5 backdrop-blur-sm rounded-xl border border-gold/20 flex items-center justify-center">
+                    <Bot className="w-6 h-6" />
                   </div>
-                  <p className="text-gray-200 text-sm font-medium mb-2">
-                    Welcome! I'm your AI Shopkeeper
-                  </p>
-                  <p className="text-gray-400 text-xs mb-4">
-                    Ask me about our handcrafted collection, fabrics, or what to wear for your next event!
-                  </p>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    {['Wedding outfits', 'Gota work', 'Mukesh suits', 'Budget options'].map(chip => (
-                      <button
-                        key={chip}
-                        onClick={() => handleQuickReply(chip)}
-                        disabled={loading}
-                        className="text-xs bg-purple-800/50 border border-purple-500/30 text-purple-200 px-3 py-1.5 rounded-full hover:bg-purple-700/50 transition-colors disabled:opacity-50"
-                      >
-                        {chip}
-                      </button>
-                    ))}
+                  <div>
+                    <h3 className="font-serif font-bold text-sm uppercase tracking-wide">AI Shopkeeper</h3>
+                    <p className="text-[10px] text-gold/60 flex items-center gap-1.5 font-bold uppercase tracking-tighter">
+                      <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
+                      Available | Boutique Expert
+                    </p>
                   </div>
-                </motion.div>
-              )}
-
-              <AnimatePresence>
-                {chatHistory.map((chat, idx) => (
-                  <motion.div
-                    key={idx}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: idx * 0.05 }}
-                    className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleReset}
+                    className="hover:bg-gold/10 p-2 rounded-lg transition-colors border border-gold/5 text-gold/60 hover:text-gold"
+                    title="Reset conversation"
                   >
-                    {chat.role === 'user' ? (
-                      <div className="max-w-[85%] bg-gradient-to-r from-purple-600 to-pink-600 text-white p-3 rounded-2xl rounded-tr-none shadow-lg text-sm">
-                        {chat.content}
-                      </div>
-                    ) : (
-                      <div className="max-w-[90%] space-y-3">
-                        {/* Message */}
-                        <div className="bg-gray-800/80 text-gray-100 p-3 rounded-2xl rounded-tl-none shadow-lg border border-purple-500/20 text-sm">
+                    <RefreshCw className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gold/5 hover:bg-gold/10 text-[10px] font-bold uppercase tracking-widest text-gold border border-gold/20 rounded-lg transition-all"
+                    title="End Consultation"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                    End
+                  </button>
+                </div>
+              </div>
+
+              {/* Chat Area */}
+              <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-deep-charcoal scrollbar-thin scrollbar-thumb-gold/20">
+                {chatHistory.length === 0 && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="text-center py-10"
+                  >
+                    <div className="w-20 h-20 bg-charcoal border border-gold/20 rounded-full mx-auto mb-6 flex items-center justify-center shadow-lg">
+                      <MessageSquare className="w-8 h-8 text-gold" />
+                    </div>
+                    <p className="text-ivory text-base font-serif italic mb-3">
+                      Welcome to our Royal Collection
+                    </p>
+                    <p className="text-ivory/40 text-xs mb-6 uppercase tracking-widest font-bold">
+                      Discover hand-stitched perfection from Bahawalpur
+                    </p>
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {['Wedding collection', 'Gota Artistry', 'Mukesh masterpieces', 'Luxury on a Budget'].map(chip => (
+                        <button
+                          key={chip}
+                          onClick={() => handleQuickReply(chip)}
+                          disabled={loading}
+                          className="text-[10px] font-bold uppercase tracking-wider bg-gold/5 border border-gold/20 text-gold px-4 py-2 rounded-full hover:bg-gold/10 transition-all disabled:opacity-50"
+                        >
+                          {chip}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+
+                <AnimatePresence>
+                  {chatHistory.map((chat, idx) => (
+                    <motion.div
+                      key={idx}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: idx * 0.05 }}
+                      className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    >
+                      {chat.role === 'user' ? (
+                        <div className="max-w-[85%] bg-gold text-deep-charcoal p-4 rounded-2xl rounded-tr-none shadow-lg text-sm font-semibold border border-gold/50">
                           {chat.content}
                         </div>
-
-                        {/* Product Cards */}
-                        {chat.products && chat.products.length > 0 && (
-                          <div className="space-y-2">
-                            {chat.products.map((product: any, pIdx: number) => (
-                              <motion.div
-                                key={product.id || pIdx}
-                                initial={{ opacity: 0, x: -10 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{ delay: pIdx * 0.1 }}
-                              >
-                                <ProductCard product={product} />
-                              </motion.div>
-                            ))}
+                      ) : (
+                        <div className="max-w-[90%] space-y-4">
+                          {/* Message */}
+                          <div className="bg-charcoal text-ivory p-4 rounded-2xl rounded-tl-none shadow-lg border border-gold/10 text-sm leading-relaxed">
+                            {chat.content}
                           </div>
-                        )}
 
-                        {/* Quick Replies */}
-                        {chat.quickReplies && chat.quickReplies.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
-                            {chat.quickReplies.map((reply: string, rIdx: number) => (
-                              <button
-                                key={rIdx}
-                                onClick={() => handleQuickReply(reply)}
-                                disabled={loading}
-                                className="text-xs bg-purple-800/40 border border-purple-500/30 text-purple-200 px-3 py-1.5 rounded-full hover:bg-purple-700/50 transition-colors flex items-center gap-1 disabled:opacity-50"
-                              >
-                                {reply}
-                                <ChevronRight className="w-3 h-3" />
-                              </button>
-                            ))}
-                          </div>
-                        )}
+                          {/* Product Cards */}
+                          {chat.products && chat.products.length > 0 && (
+                            <div className="space-y-3">
+                              {chat.products.map((product: any, pIdx: number) => (
+                                <motion.div
+                                  key={product.id || pIdx}
+                                  initial={{ opacity: 0, x: -10 }}
+                                  animate={{ opacity: 1, x: 0 }}
+                                  transition={{ delay: pIdx * 0.1 }}
+                                >
+                                  <ProductCard product={product} />
+                                </motion.div>
+                              ))}
+                            </div>
+                          )}
+
+                          {/* Quick Replies */}
+                          {chat.quickReplies && chat.quickReplies.length > 0 && (
+                            <div className="flex flex-wrap gap-2 pt-2">
+                              {chat.quickReplies.map((reply: string, rIdx: number) => (
+                                <button
+                                  key={rIdx}
+                                  onClick={() => handleQuickReply(reply)}
+                                  disabled={loading}
+                                  className="text-[10px] font-bold uppercase tracking-wider bg-gold/5 border border-gold/10 text-gold px-3 py-2 rounded-full hover:bg-gold/20 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                >
+                                  {reply}
+                                  <ChevronRight className="w-3 h-3" />
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+
+                {loading && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    className="flex justify-start"
+                  >
+                    <div className="bg-charcoal p-4 rounded-2xl rounded-tl-none border border-gold/10 flex items-center gap-3 shadow-lg">
+                      <div className="flex gap-1.5">
+                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-bounce"></span>
+                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-bounce [animation-delay:0.2s]"></span>
+                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-bounce [animation-delay:0.4s]"></span>
                       </div>
-                    )}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-
-              {loading && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="flex justify-start"
-                >
-                  <div className="bg-gray-800/80 p-4 rounded-2xl rounded-tl-none border border-purple-500/20 flex items-center gap-2">
-                    <div className="flex gap-1">
-                      <span className="w-2 h-2 bg-purple-400 rounded-full animate-bounce"></span>
-                      <span className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-75"></span>
-                      <span className="w-2 h-2 bg-purple-400 rounded-full animate-bounce delay-150"></span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-gold/60">Consulting...</span>
                     </div>
-                    <span className="text-xs text-purple-300 ml-2">Thinking...</span>
-                  </div>
-                </motion.div>
-              )}
+                  </motion.div>
+                )}
 
-              <div ref={messagesEndRef} />
-            </div>
-
-            {/* Input Area */}
-            <div className="p-4 bg-gray-900/80 border-t border-purple-500/30 flex-shrink-0">
-              <div className="relative flex items-center gap-2">
-                <input
-                  type="text"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                  placeholder="Ask about our collection..."
-                  className="flex-1 bg-gray-800 border border-purple-500/30 rounded-xl px-4 py-3 text-gray-100 placeholder-gray-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 text-sm"
-                  disabled={loading}
-                />
-                <button
-                  onClick={handleSend}
-                  disabled={!message.trim() || loading}
-                  className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 disabled:opacity-50 disabled:cursor-not-allowed p-3 rounded-xl transition-all flex-shrink-0"
-                >
-                  <Send className="w-5 h-5 text-white" />
-                </button>
+                <div ref={messagesEndRef} />
               </div>
-            </div>
-          </motion.div>
+
+              {/* Input Area */}
+              <div className="p-5 bg-charcoal border-t border-gold/20 flex-shrink-0">
+                <div className="relative flex items-center gap-3">
+                  <input
+                    type="text"
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                    placeholder="Inquire about our artistry..."
+                    className="flex-1 bg-deep-charcoal border border-gold/20 rounded-xl px-5 py-3.5 text-ivory placeholder-ivory/20 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 text-sm transition-all"
+                    disabled={loading}
+                  />
+                  <button
+                    onClick={handleSend}
+                    disabled={!message.trim() || loading}
+                    className="bg-gold hover:bg-gold/90 text-deep-charcoal disabled:opacity-30 disabled:cursor-not-allowed p-3.5 rounded-xl transition-all flex-shrink-0 shadow-lg active:scale-95 border border-gold/50"
+                  >
+                    <Send className="w-5 h-5" />
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>
@@ -260,49 +273,43 @@ function ProductCard({ product }: { product: any }) {
     >
       <motion.div
         whileHover={{ scale: 1.02, y: -2 }}
-        className="bg-gradient-to-r from-purple-900/40 to-pink-900/40 border border-purple-500/30 rounded-xl p-3 hover:border-purple-400/50 transition-all cursor-pointer"
+        className="bg-deep-charcoal border border-gold/20 rounded-xl p-4 hover:border-gold/50 transition-all cursor-pointer shadow-md"
       >
         <div className="flex items-start justify-between mb-2">
-          <h4 className="font-semibold text-sm text-white group-hover:text-purple-200 transition-colors line-clamp-1">
+          <h4 className="font-serif font-bold text-sm text-ivory group-hover:text-gold transition-colors line-clamp-1 uppercase tracking-wide">
             {product.name}
           </h4>
-          <span className="text-xs bg-purple-600/50 px-2 py-0.5 rounded text-purple-100 flex-shrink-0 ml-2">
+          <span className="text-[10px] font-bold bg-gold/10 px-2 py-0.5 rounded text-gold border border-gold/20 flex-shrink-0 ml-2">
             PKR {product.price?.toLocaleString()}
           </span>
         </div>
         
-        <p className="text-xs text-gray-300 mb-2 line-clamp-2">
+        <p className="text-xs text-ivory/60 mb-3 line-clamp-2 leading-relaxed">
           {product.description}
         </p>
 
-        <div className="flex flex-wrap gap-2 mb-2">
+        <div className="flex flex-wrap gap-2 mb-3">
           {product.fabric && (
-            <span className="text-xs bg-gray-800/60 text-gray-300 px-2 py-0.5 rounded flex items-center gap-1">
+            <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
               <ShoppingBag className="w-3 h-3" />
               {product.fabric}
             </span>
           )}
           {product.occasion && (
-            <span className="text-xs bg-gray-800/60 text-gray-300 px-2 py-0.5 rounded flex items-center gap-1">
+            <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
               <Sparkles className="w-3 h-3" />
               {product.occasion}
             </span>
           )}
-          {product.dispatchTime && (
-            <span className="text-xs bg-gray-800/60 text-gray-300 px-2 py-0.5 rounded flex items-center gap-1">
-              <Clock className="w-3 h-3" />
-              {product.dispatchTime}
-            </span>
-          )}
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between pt-2 border-t border-gold/5">
           {product.workType && (
-            <span className="text-xs text-purple-300">
+            <span className="text-[10px] font-bold uppercase tracking-widest text-gold/50">
               {product.workType}
             </span>
           )}
-          <span className="text-xs text-purple-300 group-hover:text-purple-200 flex items-center gap-1 ml-auto">
+          <span className="text-[10px] font-bold uppercase tracking-wider text-gold group-hover:underline flex items-center gap-1 ml-auto">
             View Details
             <ChevronRight className="w-3 h-3" />
           </span>

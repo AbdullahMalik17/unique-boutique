@@ -31,17 +31,17 @@ export default function HomePage() {
               Handcrafted Excellence
             </span>
             
-            <h1 className="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-charcoal mb-6 leading-tight">
+            <h1 className="text-4xl sm:text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-charcoal mb-6 leading-tight px-4">
               Traditional Art,<br />
               <span className="text-gold">Modern Elegance</span>
             </h1>
             
-            <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-8">
+            <p className="text-base sm:text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mb-8 px-6">
               Exquisite Gota, Mukesh, and Karahi embroidery crafted with love in Bahawalpur. 
               Each piece tells a story of heritage and craftsmanship.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 px-4">
               <Button href="/shop" variant="primary" size="lg">
                 Explore the Collection
                 <ArrowRight className="ml-2 w-5 h-5" />
@@ -88,7 +88,7 @@ export default function HomePage() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {[
               {
                 name: 'Gota Work',
@@ -156,7 +156,7 @@ export default function HomePage() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {featuredProducts.map((product, index) => (
               <motion.div
                 key={product.id}
@@ -196,7 +196,7 @@ export default function HomePage() {
             </p>
           </motion.div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
               {
                 icon: Sparkles,
