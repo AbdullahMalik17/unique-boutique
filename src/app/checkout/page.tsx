@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/Button';
 import { useCart } from '@/contexts/CartContext';
 import { saveOrder, generateOrderId, Order } from '@/utils/order-storage';
 import Link from 'next/link';
+import Image from 'next/image';
 
 type PaymentMethod = 'bank-transfer' | 'cod' | 'credit-card';
 
@@ -453,11 +454,17 @@ export default function CheckoutPage() {
                   {cart.map((item) => (
                     <div key={item.product.id} className="flex space-x-3 text-sm">
                       <div className="relative w-12 h-16 flex-shrink-0">
-                        <img
-                          src={item.product.images[0]}
-                          alt={item.product.name}
-                          className="object-cover rounded-sm w-full h-full"
-                        />
+                        {item.product.images && item.product.images.length > 0 ? (
+                          <Image
+                            src={item.product.images[0]}
+                            alt={item.product.name}
+                            fill
+                            className="object-cover rounded-sm"
+                            sizes="48px"
+                          />
+                        ) : (
+                          <div className="w-full h-full bg-cream rounded-sm" />
+                        )}
                         <span className="absolute -top-2 -right-2 bg-charcoal text-white text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
                           {item.quantity}
                         </span>

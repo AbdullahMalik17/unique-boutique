@@ -22,6 +22,22 @@ export default function GeminiNanoPanel() {
     scrollToBottom();
   }, [chatHistory]);
 
+  useEffect(() => {
+    const handleOpenStylist = (e: any) => {
+      setIsOpen(true);
+      if (e?.detail?.prompt) {
+        askGemini(e.detail.prompt, {
+          lastViewed: typeof window !== 'undefined' ? window.location.pathname : '/',
+        });
+      }
+    };
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('open-ai-stylist', handleOpenStylist);
+      return () => window.removeEventListener('open-ai-stylist', handleOpenStylist);
+    }
+  }, [askGemini]);
+
   const handleSend = async () => {
     if (!message.trim() || loading) return;
 
