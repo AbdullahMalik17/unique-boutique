@@ -21,7 +21,7 @@ export default function CartClient() {
           </div>
           <h1 className="text-3xl font-serif font-bold text-charcoal mb-4">Your Cart is Empty</h1>
           <p className="text-gray-600 mb-8 max-w-md mx-auto">
-            Looks like you haven't added any handcrafted pieces to your cart yet.
+            Looks like you haven&apos;t added any handcrafted pieces to your cart yet.
           </p>
           <Button href="/shop" variant="primary" size="lg">
             Start Shopping

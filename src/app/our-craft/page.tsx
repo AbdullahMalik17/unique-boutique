@@ -29,7 +29,7 @@ export default function OurCraftPage() {
               <span className="text-gold">Worn with Pride</span>
             </h1>
             <p className="text-xl text-gray-600 leading-relaxed">
-              Every stitch tells a story of tradition, every pattern carries the legacy of Bahawalpur's 
+              Every stitch tells a story of tradition, every pattern carries the legacy of Bahawalpur&apos;s 
               rich craftsmanship heritage.
             </p>
           </motion.div>
@@ -49,7 +49,7 @@ export default function OurCraftPage() {
               <div className="bg-gradient-to-br from-cream to-ivory p-8 md:p-12 rounded-sm">
                 <div className="text-6xl mb-6">🏛️</div>
                 <h2 className="text-3xl md:text-4xl font-serif font-bold text-charcoal mb-6">
-                  From Bahawalpur's Markets to Your Wardrobe
+                  From Bahawalpur&apos;s Markets to Your Wardrobe
                 </h2>
                 <p className="text-gray-600 leading-relaxed mb-4">
                   Our journey begins in the bustling markets of Bahawalpur, where the air is filled 

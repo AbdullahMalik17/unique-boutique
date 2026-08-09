@@ -82,6 +82,8 @@ export const metadata: Metadata = {
   category: "Shopping & Retail",
 };
 
+import { ToastProvider } from "@/components/ui/Toast";
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -136,12 +138,14 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased bg-ivory">
-        <CartProvider>
-          <Header />
-          {children}
-          <Footer />
-          <GeminiNanoPanel />
-        </CartProvider>
+        <ToastProvider>
+          <CartProvider>
+            <Header />
+            {children}
+            <Footer />
+            <GeminiNanoPanel />
+          </CartProvider>
+        </ToastProvider>
       </body>
     </html>
   );

@@ -4,6 +4,8 @@ import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Send, X, MessageSquare, Bot, ShoppingBag, Clock, MapPin, ChevronRight, RefreshCw } from 'lucide-react';
 import { useGeminiNano, AIResponse } from '@/hooks/useGeminiNano';
+import { useCart } from '@/contexts/CartContext';
+import { useToast } from '@/components/ui/Toast';
 import Link from 'next/link';
 
 export default function GeminiNanoPanel() {
@@ -266,55 +268,68 @@ export default function GeminiNanoPanel() {
  * Product Card Component
  */
 function ProductCard({ product }: { product: any }) {
+  const { addToCart } = useCart();
+  const { showToast } = useToast();
+
+  const handleAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(product);
+    showToast('Added to Cart', `${product.name} has been added to your shopping bag.`);
+  };
+
   return (
-    <Link
-      href={`/product/${product.id}`}
-      className="block group"
+    <motion.div
+      whileHover={{ scale: 1.02, y: -2 }}
+      className="bg-deep-charcoal border border-gold/20 rounded-xl p-4 hover:border-gold/50 transition-all shadow-md"
     >
-      <motion.div
-        whileHover={{ scale: 1.02, y: -2 }}
-        className="bg-deep-charcoal border border-gold/20 rounded-xl p-4 hover:border-gold/50 transition-all cursor-pointer shadow-md"
-      >
-        <div className="flex items-start justify-between mb-2">
-          <h4 className="font-serif font-bold text-sm text-ivory group-hover:text-gold transition-colors line-clamp-1 uppercase tracking-wide">
+      <div className="flex items-start justify-between mb-2">
+        <Link href={`/product/${product.id}`} className="hover:text-gold transition-colors">
+          <h4 className="font-serif font-bold text-sm text-ivory line-clamp-1 uppercase tracking-wide">
             {product.name}
           </h4>
-          <span className="text-[10px] font-bold bg-gold/10 px-2 py-0.5 rounded text-gold border border-gold/20 flex-shrink-0 ml-2">
-            PKR {product.price?.toLocaleString()}
-          </span>
-        </div>
-        
-        <p className="text-xs text-ivory/60 mb-3 line-clamp-2 leading-relaxed">
-          {product.description}
-        </p>
+        </Link>
+        <span className="text-[10px] font-bold bg-gold/10 px-2 py-0.5 rounded text-gold border border-gold/20 flex-shrink-0 ml-2">
+          PKR {product.price?.toLocaleString()}
+        </span>
+      </div>
+      
+      <p className="text-xs text-ivory/60 mb-3 line-clamp-2 leading-relaxed">
+        {product.description}
+      </p>
 
-        <div className="flex flex-wrap gap-2 mb-3">
-          {product.fabric && (
-            <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
-              <ShoppingBag className="w-3 h-3" />
-              {product.fabric}
-            </span>
-          )}
-          {product.occasion && (
-            <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
-              <Sparkles className="w-3 h-3" />
-              {product.occasion}
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center justify-between pt-2 border-t border-gold/5">
-          {product.workType && (
-            <span className="text-[10px] font-bold uppercase tracking-widest text-gold/50">
-              {product.workType}
-            </span>
-          )}
-          <span className="text-[10px] font-bold uppercase tracking-wider text-gold group-hover:underline flex items-center gap-1 ml-auto">
-            View Details
-            <ChevronRight className="w-3 h-3" />
+      <div className="flex flex-wrap gap-2 mb-3">
+        {product.fabric && (
+          <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
+            <ShoppingBag className="w-3 h-3" />
+            {product.fabric}
           </span>
-        </div>
-      </motion.div>
-    </Link>
+        )}
+        {product.occasion && (
+          <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
+            <Sparkles className="w-3 h-3" />
+            {product.occasion}
+          </span>
+        )}
+      </div>
+
+      <div className="flex items-center justify-between pt-2 border-t border-gold/10 gap-2">
+        <button
+          onClick={handleAdd}
+          className="text-[10px] font-bold uppercase tracking-wider bg-gold text-deep-charcoal px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-all flex items-center gap-1 shadow-sm"
+        >
+          <ShoppingBag className="w-3 h-3" />
+          Add to Bag
+        </button>
+
+        <Link
+          href={`/product/${product.id}`}
+          className="text-[10px] font-bold uppercase tracking-wider text-gold hover:underline flex items-center gap-1 ml-auto"
+        >
+          Details
+          <ChevronRight className="w-3 h-3" />
+        </Link>
+      </div>
+    </motion.div>
   );
 }

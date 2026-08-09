@@ -195,7 +195,7 @@ function OrderTrackingContent() {
               </div>
               <h3 className="text-xl font-serif font-bold text-charcoal mb-2">Order Not Found</h3>
               <p className="text-gray-600 mb-6">
-                We couldn't find an order with ID "{orderId}". Please check the ID and try again.
+                We couldn&apos;t find an order with ID &quot;{orderId}&quot;. Please check the ID and try again.
               </p>
               <Button onClick={() => setHasSearched(false)} variant="outline">
                 Try Again

@@ -1,53 +1,60 @@
-import { NextResponse } from 'next/server';
-import { google } from '@ai-sdk/google';
-import { generateText } from 'ai';
+/**
+ * Admin AI Trend Analysis Endpoint
+ * Secured with Admin Key validation and Trend Analyst Agent
+ */
 
-// Initialize the Gemini model
-const model = google('gemini-1.5-flash');
+import { NextRequest, NextResponse } from 'next/server';
+import { runTrendAnalystAgent } from '@/agents/trendAnalyst';
+import { rateLimiter } from '@/lib/security/rateLimiter';
 
-export async function POST(request: Request) {
+export async function POST(request: NextRequest) {
   try {
-    const { products, marketData } = await request.json();
+    // 1. Rate Limiting Check
+    const clientIp = request.headers.get('x-forwarded-for') || 'admin-client';
+    const rateCheck = rateLimiter.check(`admin_${clientIp}`, 10, 60 * 1000); // 10 requests per minute
 
-    const prompt = `
-      You are an expert E-commerce Strategy Agent specializing in the Pakistani Luxury Fashion market (specifically Gota and Mukesh work).
-      
-      Your task is to analyze the following product inventory and compare it against the latest 2026 market trends and benchmarks.
-      
-      ### MARKET BENCHMARKS (2026):
-      - Mukesh Work (Luxury): ${marketData.mukesh.luxury} PKR
-      - Mukesh Work (Boutique/Semi-Formal): ${marketData.mukesh.boutique} PKR
-      - Gota Work (Luxury): ${marketData.gota.luxury} PKR
-      - Gota Work (Boutique): ${marketData.gota.boutique} PKR
-      - Gota Ghararas: ${marketData.gota.ghararas} PKR
-      
-      ### CURRENT TRENDS:
-      ${marketData.trends_2026.join('\n- ')}
-      
-      ### YOUR INVENTORY:
-      ${products.map((p: any) => `- ${p.name}: ${p.price} PKR (Fabric: ${p.fabric}, Category: ${p.category})`).join('\n')}
-      
-      ### ANALYSIS REQUIREMENTS:
-      1. Overall Competitive Score (0-100).
-      2. Identify "Underpriced" gems that could be sold for more.
-      3. Identify "Overpriced" items that might not sell well.
-      4. Suggest 2 new product ideas based on the 2026 trends provided.
-      5. Provide a summary of how to attract more customers based on this data.
-      
-      Format the response professionally with clear sections. Use a confident, senior consultant tone.
-    `;
+    if (!rateCheck.allowed) {
+      return NextResponse.json({ error: 'Too many analysis requests' }, { status: 429 });
+    }
 
-    const { text } = await generateText({
-      model: model,
-      prompt: prompt,
+    // 2. Admin Security Authorization Check
+    const authHeader = request.headers.get('authorization');
+    const secretHeader = request.headers.get('x-admin-secret');
+    const expectedSecret = process.env.ADMIN_SECRET_KEY;
+
+    if (expectedSecret && secretHeader !== expectedSecret && authHeader !== `Bearer ${expectedSecret}`) {
+      // In production mode with ADMIN_SECRET_KEY configured, enforce secret key
+      if (process.env.NODE_ENV === 'production') {
+        return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
+      }
+    }
+
+    // 3. Request Body Parsing
+    const body = await request.json().catch(() => ({}));
+    const { marketData } = body;
+
+    const defaultMarketData = {
+      mukesh: { luxury: "45,000 - 85,000", boutique: "25,000 - 50,000" },
+      gota: { luxury: "35,000 - 65,000", boutique: "18,000 - 35,000" },
+      trends_2026: [
+        "Rose Gold Mukesh high demand for Barat",
+        "Ganga Jamuna (Gold+Silver) Gota trending for Mehndi",
+        "Tissue Silk base choice",
+      ],
+    };
+
+    // 4. Agent Execution
+    const report = await runTrendAnalystAgent(marketData || defaultMarketData);
+
+    return NextResponse.json({
+      success: true,
+      report,
     });
-
-    return NextResponse.json({ report: text });
   } catch (error: any) {
     console.error('Trend Analysis Error:', error);
-    return NextResponse.json({ 
-      error: 'Failed to generate analysis', 
-      report: "The AI Agent is currently recalibrating. Please try again in a moment. (Error: " + error.message + ")" 
-    }, { status: 500 });
+    return NextResponse.json(
+      { error: 'Failed to generate market analysis', details: error?.message },
+      { status: 500 }
+    );
   }
 }

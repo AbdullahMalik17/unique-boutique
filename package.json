@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "test:ai": "npx tsx src/ai/evaluations/runEvals.ts",
+    "check": "npm run typecheck && npm run lint"
   },
   "dependencies": {
     "@ai-sdk/google": "^3.0.60",
@@ -22,7 +25,8 @@
     "openai": "^6.33.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "tailwind-merge": "^2.4.0"
+    "tailwind-merge": "^2.4.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
     "@types/node": "^20.14.11",

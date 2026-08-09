@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/Button';
 import { ZoomImage } from '@/components/ZoomImage';
 import { useCart } from '@/contexts/CartContext';
 
+import { useToast } from '@/components/ui/Toast';
+
 function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
 }
@@ -19,6 +21,7 @@ export default function ProductPage() {
   const productId = params.id as string;
   const product = getProductById(productId);
   const { addToCart } = useCart();
+  const { showToast } = useToast();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -29,7 +32,7 @@ export default function ProductPage() {
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-4xl font-serif text-charcoal mb-4">Product Not Found</h1>
-          <p className="text-gray-600 mb-8">The product you're looking for doesn't exist.</p>
+          <p className="text-gray-600 mb-8">The product you&apos;re looking for doesn&apos;t exist.</p>
           <Button href="/shop">Back to Shop</Button>
         </div>
       </div>
@@ -39,6 +42,7 @@ export default function ProductPage() {
   const handleAddToCart = () => {
     addToCart(product, quantity);
     setAddedToCart(true);
+    showToast('Added to Cart', `${quantity}x ${product.name} added to your shopping bag.`);
     setTimeout(() => setAddedToCart(false), 2000);
   };
 

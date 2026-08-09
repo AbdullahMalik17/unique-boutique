@@ -110,7 +110,7 @@ export default function ContactPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="text-lg text-gray-600 max-w-2xl mx-auto"
           >
-            Have questions about our products or need help with your order? We're here to help.
+            Have questions about our products or need help with your order? We&apos;re here to help.
           </motion.p>
         </div>
       </section>
