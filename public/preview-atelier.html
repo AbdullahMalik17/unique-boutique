@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unique Boutique | Digital Atelier Bahawalpur - High-End Luxury Redesign</title>
+  
+  <!-- Google Fonts: Cormorant Garamond & Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            alabaster: '#FAFAF9',
+            obsidian: '#1C1917',
+            gold: '#D4AF37',
+            goldLight: '#F3E5AB',
+            champagne: '#E2D9C8',
+            mutedGray: '#78746E',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Montserrat"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    body {
+      background-color: #FAFAF9;
+      color: #1C1917;
+      font-family: 'Montserrat', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .glass-editorial {
+      background: rgba(250, 250, 249, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    .glass-dark {
+      background: rgba(28, 25, 23, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .gold-glow {
+      box-shadow: 0 0 25px rgba(212, 175, 55, 0.22);
+    }
+    .divider-gold {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 175, 55, 0.6), transparent);
+    }
+    .img-macro-zoom {
+      transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .img-macro-zoom:hover {
+      transform: scale(1.08);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#D4AF37]/30 selection:text-[#1C1917]">
+
+  <!-- Top Announcement Bar -->
+  <div class="bg-obsidian text-alabaster text-[11px] uppercase tracking-[0.25em] py-2 px-4 border-b border-gold/20">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><polygon points="12,4 14.5,9.5 20,12 14.5,14.5 12,20 9.5,14.5 4,12 9.5,9.5"/></svg>
+        <span class="text-champagne hidden sm:inline">Royal Bahawalpur Needlework • Certified 100% Handcrafted</span>
+        <span class="text-champagne sm:hidden">Bahawalpur Haute Couture</span>
+      </div>
+      <div class="flex items-center gap-4 text-champagne text-[10px] tracking-wider">
+        <a href="https://wa.me/923230723602?text=Assalam-o-Alaikum%20Unique%20Boutique!%20I%20am%20interested%20in%20a%20VIP%20Atelier%20Consultation." target="_blank" class="flex items-center gap-1.5 hover:text-gold transition-colors">
+          <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span class="hidden md:inline">VIP Concierge: +92 323 0723602</span>
+          <span class="md:hidden">WhatsApp</span>
+        </a>
+        <span class="text-gold/40">|</span>
+        <a href="https://www.instagram.com/uni.queboutique1/" target="_blank" class="hover:text-gold transition-colors">
+          @uni.queboutique1
+        </a>
+        <span class="text-gold/40">|</span>
+        <!-- Currency Selector -->
+        <div class="flex items-center gap-1 font-semibold text-gold">
+          <label for="currencySelect" class="sr-only">Currency</label>
+          <select id="currencySelect" onchange="changeCurrency(this.value)" class="bg-transparent text-gold border-none outline-none cursor-pointer text-[10px] font-bold">
+            <option value="PKR" class="bg-obsidian text-alabaster">PKR (₨)</option>
+            <option value="USD" class="bg-obsidian text-alabaster">USD ($)</option>
+            <option value="GBP" class="bg-obsidian text-alabaster">GBP (£)</option>
+            <option value="AED" class="bg-obsidian text-alabaster">AED (AED)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Liquid-Glass Header -->
+  <header class="sticky top-0 z-40 glass-editorial border-b border-champagne/60 py-3 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+      <!-- Monogram & Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 border border-gold/60 flex items-center justify-center text-gold group-hover:border-gold transition-colors bg-alabaster">
+          <svg class="w-6 h-6" viewBox="0 0 48 48" fill="none" stroke="currentColor">
+            <circle cx="24" cy="24" r="22" stroke-width="1" stroke-dasharray="2 2" />
+            <polygon points="24,6 42,24 24,42 6,24" stroke-width="1" fill="none" opacity="0.6" />
+            <path d="M17 16V28C17 31.866 20.134 35 24 35C27.866 35 31 31.866 31 28V16" stroke-width="1.5" />
+            <circle cx="24" cy="13" r="1.5" fill="currentColor" />
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-serif text-xl sm:text-2xl font-normal tracking-[0.08em] text-obsidian group-hover:text-gold transition-colors">
+            UNIQUE <span class="italic font-light text-gold">BOUTIQUE</span>
+          </span>
+          <span class="text-[9px] uppercase tracking-[0.35em] text-mutedGray -mt-0.5">
+            Digital Atelier • Bahawalpur
+          </span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center space-x-8 text-xs uppercase tracking-[0.22em] font-medium">
+        <a href="#hero" class="text-gold font-semibold">Atelier</a>
+        <a href="#artisan-loom" class="text-obsidian/85 hover:text-gold transition-colors">The Loom</a>
+        <a href="#creations" class="text-obsidian/85 hover:text-gold transition-colors">Creations</a>
+        <a href="#bespoke" class="text-obsidian/85 hover:text-gold transition-colors">Bespoke Studio</a>
+        <a href="#reviews" class="text-obsidian/85 hover:text-gold transition-colors">Patrons</a>
+        <a href="#faq" class="text-obsidian/85 hover:text-gold transition-colors">FAQ</a>
+      </nav>
+
+      <!-- Cart Button -->
+      <div class="flex items-center space-x-4">
+        <button onclick="toggleCartDrawer()" class="relative p-2 border border-gold/40 hover:border-gold rounded-sm transition-colors flex items-center gap-2 bg-alabaster">
+          <svg class="w-4 h-4 text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/>
+          </svg>
+          <span id="headerCartCount" class="bg-gold text-obsidian text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">1</span>
+          <span class="hidden sm:inline text-xs uppercase tracking-wider font-semibold text-obsidian">Bag</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Editorial Hero Section -->
+  <section id="hero" class="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-obsidian text-alabaster py-20">
+    <div class="absolute inset-0 z-0 opacity-20 pointer-events-none bg-cover bg-center" style="background-image: radial-gradient(#D4AF37 1px, transparent 1px); background-size: 32px 32px;"></div>
+    <div class="absolute -top-32 left-1/4 w-96 h-96 bg-gold/15 rounded-full blur-[140px] pointer-events-none"></div>
+    <div class="absolute bottom-10 right-1/4 w-96 h-96 bg-gold/10 rounded-full blur-[160px] pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
+      <!-- Monogram Badge -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-1.5 border border-gold/40 rounded-full bg-obsidian/80 backdrop-blur-md">
+        <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><polygon points="12,4 14.5,9.5 20,12 14.5,14.5 12,20 9.5,14.5 4,12 9.5,9.5"/></svg>
+        <span class="text-[10px] sm:text-xs uppercase tracking-[0.35em] text-goldLight font-medium">
+          Digital Atelier Bahawalpur • Est. 1998
+        </span>
+        <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="9"/><polygon points="12,4 14.5,9.5 20,12 14.5,14.5 12,20 9.5,14.5 4,12 9.5,9.5"/></svg>
+      </div>
+
+      <!-- Headline -->
+      <div class="space-y-4">
+        <h1 class="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-normal text-alabaster leading-[1.08] tracking-tight max-w-5xl mx-auto">
+          Where Royal Heritage <br />
+          <span class="italic font-light text-gold">Meets Digital Haute Couture</span>
+        </h1>
+        <p class="text-sm sm:text-base md:text-lg text-champagne/80 max-w-2xl mx-auto font-light leading-relaxed">
+          Bespoke Mukesh wirework, scalloped Gota Patti, and dimensional Karahi needlework—hand-dyed on pure 80g chiffon and tissue silk in the princely court tradition.
+        </p>
+      </div>
+
+      <!-- Badges -->
+      <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs text-alabaster/80">
+        <div class="flex items-center gap-2 uppercase tracking-wider text-[11px]">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/></svg>
+          100% Hand-Crafted
+        </div>
+        <span class="hidden sm:inline text-gold/40">•</span>
+        <div class="flex items-center gap-2 uppercase tracking-wider text-[11px]">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20L18 6"/><path d="M17 5L19 7L20.5 4.5L18 3.5L17 5Z"/><circle cx="9" cy="14" r="1"/></svg>
+          Pure Metallic Wire
+        </div>
+        <span class="hidden sm:inline text-gold/40">•</span>
+        <div class="flex items-center gap-2 uppercase tracking-wider text-[11px]">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          Worldwide DHL Express
+        </div>
+      </div>
+
+      <div class="max-w-xs mx-auto divider-gold"></div>
+
+      <!-- Dual CTAs -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+        <a href="#creations" class="w-full sm:w-auto px-8 py-4 bg-gold hover:bg-goldLight text-obsidian text-xs font-bold uppercase tracking-[0.22em] rounded-sm transition-all shadow-md">
+          Explore Atelier Heritage →
+        </a>
+        <button onclick="openWhatsAppModal()" class="w-full sm:w-auto px-8 py-4 bg-obsidian/80 hover:bg-white/10 text-alabaster border border-gold/60 text-xs font-semibold uppercase tracking-[0.2em] rounded-sm backdrop-blur-md transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Book VIP WhatsApp Consultation
+        </button>
+      </div>
+
+      <p class="text-[11px] text-mutedGray tracking-widest uppercase">
+        Direct Concierge Desk: <span class="text-gold font-medium">+92 323 0723602</span>
+      </p>
+
+      <!-- Craft Inspect Teasers -->
+      <div class="pt-10 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 text-left">
+        <div class="p-4 bg-obsidian/70 backdrop-blur-md border border-gold/25 rounded-sm">
+          <span class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold block">The Mukesh Wire</span>
+          <h4 class="font-serif text-sm text-alabaster font-medium mt-0.5">Dana & Chhalla Starlight</h4>
+          <p class="text-[11px] text-mutedGray mt-1">Pure flattened gold wire twisted by needle into individual starlight points.</p>
+        </div>
+        <div class="p-4 bg-obsidian/70 backdrop-blur-md border border-gold/25 rounded-sm">
+          <span class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold block">Royal Durbar Gota</span>
+          <h4 class="font-serif text-sm text-alabaster font-medium mt-0.5">Scalloped Gold Ribbon Applique</h4>
+          <p class="text-[11px] text-mutedGray mt-1">Geometric floral petals hand-tucked with kiran edging for Mehndi & Barat.</p>
+        </div>
+        <div class="p-4 bg-obsidian/70 backdrop-blur-md border border-gold/25 rounded-sm">
+          <span class="text-[10px] uppercase tracking-[0.2em] text-gold font-semibold block">Bespoke Dyeing</span>
+          <h4 class="font-serif text-sm text-alabaster font-medium mt-0.5">Custom Pantone Matching</h4>
+          <p class="text-[11px] text-mutedGray mt-1">Hand-dyed 80g chiffon to match your ceremony theme or bridal palette.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Metric Strip -->
+  <section class="bg-obsidian text-alabaster border-y border-gold/30 py-6 px-4">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      <div>
+        <span class="font-serif text-2xl sm:text-3xl text-gold font-light block">48–120h</span>
+        <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-champagne/80">Needlework Per Piece</span>
+      </div>
+      <div>
+        <span class="font-serif text-2xl sm:text-3xl text-gold font-light block">100%</span>
+        <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-champagne/80">Bahawalpur Handcrafted</span>
+      </div>
+      <div>
+        <span class="font-serif text-2xl sm:text-3xl text-gold font-light block">5–7 Days</span>
+        <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-champagne/80">Tracked DHL Worldwide</span>
+      </div>
+      <div>
+        <span class="font-serif text-2xl sm:text-3xl text-gold font-light block">1-on-1</span>
+        <span class="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-champagne/80">VIP Master Tailor Access</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Artisan Loom Feature -->
+  <section id="artisan-loom" class="py-24 bg-alabaster border-b border-champagne/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div class="text-center max-w-3xl mx-auto space-y-3">
+        <div class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-gold font-bold">
+          <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="3" y="3" width="18" height="18" rx="1"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+          <span>The Artisan Loom Interactive Feature</span>
+        </div>
+        <h2 class="text-3xl sm:text-5xl font-serif text-obsidian font-normal">The Anatomy of Bahawalpur Craftsmanship</h2>
+        <p class="text-sm text-mutedGray leading-relaxed">
+          Every Unique Boutique ensemble is an heirloom investment, requiring between 48 and 120 hours of concentrated hand needlework.
+        </p>
+        <div class="divider-gold max-w-xs mx-auto mt-4"></div>
+      </div>
+
+      <!-- 3-Step Interactive Story -->
+      <div class="bg-white border border-champagne rounded-sm p-6 sm:p-10 shadow-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 border-b border-champagne pb-6 mb-8">
+          <button onclick="switchLoomStep(0)" id="loomBtn0" class="text-left p-4 rounded-sm border transition-all bg-obsidian text-alabaster border-gold">
+            <div class="flex justify-between text-xs font-serif font-bold text-gold mb-1">
+              <span>STEP 01</span>
+              <span class="text-[9px] uppercase tracking-wider bg-gold/20 text-goldLight px-2 py-0.5 rounded-full">12-16 Hours</span>
+            </div>
+            <h4 class="font-serif text-sm font-medium">Pure 80g Chiffon & Tissue Silk Base</h4>
+          </button>
+          <button onclick="switchLoomStep(1)" id="loomBtn1" class="text-left p-4 rounded-sm border transition-all bg-alabaster text-obsidian border-champagne hover:border-gold/50">
+            <div class="flex justify-between text-xs font-serif font-bold text-mutedGray mb-1">
+              <span>STEP 02</span>
+              <span class="text-[9px] uppercase tracking-wider bg-champagne/50 text-mutedGray px-2 py-0.5 rounded-full">48-72 Hours</span>
+            </div>
+            <h4 class="font-serif text-sm font-medium">The Metallic Mukesh Wire Work</h4>
+          </button>
+          <button onclick="switchLoomStep(2)" id="loomBtn2" class="text-left p-4 rounded-sm border transition-all bg-alabaster text-obsidian border-champagne hover:border-gold/50">
+            <div class="flex justify-between text-xs font-serif font-bold text-mutedGray mb-1">
+              <span>STEP 03</span>
+              <span class="text-[9px] uppercase tracking-wider bg-champagne/50 text-mutedGray px-2 py-0.5 rounded-full">36-60 Hours</span>
+            </div>
+            <h4 class="font-serif text-sm font-medium">The Royal Durbar Finish</h4>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-6">
+            <div class="relative aspect-[4/3] w-full rounded-sm overflow-hidden bg-[#EAE3D9] border border-champagne flex items-center justify-center">
+              <img id="loomImage" src="/products/image1.png" alt="Artisan Craftsmanship" class="w-full h-full object-cover" onerror="this.style.display='none'; document.getElementById('loomImagePlaceholder').style.display='block';">
+              <div id="loomImagePlaceholder" class="text-center p-8 hidden">
+                <svg class="w-12 h-12 text-gold mx-auto" viewBox="0 0 48 48" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="20" stroke-width="1"/><path d="M16 16v16c0 4.4 3.6 8 8 8s8-3.6 8-8V16" stroke-width="1.5"/></svg>
+                <p id="loomImageCaption" class="text-xs uppercase tracking-widest text-obsidian/70 mt-3 font-semibold">Pure 80g Crinkal Chiffon Base</p>
+                <p class="text-[11px] text-mutedGray">Hand-dyed in Bahawalpur small-batch vats</p>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-6 space-y-4">
+            <span id="loomSubtitle" class="text-[10px] uppercase tracking-[0.25em] text-gold font-bold block">
+              Hand-Dyed in Bahawalpur in Small Batches
+            </span>
+            <h3 id="loomTitle" class="font-serif text-2xl sm:text-3xl text-obsidian">
+              Pure 80g Chiffon & Tissue Silk Base
+            </h3>
+            <p id="loomDesc" class="text-xs sm:text-sm text-mutedGray leading-relaxed">
+              Every creation begins with pure unadulterated fabrics: featherlight 80-gram crinkal chiffon and luminous tissue silk hand-dyed in small pots by Bahawalpuri master dyers to achieve deep, rich royal tones.
+            </p>
+            <div id="loomHighlights" class="space-y-2 pt-2 text-xs text-obsidian">
+              <div class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-gold flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+                <span>Pure 80g weight prevents fabric sag under metallic embroidery</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-gold flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+                <span>Custom artisanal vat-dyeing to match individual bridal palettes</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <svg class="w-3.5 h-3.5 text-gold flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+                <span>Natural silk luster reflecting ambient candlelight and photography</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Curated Atelier Creations Grid -->
+  <section id="creations" class="py-24 bg-alabaster">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-[0.3em] text-gold font-bold">Digital Atelier Inventory</span>
+          <h2 class="text-3xl sm:text-5xl font-serif text-obsidian font-normal mt-1">Curated Masterpiece Ensembles</h2>
+        </div>
+        <div class="flex gap-2 text-xs uppercase tracking-wider">
+          <button onclick="filterCategory('all')" id="catBtn-all" class="px-4 py-2 bg-obsidian text-alabaster font-semibold rounded-sm">All</button>
+          <button onclick="filterCategory('mukesh')" id="catBtn-mukesh" class="px-4 py-2 bg-champagne/30 text-obsidian rounded-sm hover:bg-champagne/60">Mukesh</button>
+          <button onclick="filterCategory('gota')" id="catBtn-gota" class="px-4 py-2 bg-champagne/30 text-obsidian rounded-sm hover:bg-champagne/60">Gota</button>
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <div class="product-card group flex flex-col bg-white border border-champagne hover:border-gold transition-all duration-300 rounded-sm overflow-hidden shadow-sm" data-category="mukesh" data-price="59990" data-name="Tissue Silk Silver-Gold Mukesh Designer Suit" data-sku="Design #001">
+          <div class="relative aspect-[3/4] w-full bg-[#F4EFEA] overflow-hidden">
+            <img src="/products/image1.png" alt="Tissue Silk Mukesh" class="w-full h-full object-cover img-macro-zoom" onerror="this.src='/products/image1.png'">
+            <button onclick="openMacroZoom('Tissue Silk Silver-Gold Mukesh Designer Suit', 'Pure flattened metallic gold & silver wire hand-twisted into 1,200+ Dana points per meter.', '/products/image1.png')" class="absolute top-3 right-3 p-2 rounded-full bg-obsidian/80 text-gold hover:bg-obsidian transition-colors text-xs" title="Inspect Macro Texture">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <span class="absolute top-3 left-3 bg-obsidian text-gold text-[9px] uppercase tracking-wider font-bold px-2 py-0.5">Royal Heirloom</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-mutedGray flex justify-between">
+                <span>Tissue Silk • Mukesh</span>
+                <span class="text-gold font-semibold">Design #001</span>
+              </div>
+              <h3 class="font-serif text-lg text-obsidian group-hover:text-gold transition-colors mt-1">Tissue Silk Silver-Gold Mukesh Designer Suit</h3>
+              <p class="text-xs text-mutedGray italic">Silver + Gold Mukesh Work</p>
+            </div>
+            <div class="pt-3 border-t border-champagne flex items-center justify-between">
+              <div>
+                <span class="font-serif text-lg font-bold text-obsidian price-display">PKR 59,990</span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="quickAdd('Tissue Silk Silver-Gold Mukesh Designer Suit', 59990)" class="px-3 py-1.5 bg-obsidian hover:bg-gold hover:text-obsidian text-alabaster text-[10px] uppercase tracking-wider font-bold rounded-sm transition-colors">
+                  Add to Bag
+                </button>
+                <button onclick="openWhatsAppModalWithProduct('Tissue Silk Silver-Gold Mukesh Designer Suit', 59990, 'Design #001', 'Tissue Silk')" class="px-3 py-1.5 border border-gold hover:bg-gold/10 text-obsidian text-[10px] uppercase tracking-wider font-semibold rounded-sm transition-colors">
+                  WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="product-card group flex flex-col bg-white border border-champagne hover:border-gold transition-all duration-300 rounded-sm overflow-hidden shadow-sm" data-category="gota" data-price="35000" data-name="Crinkal Chiffon Gota Embellished Suit" data-sku="Design #002">
+          <div class="relative aspect-[3/4] w-full bg-[#F4EFEA] overflow-hidden">
+            <img src="/products/image2.png" alt="Crinkal Chiffon Gota" class="w-full h-full object-cover img-macro-zoom" onerror="this.src='/products/image2.png'">
+            <button onclick="openMacroZoom('Crinkal Chiffon Gota Embellished Suit', 'Hand-folded metallic ribbons arranged into geometric floral motifs on 80g chiffon.', '/products/image2.png')" class="absolute top-3 right-3 p-2 rounded-full bg-obsidian/80 text-gold hover:bg-obsidian transition-colors text-xs" title="Inspect Macro Texture">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <span class="absolute top-3 left-3 bg-alabaster text-obsidian border border-champagne text-[9px] uppercase tracking-wider font-bold px-2 py-0.5">Ready to Ship</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-mutedGray flex justify-between">
+                <span>Crinkal Chiffon • Gota</span>
+                <span class="text-gold font-semibold">Design #002</span>
+              </div>
+              <h3 class="font-serif text-lg text-obsidian group-hover:text-gold transition-colors mt-1">Crinkal Chiffon Gota Embellished Suit</h3>
+              <p class="text-xs text-mutedGray italic">Gota Ribbon Applique</p>
+            </div>
+            <div class="pt-3 border-t border-champagne flex items-center justify-between">
+              <div>
+                <span class="font-serif text-lg font-bold text-obsidian price-display">PKR 35,000</span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="quickAdd('Crinkal Chiffon Gota Embellished Suit', 35000)" class="px-3 py-1.5 bg-obsidian hover:bg-gold hover:text-obsidian text-alabaster text-[10px] uppercase tracking-wider font-bold rounded-sm transition-colors">
+                  Add to Bag
+                </button>
+                <button onclick="openWhatsAppModalWithProduct('Crinkal Chiffon Gota Embellished Suit', 35000, 'Design #002', 'Crinkal Chiffon')" class="px-3 py-1.5 border border-gold hover:bg-gold/10 text-obsidian text-[10px] uppercase tracking-wider font-semibold rounded-sm transition-colors">
+                  WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="product-card group flex flex-col bg-white border border-champagne hover:border-gold transition-all duration-300 rounded-sm overflow-hidden shadow-sm" data-category="mukesh" data-price="48000" data-name="Pure Chiffon Heavy Mukesh Jaal Suit" data-sku="Design #005">
+          <div class="relative aspect-[3/4] w-full bg-[#F4EFEA] overflow-hidden">
+            <img src="/products/image6.png" alt="Heavy Mukesh Jaal" class="w-full h-full object-cover img-macro-zoom" onerror="this.src='/products/image6.png'">
+            <button onclick="openMacroZoom('Pure Chiffon Heavy Mukesh Jaal Suit', 'All-over Kamdani jaal with gold badla wire on pure crinkal chiffon.', '/products/image6.png')" class="absolute top-3 right-3 p-2 rounded-full bg-obsidian/80 text-gold hover:bg-obsidian transition-colors text-xs" title="Inspect Macro Texture">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+            </button>
+            <span class="absolute top-3 left-3 bg-obsidian text-gold text-[9px] uppercase tracking-wider font-bold px-2 py-0.5">Made-to-Order</span>
+          </div>
+          <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-mutedGray flex justify-between">
+                <span>Pure Chiffon • Mukesh</span>
+                <span class="text-gold font-semibold">Design #005</span>
+              </div>
+              <h3 class="font-serif text-lg text-obsidian group-hover:text-gold transition-colors mt-1">Pure Chiffon Heavy Mukesh Jaal Suit</h3>
+              <p class="text-xs text-mutedGray italic">Kamdani Wire Jaal</p>
+            </div>
+            <div class="pt-3 border-t border-champagne flex items-center justify-between">
+              <div>
+                <span class="font-serif text-lg font-bold text-obsidian price-display">PKR 48,000</span>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="quickAdd('Pure Chiffon Heavy Mukesh Jaal Suit', 48000)" class="px-3 py-1.5 bg-obsidian hover:bg-gold hover:text-obsidian text-alabaster text-[10px] uppercase tracking-wider font-bold rounded-sm transition-colors">
+                  Add to Bag
+                </button>
+                <button onclick="openWhatsAppModalWithProduct('Pure Chiffon Heavy Mukesh Jaal Suit', 48000, 'Design #005', 'Pure Chiffon')" class="px-3 py-1.5 border border-gold hover:bg-gold/10 text-obsidian text-[10px] uppercase tracking-wider font-semibold rounded-sm transition-colors">
+                  WhatsApp
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Bespoke Studio Configurator -->
+  <section id="bespoke" class="py-24 bg-obsidian text-alabaster border-y border-gold/30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div class="text-center max-w-3xl mx-auto space-y-3">
+        <span class="text-xs uppercase tracking-[0.3em] text-gold font-bold">Interactive Bespoke Dyeing & Sizing Studio</span>
+        <h2 class="text-3xl sm:text-5xl font-serif font-normal">Design Your Heirloom Atelier Piece</h2>
+        <p class="text-sm text-champagne/80 font-light">
+          Select your garment type, ceremony occasion, hand-dyed swatch or custom Pantone shade, and imperial craft density. Generate an instant VIP inquiry directly to our Bahawalpur master craftsmen.
+        </p>
+        <div class="divider-gold max-w-xs mx-auto mt-4"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Controls -->
+        <div class="lg:col-span-7 bg-[#24201D] p-6 sm:p-8 rounded-sm border border-gold/30 space-y-6">
+          <!-- Step 1: Occasion -->
+          <div class="space-y-2">
+            <span class="text-[10px] uppercase tracking-[0.25em] text-gold font-bold block">1. Select Ceremony Occasion</span>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="updateOccasion('Bridal Barat')" id="occ-barat" class="occ-btn p-2 border border-gold bg-gold/15 text-goldLight text-xs rounded-sm font-semibold">Bridal Barat</button>
+              <button onclick="updateOccasion('Walima Reception')" id="occ-walima" class="occ-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40">Walima</button>
+              <button onclick="updateOccasion('Mehndi & Mayun')" id="occ-mehndi" class="occ-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40">Mehndi</button>
+              <button onclick="updateOccasion('Festive Eid')" id="occ-eid" class="occ-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40">Festive Eid</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Garment Classification & Silhouette -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] uppercase tracking-[0.25em] text-gold font-bold">2. Select Silhouette</span>
+              <div class="inline-flex p-0.5 bg-obsidian border border-gold/30 rounded-sm text-[10px]">
+                <button onclick="setGarmentType('dress')" id="typeBtn-dress" class="px-2.5 py-1 bg-gold text-obsidian font-bold rounded-sm">Full Dress</button>
+                <button onclick="setGarmentType('dupatta')" id="typeBtn-dupatta" class="px-2.5 py-1 text-champagne hover:text-alabaster rounded-sm">Dupatta Only</button>
+              </div>
+            </div>
+
+            <!-- Silhouettes Grid -->
+            <div id="silhouettesContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button onclick="updateSilhouette('Regal Barat Bridal Gown', 59000, '6–8 Weeks')" class="sil-btn p-3 border border-gold bg-obsidian text-alabaster text-left text-xs rounded-sm">
+                <div class="font-serif text-sm">Regal Barat Bridal Gown</div>
+                <div class="text-[10px] text-gold mt-1">PKR 59,000 • 6–8 Weeks</div>
+              </button>
+              <button onclick="updateSilhouette('Walima Tissue Silk Peshwas', 48000, '5–6 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+                <div class="font-serif text-sm">Walima Tissue Silk Peshwas</div>
+                <div class="text-[10px] text-mutedGray mt-1">PKR 48,000 • 5–6 Weeks</div>
+              </button>
+              <button onclick="updateSilhouette('Mehndi Scalloped Gota Anarkali', 38000, '4–5 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+                <div class="font-serif text-sm">Mehndi Scalloped Gota Anarkali</div>
+                <div class="text-[10px] text-mutedGray mt-1">PKR 38,000 • 4–5 Weeks</div>
+              </button>
+              <button onclick="updateSilhouette('Festive Mukesh Kurta & Gharara', 42000, '4–5 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+                <div class="font-serif text-sm">Festive Mukesh Kurta & Gharara</div>
+                <div class="text-[10px] text-mutedGray mt-1">PKR 42,000 • 4–5 Weeks</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Color Swatches & Custom Pantone -->
+          <div class="space-y-2.5">
+            <div class="flex justify-between text-[10px] uppercase tracking-[0.25em] text-gold font-bold">
+              <span>3. Bespoke Swatch Shade & Pantone</span>
+              <span id="swatchLabel" class="text-champagne font-normal">Imperial Gold & Champagne</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="updateSwatch('Imperial Gold & Champagne', '#D4AF37')" class="w-8 h-8 rounded-full border-2 border-gold ring-2 ring-gold/40" style="background:#D4AF37;"></button>
+              <button onclick="updateSwatch('Royal Crimson Velvet', '#800020')" class="w-8 h-8 rounded-full border-2 border-champagne/30 hover:scale-105 transition-transform" style="background:#800020;"></button>
+              <button onclick="updateSwatch('Durbar Emerald Green', '#0B4619')" class="w-8 h-8 rounded-full border-2 border-champagne/30 hover:scale-105 transition-transform" style="background:#0B4619;"></button>
+              <button onclick="updateSwatch('Dusty Rose & Blush', '#C48B9F')" class="w-8 h-8 rounded-full border-2 border-champagne/30 hover:scale-105 transition-transform" style="background:#C48B9F;"></button>
+              <button onclick="updateSwatch('Terracotta Desert Rust', '#B7410E')" class="w-8 h-8 rounded-full border-2 border-champagne/30 hover:scale-105 transition-transform" style="background:#B7410E;"></button>
+              <button onclick="updateSwatch('Obsidian Midnight Charcoal', '#1C1917')" class="w-8 h-8 rounded-full border-2 border-champagne/30 hover:scale-105 transition-transform" style="background:#1C1917;"></button>
+              <button onclick="updateSwatch('Alabaster Ivory Pure', '#FAF8F5')" class="w-8 h-8 rounded-full border-2 border-champagne/30 hover:scale-105 transition-transform" style="background:#FAF8F5;"></button>
+            </div>
+            <div class="pt-2 flex items-center gap-3">
+              <label class="text-[10px] uppercase tracking-wider text-mutedGray">Custom Pantone Input:</label>
+              <input type="color" id="pantonePicker" value="#9C27B0" onchange="updateCustomPantone(this.value)" class="w-7 h-7 rounded border border-gold cursor-pointer bg-transparent">
+              <input type="text" id="pantoneText" placeholder="e.g. Pantone 19-1664 TCX" oninput="updateCustomPantoneText(this.value)" class="bg-obsidian border border-champagne/30 rounded px-2.5 py-1 text-xs text-alabaster focus:outline-none focus:border-gold">
+            </div>
+          </div>
+
+          <!-- Step 4: Sizing Mode -->
+          <div class="space-y-2">
+            <span class="text-[10px] uppercase tracking-[0.25em] text-gold font-bold block">4. Sizing Specification</span>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setSizingMode('unstitched')" id="sz-unstitched" class="sz-btn p-2 border border-gold bg-gold/15 text-goldLight text-xs rounded-sm font-semibold">Unstitched Fabric</button>
+              <button onclick="setSizingMode('standard')" id="sz-standard" class="sz-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40">Standard Stitched</button>
+              <button onclick="setSizingMode('bespoke')" id="sz-bespoke" class="sz-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40">Custom Fit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Preview Box -->
+        <div class="lg:col-span-5 bg-obsidian border border-gold/40 p-6 sm:p-8 rounded-sm space-y-6">
+          <div id="swatchPreviewBox" class="relative aspect-[16/10] w-full rounded-sm overflow-hidden border border-gold/30 p-5 flex flex-col justify-between transition-colors duration-500" style="background-color: #D4AF37;">
+            <div class="absolute inset-0 bg-black/30"></div>
+            <div class="relative z-10 flex justify-between text-[10px] uppercase tracking-wider text-alabaster">
+              <span class="bg-obsidian/80 px-2 py-0.5 border border-gold/30">Live Swatch Preview</span>
+              <span id="previewOccasion" class="text-goldLight">Bridal Barat</span>
+            </div>
+            <div class="relative z-10 text-alabaster">
+              <span id="previewColorName" class="text-xs uppercase tracking-wider text-goldLight font-bold">Imperial Gold & Champagne</span>
+              <h4 id="previewSilName" class="font-serif text-xl">Regal Barat Bridal Gown</h4>
+              <p id="previewTime" class="text-[10px] text-alabaster/80 mt-0.5">Estimated Handcraft: 6–8 Weeks</p>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-gold/30 flex justify-between items-baseline">
+            <div>
+              <span class="text-[10px] uppercase text-mutedGray block">Estimated Commission</span>
+              <span id="previewPrice" class="font-serif text-3xl text-alabaster font-bold">PKR 59,000</span>
+            </div>
+            <span class="text-[10px] text-gold uppercase tracking-wider">Includes Master Tailoring</span>
+          </div>
+
+          <button onclick="launchBespokeWhatsApp()" class="w-full py-4 bg-gold hover:bg-goldLight text-obsidian font-bold text-xs uppercase tracking-[0.2em] rounded-sm transition-all shadow-md flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <span>Send Configuration via WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Client Reviews -->
+  <section id="reviews" class="py-24 bg-alabaster border-b border-champagne/60">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs uppercase tracking-[0.3em] text-gold font-bold">Voices of Our Patrons</span>
+        <h2 class="font-serif text-3xl sm:text-5xl text-obsidian">Cherished by Brides Worldwide</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="bg-white border border-champagne p-8 rounded-sm shadow-sm space-y-4">
+          <div class="flex text-gold gap-1">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+          </div>
+          <p class="font-serif text-sm text-obsidian/90 italic">
+            "The Mukesh tissue silk bridal suit arrived in London via DHL in just 6 days. The starlight reflection under wedding chandeliers was breathtaking."
+          </p>
+          <div class="pt-4 border-t border-champagne/60">
+            <h4 class="font-serif font-bold text-sm text-obsidian">Ayesha K.</h4>
+            <span class="text-[11px] text-mutedGray">London, United Kingdom • Walima</span>
+          </div>
+        </div>
+        <div class="bg-white border border-champagne p-8 rounded-sm shadow-sm space-y-4">
+          <div class="flex text-gold gap-1">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+          </div>
+          <p class="font-serif text-sm text-obsidian/90 italic">
+            "I was nervous about custom measurements from overseas, but their master tailor guided me on WhatsApp step-by-step. The scalloped Gota fit like a dream."
+          </p>
+          <div class="pt-4 border-t border-champagne/60">
+            <h4 class="font-serif font-bold text-sm text-obsidian">Fatima Z.</h4>
+            <span class="text-[11px] text-mutedGray">New York, USA • Bridal Barat</span>
+          </div>
+        </div>
+        <div class="bg-white border border-champagne p-8 rounded-sm shadow-sm space-y-4">
+          <div class="flex text-gold gap-1">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>
+          </div>
+          <p class="font-serif text-sm text-obsidian/90 italic">
+            "Unique Boutique dyed our fabric to match my family Pantone shade perfectly. The tactile quality of real Bahawalpur needlework is unmistakable."
+          </p>
+          <div class="pt-4 border-t border-champagne/60">
+            <h4 class="font-serif font-bold text-sm text-obsidian">Maryam H.</h4>
+            <span class="text-[11px] text-mutedGray">Dubai, UAE • Mehndi & Sangeet</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="py-24 bg-alabaster">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="text-center space-y-2">
+        <span class="text-xs uppercase tracking-[0.3em] text-gold font-bold">Frequently Inquired</span>
+        <h2 class="font-serif text-3xl sm:text-4xl text-obsidian">Bespoke Commissions & Global Express</h2>
+      </div>
+
+      <div class="space-y-4">
+        <div class="p-6 bg-white border border-champagne rounded-sm space-y-2">
+          <h3 class="font-serif text-base text-obsidian font-semibold flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polygon points="12,4 14.5,9.5 20,12 14.5,14.5 12,20 9.5,14.5 4,12 9.5,9.5"/></svg>
+            <span>How does 1-Click VIP WhatsApp Consultation work?</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-mutedGray leading-relaxed pl-5">
+            When you click "WhatsApp Inquiry", your chosen product SKU, price, fabric, and custom Pantone swatch are pre-formatted into a direct message to our Bahawalpur master craftsman (+92 323 0723602). You will receive personalized photos, video calls of the loom, and direct fitting guidance.
+          </p>
+        </div>
+        <div class="p-6 bg-white border border-champagne rounded-sm space-y-2">
+          <h3 class="font-serif text-base text-obsidian font-semibold flex items-center gap-2">
+            <svg class="w-3.5 h-3.5 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><polygon points="12,4 14.5,9.5 20,12 14.5,14.5 12,20 9.5,14.5 4,12 9.5,9.5"/></svg>
+            <span>Do you ship to the United Kingdom, USA, and UAE?</span>
+          </h3>
+          <p class="text-xs sm:text-sm text-mutedGray leading-relaxed pl-5">
+            Yes. We deliver internationally via tracked DHL Express with full insurance. Diaspora orders typically reach UK/USA doorsteps within 5 to 7 business days after artisan dispatch.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Slide-out Cart Bag Drawer -->
+  <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+    <div class="absolute inset-0 bg-obsidian/70 backdrop-blur-sm" onclick="toggleCartDrawer()"></div>
+    <div class="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div class="w-screen max-w-md bg-alabaster border-l border-gold/30 shadow-2xl flex flex-col justify-between">
+        <div class="p-6 border-b border-champagne/60">
+          <div class="flex justify-between items-center">
+            <h3 class="font-serif text-xl text-obsidian">Your Atelier Bag</h3>
+            <button onclick="toggleCartDrawer()" class="p-1 text-mutedGray hover:text-obsidian">✕</button>
+          </div>
+          <p class="text-[11px] uppercase tracking-wider text-mutedGray mt-1">1 Piece Reserved • Bahawalpur Handcrafted</p>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-6 space-y-4">
+          <div class="flex gap-4 p-3 bg-white border border-champagne rounded-sm">
+            <img src="/products/image1.png" alt="Reserved Piece" class="w-16 h-20 object-cover rounded-sm bg-[#F4EFEA]" onerror="this.style.display='none'">
+            <div class="flex-1">
+              <h4 class="font-serif text-sm text-obsidian">Tissue Silk Silver-Gold Mukesh Suit</h4>
+              <p class="text-[10px] text-gold uppercase tracking-wider font-semibold">Tissue Silk • Mukesh</p>
+              <p id="drawerItemPrice" class="text-xs font-bold text-obsidian mt-2">PKR 59,990</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 border-t border-champagne bg-white space-y-4">
+          <div class="flex justify-between text-sm">
+            <span class="text-mutedGray uppercase tracking-wider text-xs">Estimated Subtotal</span>
+            <span id="drawerSubtotal" class="font-serif text-lg font-bold text-obsidian">PKR 59,990</span>
+          </div>
+          <p class="text-[10px] text-mutedGray leading-tight">*Tracked DHL worldwide express and bespoke Pantone dyeing confirmed on dispatch.</p>
+          <div class="space-y-2">
+            <button onclick="alert('Proceeding to instant checkout...'); toggleCartDrawer();" class="w-full py-3.5 bg-obsidian hover:bg-gold hover:text-obsidian text-alabaster text-xs font-bold uppercase tracking-[0.2em] rounded-sm transition-all">
+              Proceed to Instant Checkout →
+            </button>
+            <button onclick="launchWhatsAppBagOrder()" class="w-full py-3 bg-alabaster border border-gold hover:bg-gold/10 text-obsidian text-xs font-semibold uppercase tracking-[0.18em] rounded-sm transition-all flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              1-Click VIP WhatsApp Bag Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Customization Modal -->
+  <div id="whatsAppModal" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-obsidian/80 backdrop-blur-md hidden">
+    <div class="bg-alabaster max-w-lg w-full border border-gold/50 rounded-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-champagne pb-3">
+        <h3 class="font-serif text-lg text-obsidian font-normal">VIP Atelier WhatsApp Consultation</h3>
+        <button onclick="closeWhatsAppModal()" class="text-mutedGray hover:text-obsidian text-lg">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="uppercase tracking-wider text-mutedGray text-[10px] block mb-1">Selected Creation</label>
+          <input type="text" id="modalPieceName" value="Bespoke Mukesh Heirloom" class="w-full bg-white border border-champagne p-2 rounded-sm text-obsidian font-medium">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="uppercase tracking-wider text-mutedGray text-[10px] block mb-1">Occasion</label>
+            <select id="modalOccasion" class="w-full bg-white border border-champagne p-2 rounded-sm text-obsidian">
+              <option>Bridal Barat</option>
+              <option>Walima Reception</option>
+              <option>Mehndi & Mayun</option>
+              <option>Festive Eid</option>
+            </select>
+          </div>
+          <div>
+            <label class="uppercase tracking-wider text-mutedGray text-[10px] block mb-1">Colorway</label>
+            <select id="modalColorway" class="w-full bg-white border border-champagne p-2 rounded-sm text-obsidian">
+              <option>Imperial Gold & Champagne</option>
+              <option>Royal Crimson Velvet</option>
+              <option>Durbar Emerald Green</option>
+              <option>Custom Pantone Swatch</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="uppercase tracking-wider text-mutedGray text-[10px] block mb-1">Sizing Mode</label>
+          <select id="modalSizing" class="w-full bg-white border border-champagne p-2 rounded-sm text-obsidian">
+            <option>Unstitched 3-Piece Fabric</option>
+            <option>Standard Size: M (38")</option>
+            <option>Bespoke Custom Measurements</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="uppercase tracking-wider text-mutedGray text-[10px] block mb-1">Special Artisan Notes / Ceremony Date</label>
+          <textarea id="modalNotes" rows="2" placeholder="e.g. Wedding in London on Nov 20, need custom sleeve length" class="w-full bg-white border border-champagne p-2 rounded-sm text-obsidian"></textarea>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-champagne flex gap-3">
+        <button onclick="closeWhatsAppModal()" class="flex-1 py-3 border border-champagne text-obsidian uppercase tracking-wider text-[11px] rounded-sm font-semibold">
+          Cancel
+        </button>
+        <button onclick="sendModalWhatsApp()" class="flex-1 py-3 bg-gold text-obsidian font-bold uppercase tracking-wider text-[11px] rounded-sm flex items-center justify-center gap-1.5 shadow-md hover:bg-goldLight transition-colors">
+          <svg class="w-4 h-4 text-obsidian" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Launch WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Macro Texture Zoom Modal -->
+  <div id="macroModal" class="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-obsidian/85 backdrop-blur-md hidden">
+    <div class="bg-alabaster max-w-2xl w-full border border-gold/50 rounded-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex justify-between items-center border-b border-champagne pb-3">
+        <div>
+          <h3 id="macroTitle" class="font-serif text-lg text-obsidian font-normal">Macro Needlework Inspection</h3>
+          <p class="text-[10px] uppercase tracking-wider text-mutedGray">Bahawalpur Master Needlework Detail</p>
+        </div>
+        <button onclick="closeMacroZoom()" class="text-mutedGray hover:text-obsidian text-lg">✕</button>
+      </div>
+      <div class="relative aspect-[4/3] w-full bg-obsidian rounded-sm overflow-hidden flex items-center justify-center">
+        <img id="macroModalImg" src="/products/image1.png" alt="Macro Detail" class="w-full h-full object-cover scale-150 cursor-crosshair transition-transform duration-700 hover:scale-[1.8]">
+        <div class="absolute bottom-3 inset-x-3 bg-obsidian/80 backdrop-blur-md p-3 border border-gold/30 text-alabaster text-xs">
+          <span class="text-gold font-semibold text-[10px] uppercase tracking-widest block mb-0.5">High-Resolution Inspection Note:</span>
+          <p id="macroNotes" class="text-[11px] text-champagne">Hand-twisted pure metallic wire in Dana & Chhalla formations on 80g chiffon.</p>
+        </div>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="closeMacroZoom()" class="px-5 py-2 bg-obsidian text-alabaster text-xs uppercase font-semibold rounded-sm">Close Inspection</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Client-side Interactive Logic -->
+  <script>
+    let currentCurrency = 'PKR';
+    const rates = { PKR: 1, USD: 278, GBP: 356, AED: 75.8 };
+    const symbols = { PKR: 'PKR ', USD: '$', GBP: '£', AED: 'AED ' };
+
+    function formatCurrency(pkrAmount) {
+      if (currentCurrency === 'PKR') {
+        return `PKR ${pkrAmount.toLocaleString()}`;
+      }
+      const converted = Math.round(pkrAmount / rates[currentCurrency]);
+      return `${symbols[currentCurrency]}${converted.toLocaleString()}`;
+    }
+
+    function changeCurrency(curr) {
+      currentCurrency = curr;
+      document.querySelectorAll('.product-card').forEach(card => {
+        const price = parseInt(card.getAttribute('data-price'));
+        const display = card.querySelector('.price-display');
+        if (display) display.textContent = formatCurrency(price);
+      });
+      updateConfigPreview();
+      document.getElementById('drawerSubtotal').textContent = formatCurrency(59990);
+      document.getElementById('drawerItemPrice').textContent = formatCurrency(59990);
+    }
+
+    const loomData = [
+      {
+        step: 0,
+        hours: '12-16 Hours',
+        sub: 'Hand-Dyed in Bahawalpur in Small Batches',
+        title: 'Pure 80g Chiffon & Tissue Silk Base',
+        desc: 'Every creation begins with pure unadulterated fabrics: featherlight 80-gram crinkal chiffon and luminous tissue silk hand-dyed in small pots by Bahawalpuri master dyers to achieve deep, rich royal tones.',
+        highlights: [
+          'Pure 80g weight prevents fabric sag under metallic embroidery',
+          'Custom artisanal vat-dyeing to match individual bridal palettes',
+          'Natural silk luster reflecting ambient candlelight and photography'
+        ],
+        image: '/products/image1.png',
+        caption: 'Pure 80g Crinkal Chiffon Base'
+      },
+      {
+        step: 1,
+        hours: '48-72 Hours',
+        sub: 'Flattened Gold & Silver Thread Hand-Twisted by Needle',
+        title: 'The Metallic Mukesh Wire Work',
+        desc: 'Using pure flattened metallic badla wire, artisans pierce the silk with an ultra-fine needle, twisting each point into gleaming Dana (dots) and Chhalla (rings) that scatter across the dupatta like starry constellations.',
+        highlights: [
+          'Over 1,200 individual wire twists hand-pressed into every meter',
+          'Pure metallic sheen that will not tarnish or discolor over decades',
+          'Delicate tactile texture that catches motion with liquid shimmer'
+        ],
+        image: '/products/image2.png',
+        caption: 'Hand-Twisted Metallic Mukesh Wire'
+      },
+      {
+        step: 2,
+        hours: '36-60 Hours',
+        sub: 'Scalloped Gota Borders & Gold Kiran Piping',
+        title: 'The Royal Durbar Finish',
+        desc: 'The garment is framed in the princely court style: hand-folded metallic ribbons (Gota Patti) arranged in geometric florals, reinforced with zari cordonnet, and finished with shimmering gold kiran fringe.',
+        highlights: [
+          'Meticulously hand-cut scalloped borders framing all four hemlines',
+          'Traditional kiran fringe that sways with grace during bridal entrance',
+          'Final 3-stage master tailor quality audit before packaging'
+        ],
+        image: '/products/image4.png',
+        caption: 'Royal Durbar Gota Borders & Kiran'
+      }
+    ];
+
+    function switchLoomStep(idx) {
+      [0, 1, 2].forEach(i => {
+        const btn = document.getElementById('loomBtn' + i);
+        if (i === idx) {
+          btn.className = 'text-left p-4 rounded-sm border transition-all bg-obsidian text-alabaster border-gold';
+        } else {
+          btn.className = 'text-left p-4 rounded-sm border transition-all bg-alabaster text-obsidian border-champagne hover:border-gold/50';
+        }
+      });
+      const data = loomData[idx];
+      document.getElementById('loomSubtitle').textContent = data.sub;
+      document.getElementById('loomTitle').textContent = data.title;
+      document.getElementById('loomDesc').textContent = data.desc;
+      
+      const loomImg = document.getElementById('loomImage');
+      if (loomImg) {
+        loomImg.src = data.image;
+        loomImg.style.display = 'block';
+      }
+      
+      const starIcon = '<svg class="w-3.5 h-3.5 text-gold flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="12,2 15,9 22,12 15,15 12,22 9,15 2,12 9,9"/></svg>';
+      document.getElementById('loomHighlights').innerHTML = data.highlights.map(h => `<div class="flex items-center gap-2">${starIcon}<span>${h}</span></div>`).join('');
+    }
+
+    let currentOccasion = 'Bridal Barat';
+    let currentGarmentType = 'dress';
+    let currentSil = 'Regal Barat Bridal Gown';
+    let currentSilPrice = 59000;
+    let currentSilTime = '6–8 Weeks';
+    let currentSwatchName = 'Imperial Gold & Champagne';
+    let currentSwatchHex = '#D4AF37';
+    let currentSizing = 'Unstitched Fabric';
+
+    function updateOccasion(occ) {
+      currentOccasion = occ;
+      ['barat', 'walima', 'mehndi', 'eid'].forEach(id => {
+        const btn = document.getElementById('occ-' + id);
+        if (btn) {
+          btn.className = 'occ-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40';
+        }
+      });
+      const map = { 'Bridal Barat': 'occ-barat', 'Walima Reception': 'occ-walima', 'Mehndi & Mayun': 'occ-mehndi', 'Festive Eid': 'occ-eid' };
+      if (map[occ]) {
+        document.getElementById(map[occ]).className = 'occ-btn p-2 border border-gold bg-gold/15 text-goldLight text-xs rounded-sm font-semibold';
+      }
+      document.getElementById('previewOccasion').textContent = occ;
+    }
+
+    function setGarmentType(type) {
+      currentGarmentType = type;
+      const dressBtn = document.getElementById('typeBtn-dress');
+      const dupattaBtn = document.getElementById('typeBtn-dupatta');
+      const container = document.getElementById('silhouettesContainer');
+
+      if (type === 'dress') {
+        dressBtn.className = 'px-2.5 py-1 bg-gold text-obsidian font-bold rounded-sm';
+        dupattaBtn.className = 'px-2.5 py-1 text-champagne hover:text-alabaster rounded-sm';
+        container.innerHTML = `
+          <button onclick="updateSilhouette('Regal Barat Bridal Gown', 59000, '6–8 Weeks')" class="sil-btn p-3 border border-gold bg-obsidian text-alabaster text-left text-xs rounded-sm">
+            <div class="font-serif text-sm">Regal Barat Bridal Gown</div>
+            <div class="text-[10px] text-gold mt-1">PKR 59,000 • 6–8 Weeks</div>
+          </button>
+          <button onclick="updateSilhouette('Walima Tissue Silk Peshwas', 48000, '5–6 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+            <div class="font-serif text-sm">Walima Tissue Silk Peshwas</div>
+            <div class="text-[10px] text-mutedGray mt-1">PKR 48,000 • 5–6 Weeks</div>
+          </button>
+          <button onclick="updateSilhouette('Mehndi Scalloped Gota Anarkali', 38000, '4–5 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+            <div class="font-serif text-sm">Mehndi Scalloped Gota Anarkali</div>
+            <div class="text-[10px] text-mutedGray mt-1">PKR 38,000 • 4–5 Weeks</div>
+          </button>
+          <button onclick="updateSilhouette('Festive Mukesh Kurta & Gharara', 42000, '4–5 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+            <div class="font-serif text-sm">Festive Mukesh Kurta & Gharara</div>
+            <div class="text-[10px] text-mutedGray mt-1">PKR 42,000 • 4–5 Weeks</div>
+          </button>
+        `;
+        updateSilhouette('Regal Barat Bridal Gown', 59000, '6–8 Weeks');
+      } else {
+        dupattaBtn.className = 'px-2.5 py-1 bg-gold text-obsidian font-bold rounded-sm';
+        dressBtn.className = 'px-2.5 py-1 text-champagne hover:text-alabaster rounded-sm';
+        container.innerHTML = `
+          <button onclick="updateSilhouette('Heirloom 3-Meter Mukesh Starlight Dupatta', 28000, '3–4 Weeks')" class="sil-btn p-3 border border-gold bg-obsidian text-alabaster text-left text-xs rounded-sm">
+            <div class="font-serif text-sm">Heirloom 3-Meter Mukesh Dupatta</div>
+            <div class="text-[10px] text-gold mt-1">PKR 28,000 • 3–4 Weeks</div>
+          </button>
+          <button onclick="updateSilhouette('Royal Durbar Scalloped Gota Dupatta', 24000, '3–4 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+            <div class="font-serif text-sm">Royal Durbar Scalloped Gota Dupatta</div>
+            <div class="text-[10px] text-mutedGray mt-1">PKR 24,000 • 3–4 Weeks</div>
+          </button>
+          <button onclick="updateSilhouette('Heavy Mukesh Dana & Chhalla Dupatta', 32000, '4–5 Weeks')" class="sil-btn p-3 border border-champagne/20 bg-obsidian/40 text-champagne text-left text-xs rounded-sm hover:border-gold/50">
+            <div class="font-serif text-sm">Heavy Mukesh Dana & Chhalla Dupatta</div>
+            <div class="text-[10px] text-mutedGray mt-1">PKR 32,000 • 4–5 Weeks</div>
+          </button>
+        `;
+        updateSilhouette('Heirloom 3-Meter Mukesh Starlight Dupatta', 28000, '3–4 Weeks');
+      }
+    }
+
+    function updateSilhouette(name, price, time) {
+      currentSil = name;
+      currentSilPrice = price;
+      currentSilTime = time || '4–6 Weeks';
+      updateConfigPreview();
+    }
+
+    function updateSwatch(name, hex) {
+      currentSwatchName = name;
+      currentSwatchHex = hex;
+      document.getElementById('swatchLabel').textContent = name;
+      updateConfigPreview();
+    }
+
+    function updateCustomPantone(hex) {
+      currentSwatchHex = hex;
+      const text = document.getElementById('pantoneText').value.trim() || 'Custom Pantone';
+      currentSwatchName = `${text} (${hex})`;
+      document.getElementById('swatchLabel').textContent = currentSwatchName;
+      updateConfigPreview();
+    }
+
+    function updateCustomPantoneText(txt) {
+      const hex = document.getElementById('pantonePicker').value;
+      currentSwatchHex = hex;
+      currentSwatchName = (txt.trim() ? txt.trim() : 'Custom Pantone') + ` (${hex})`;
+      document.getElementById('swatchLabel').textContent = currentSwatchName;
+      updateConfigPreview();
+    }
+
+    function setSizingMode(mode) {
+      ['unstitched', 'standard', 'bespoke'].forEach(m => {
+        document.getElementById('sz-' + m).className = 'sz-btn p-2 border border-champagne/20 bg-obsidian/40 text-champagne text-xs rounded-sm hover:border-gold/40';
+      });
+      document.getElementById('sz-' + mode).className = 'sz-btn p-2 border border-gold bg-gold/15 text-goldLight text-xs rounded-sm font-semibold';
+      const map = { unstitched: 'Unstitched Fabric', standard: 'Standard Stitched', bespoke: 'Custom Tailor Measurements' };
+      currentSizing = map[mode];
+    }
+
+    function updateConfigPreview() {
+      document.getElementById('previewSilName').textContent = currentSil;
+      document.getElementById('previewColorName').textContent = currentSwatchName;
+      document.getElementById('previewPrice').textContent = formatCurrency(currentSilPrice);
+      document.getElementById('previewTime').textContent = `Estimated Handcraft: ${currentSilTime}`;
+      document.getElementById('swatchPreviewBox').style.backgroundColor = currentSwatchHex;
+    }
+
+    function launchBespokeWhatsApp() {
+      const phone = '923230723602';
+      const lines = [
+        '*VIP BESPOKE CONFIGURATOR INQUIRY*',
+        'Unique Boutique Bahawalpur Digital Atelier',
+        '----------------------------------------',
+        `*Occasion:* ${currentOccasion}`,
+        `*Classification:* ${currentGarmentType === 'dress' ? 'Full Dress Ensemble' : 'Heirloom Dupatta Only'}`,
+        `*Silhouette:* ${currentSil}`,
+        `*Dyeing Swatch / Pantone:* ${currentSwatchName}`,
+        `*Sizing Specification:* ${currentSizing}`,
+        `*Estimated Atelier Price:* ${formatCurrency(currentSilPrice)}`,
+        `*Estimated Handcraft Time:* ${currentSilTime}`,
+        '----------------------------------------',
+        'Assalam-o-Alaikum! I configured this piece in your Digital Atelier and would like to review custom measurements and Pantone dyeing with your master tailor.',
+      ];
+      const msg = lines.join('\n');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openWhatsAppModal() {
+      document.getElementById('whatsAppModal').classList.remove('hidden');
+    }
+    function closeWhatsAppModal() {
+      document.getElementById('whatsAppModal').classList.add('hidden');
+    }
+    function openWhatsAppModalWithProduct(name, price, sku, fabric) {
+      document.getElementById('modalPieceName').value = `${name} (${sku}) - ${formatCurrency(price)}`;
+      openWhatsAppModal();
+    }
+    function sendModalWhatsApp() {
+      const piece = document.getElementById('modalPieceName').value;
+      const occ = document.getElementById('modalOccasion').value;
+      const col = document.getElementById('modalColorway').value;
+      const sz = document.getElementById('modalSizing').value;
+      const notes = document.getElementById('modalNotes').value;
+      const phone = '923230723602';
+      const lines = [
+        '*VIP ATELIER CONSULTATION*',
+        'Unique Boutique Bahawalpur',
+        '----------------------------------------',
+        `*Piece:* ${piece}`,
+        `*Occasion:* ${occ}`,
+        `*Colorway:* ${col}`,
+        `*Sizing:* ${sz}`,
+        notes.trim() ? `*Notes:* ${notes.trim()}` : null,
+        '----------------------------------------',
+        'Assalam-o-Alaikum! Please connect me with the Master Craftsman to review this order.',
+      ].filter(Boolean);
+      const msg = lines.join('\n');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+      closeWhatsAppModal();
+    }
+
+    function toggleCartDrawer() {
+      const drawer = document.getElementById('cartDrawer');
+      drawer.classList.toggle('hidden');
+    }
+    function quickAdd(name, price) {
+      alert(`"${name}" has been reserved in your atelier bag.`);
+      toggleCartDrawer();
+    }
+    function launchWhatsAppBagOrder() {
+      const phone = '923230723602';
+      const lines = [
+        '*ROYAL ATELIER BAG ORDER INQUIRY*',
+        'Unique Boutique Bahawalpur',
+        '----------------------------------------',
+        `1. *Tissue Silk Mukesh Suit* (Qty: 1) - ${formatCurrency(59990)}`,
+        '----------------------------------------',
+        `*Estimated Total:* ${formatCurrency(59990)}`,
+        '',
+        'Assalam-o-Alaikum! I would like to confirm availability and discuss custom measurement or dyeing options.',
+      ];
+      const msg = lines.join('\n');
+      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function openMacroZoom(title, notes, imgUrl) {
+      document.getElementById('macroTitle').textContent = title;
+      document.getElementById('macroNotes').textContent = notes;
+      if (imgUrl) {
+        document.getElementById('macroModalImg').src = imgUrl;
+      }
+      document.getElementById('macroModal').classList.remove('hidden');
+    }
+    function closeMacroZoom() {
+      document.getElementById('macroModal').classList.add('hidden');
+    }
+
+    function filterCategory(cat) {
+      ['all', 'mukesh', 'gota'].forEach(c => {
+        const btn = document.getElementById('catBtn-' + c);
+        if (c === cat) {
+          btn.className = 'px-4 py-2 bg-obsidian text-alabaster font-semibold rounded-sm';
+        } else {
+          btn.className = 'px-4 py-2 bg-champagne/30 text-obsidian rounded-sm hover:bg-champagne/60';
+        }
+      });
+      document.querySelectorAll('.product-card').forEach(card => {
+        if (cat === 'all' || card.getAttribute('data-category') === cat) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

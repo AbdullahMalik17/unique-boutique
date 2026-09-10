@@ -1,201 +1,219 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { ArrowRight, Sparkles, Shield, Heart, Award, ChevronRight, MessageSquare, Star, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { products } from '@/data/products';
-import { ProductCard } from '@/components/ProductCard';
-import { Button } from '@/components/ui/Button';
+import { ArrowRight, MessageSquare } from 'lucide-react';
+import { products, Product } from '@/data/products';
+import { HeroLuxury } from '@/components/HeroLuxury';
+import { ProductCardLuxury } from '@/components/ProductCardLuxury';
+import { ArtisanHeritageInteractive } from '@/components/ArtisanHeritageInteractive';
+import { BespokeConfigurator } from '@/components/BespokeConfigurator';
+import { WhatsAppOrderModal } from '@/components/WhatsAppOrderModal';
+import {
+  CraftMonogram,
+  GoldBurstIcon,
+  WhatsAppHairlineIcon,
+} from '@/components/AtelierIcons';
 
 export default function HomePage() {
-  const featuredProducts = products.filter(p => p.featured && p.inStock).slice(0, 3);
-  const bestSellers = products.filter(p => p.inStock).slice(0, 4);
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'mukesh' | 'gota' | 'karahi'>('all');
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
+  const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
+
+  // Filtered products for atelier showcase
+  const filteredProducts = products.filter((p) => {
+    if (!p.inStock) return false;
+    if (selectedCategory === 'all') return true;
+    return p.category === selectedCategory;
+  });
+
+  const featuredPieces = products.filter((p) => p.featured && p.inStock).slice(0, 3);
+
+  const handleOpenConsultation = (prod?: Product) => {
+    setSelectedProductForModal(prod || null);
+    setIsWhatsAppModalOpen(true);
+  };
 
   return (
-    <main className="min-h-screen bg-ivory">
-      {/* Section 1: Luxury Editorial Hero */}
-      <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden pt-20">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-cream via-ivory to-ivory" />
-        
-        {/* Subtle background glow */}
-        <div className="absolute top-1/4 left-10 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-10 right-10 w-[30rem] h-[30rem] bg-gold/5 rounded-full blur-3xl pointer-events-none" />
+    <main className="min-h-screen bg-[#FAFAF9] text-[#1C1917]">
+      {/* 1. Luxury Editorial Hero with Liquid-Glass Overlay & Dual CTAs */}
+      <HeroLuxury onOpenConsultation={() => handleOpenConsultation()} />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.25, 1, 0.5, 1] }}
-            className="space-y-6"
-          >
-            <span className="inline-block text-gold text-xs uppercase tracking-[0.3em] font-semibold border border-gold/30 px-4 py-1.5 rounded-full bg-gold/5">
-              Handcrafted in Bahawalpur • Royal Heritage
+      {/* 2. Imperial Atelier Metric & Trust Strip */}
+      <section className="bg-[#1C1917] text-[#FAFAF9] border-y border-[#D4AF37]/30 py-6 px-4">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+          <div className="flex flex-col items-center space-y-1">
+            <span className="font-serif text-2xl sm:text-3xl text-[#D4AF37] font-light">48–120h</span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#E2D9C8]/80 font-montserrat">
+              Needlework Per Piece
             </span>
-            
-            <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-serif font-normal text-charcoal leading-[1.1] tracking-tight max-w-5xl mx-auto">
-              Where Royal Tradition <br />
-              <span className="italic font-light text-gold">Meets Modern Couture</span>
-            </h1>
-            
-            <p className="text-base sm:text-lg text-muted-gray max-w-2xl mx-auto leading-relaxed font-sans">
-              Exquisite Gota, delicate Mukesh, and intricate Karahi embroidery tailored for grand Barat, Walima, and festive celebrations.
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-              <Button href="/shop" variant="primary" size="lg" className="shadow-luxury">
-                Explore Spring Collection
-                <ArrowRight className="ml-2 w-4 h-4" />
-              </Button>
-              <Button href="/our-craft" variant="outline" size="lg">
-                Discover Our Heritage
-              </Button>
-            </div>
-          </motion.div>
-        </div>
-
-        {/* Subtle Scroll Cue */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1, duration: 0.8 }}
-          className="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex flex-col items-center gap-2"
-        >
-          <span className="text-[10px] uppercase tracking-[0.2em] text-muted-gray">Scroll to Explore</span>
-          <div className="w-5 h-8 border border-charcoal/20 rounded-full flex justify-center p-1">
-            <motion.div
-              animate={{ y: [0, 8, 0] }}
-              transition={{ repeat: Infinity, duration: 1.8 }}
-              className="w-1 h-2 bg-gold rounded-full"
-            />
           </div>
-        </motion.div>
-      </section>
-
-      {/* Section 2: Three Master Crafts of Bahawalpur */}
-      <section className="py-24 bg-cream/60 border-y border-stone/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <span className="text-gold text-xs uppercase tracking-[0.3em] font-semibold">Artisanal Mastery</span>
-            <h2 className="text-3xl md:text-5xl font-serif text-charcoal font-normal">
-              Three Master Embroidery Crafts
-            </h2>
-            <p className="text-sm text-muted-gray">
-              Each technique is painstakingly executed by third-generation master craftsmen in our Bahawalpur studio.
-            </p>
+          <div className="flex flex-col items-center space-y-1">
+            <span className="font-serif text-2xl sm:text-3xl text-[#D4AF37] font-light">100%</span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#E2D9C8]/80 font-montserrat">
+              Bahawalpur Handcrafted
+            </span>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              {
-                title: 'Gota Ribbon Artistry',
-                subtitle: 'Gold & Silver Metallic Edging',
-                description: 'Traditional ribbon applique that creates a dazzling festive shimmer, ideal for Mehndi and Sangeet ensembles.',
-                tag: 'Gota Work',
-                link: '/shop?category=gota',
-              },
-              {
-                title: 'Mukesh Metal Threading',
-                subtitle: 'Micro Metal Point Embroidery',
-                description: 'Meticulous metal thread pressing creating a starlight effect across tissue silk and crinkal chiffon dupattas.',
-                tag: 'Mukesh Work',
-                link: '/shop?category=mukesh',
-              },
-              {
-                title: 'Karahi Dimensional Work',
-                subtitle: 'Raised Metallic Thread Work',
-                description: 'Heavy, textured embroidery using zardozi, dabka, and metallic threads designed for regal Barat gowns.',
-                tag: 'Karahi Work',
-                link: '/shop?category=karahi',
-              },
-            ].map((craft, idx) => (
-              <motion.div
-                key={craft.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: idx * 0.1 }}
-                className="bg-ivory p-8 rounded-2xl border border-stone/50 shadow-sm hover:shadow-luxury hover:border-gold/40 transition-all duration-300 flex flex-col justify-between"
-              >
-                <div className="space-y-4">
-                  <div className="w-12 h-12 bg-gold/10 rounded-full flex items-center justify-center text-gold">
-                    <Sparkles className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-gold">{craft.tag}</span>
-                    <h3 className="font-serif text-2xl text-charcoal font-semibold mt-1">{craft.title}</h3>
-                    <p className="text-xs text-muted-gray mt-1 italic">{craft.subtitle}</p>
-                  </div>
-                  <p className="text-xs text-charcoal/70 leading-relaxed">{craft.description}</p>
-                </div>
-
-                <Link
-                  href={craft.link}
-                  className="inline-flex items-center text-xs font-bold uppercase tracking-wider text-gold hover:text-deep-charcoal mt-6 group transition-colors"
-                >
-                  Explore Collection <ChevronRight className="ml-1 w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </motion.div>
-            ))}
+          <div className="flex flex-col items-center space-y-1">
+            <span className="font-serif text-2xl sm:text-3xl text-[#D4AF37] font-light">5–7 Days</span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#E2D9C8]/80 font-montserrat">
+              Tracked DHL Worldwide
+            </span>
+          </div>
+          <div className="flex flex-col items-center space-y-1">
+            <span className="font-serif text-2xl sm:text-3xl text-[#D4AF37] font-light">1-on-1</span>
+            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] text-[#E2D9C8]/80 font-montserrat">
+              VIP Master Tailor Access
+            </span>
           </div>
         </div>
       </section>
 
-      {/* Section 3: Curated Featured Pieces */}
-      <section className="py-24 bg-ivory">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">
+      {/* 3. Featured Heirloom Pieces Carousel / Highlight */}
+      <section className="py-24 bg-[#FAF8F5] border-b border-[#E2D9C8]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2">
-              <span className="text-gold text-xs uppercase tracking-[0.3em] font-semibold">Boutique Selection</span>
-              <h2 className="text-3xl md:text-5xl font-serif text-charcoal font-normal">
-                Featured Couture Pieces
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+                <GoldBurstIcon className="w-3.5 h-3.5" />
+                <span>The Princely Collection</span>
+              </div>
+              <h2 className="text-3xl sm:text-5xl font-serif text-[#1C1917] font-normal tracking-tight">
+                Featured Heirloom Creations
               </h2>
             </div>
             <Link
               href="/shop"
-              className="inline-flex items-center text-xs font-bold uppercase tracking-widest text-gold hover:text-deep-charcoal transition-colors group"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-[#1C1917] hover:text-[#D4AF37] transition-colors"
             >
-              View Full Collection <ArrowRight className="ml-2 w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              <span>View Full Inventory</span>
+              <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
             </Link>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {featuredPieces.map((product) => (
+              <ProductCardLuxury
+                key={product.id}
+                product={product}
+                onOpenWhatsAppModal={handleOpenConsultation}
+              />
             ))}
           </div>
         </div>
       </section>
 
-      {/* Section 4: Atelier AI Styling Experience Banner */}
-      <section className="py-20 bg-deep-charcoal text-ivory relative overflow-hidden border-y border-gold/30">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
+      {/* 4. Interactive "Artisan Loom" Visual Story & Craft Breakdown */}
+      <ArtisanHeritageInteractive />
+
+      {/* 5. Interactive Bespoke Dyeing & Sizing Configurator */}
+      <BespokeConfigurator />
+
+      {/* 6. Curated Atelier Collection with Craft Tabs */}
+      <section id="creations" className="py-24 bg-[#FAFAF9] border-t border-[#E2D9C8]/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          {/* Section Header */}
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+              <CraftMonogram className="w-4 h-4" />
+              <span>Digital Atelier Gallery</span>
+            </div>
+            <h2 className="text-3xl sm:text-5xl font-serif text-[#1C1917] font-normal tracking-tight">
+              Curated Masterpiece Ensembles
+            </h2>
+            <p className="text-xs sm:text-sm text-[#78746E] leading-relaxed">
+              Explore authentic Bahawalpur hand-embroidered ensembles ready to ship or tailored to order.
+            </p>
+          </div>
+
+          {/* Craft Filter Tabs */}
+          <div className="flex justify-center">
+            <div className="inline-flex p-1 bg-[#F4EFEA] border border-[#E2D9C8] rounded-sm gap-1">
+              {[
+                { id: 'all', label: 'All Creations' },
+                { id: 'mukesh', label: 'Mukesh Wire' },
+                { id: 'gota', label: 'Gota Patti' },
+                { id: 'karahi', label: 'Fine Karahi' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setSelectedCategory(tab.id as any)}
+                  className={`px-4 py-2 text-xs uppercase tracking-[0.18em] font-medium transition-all rounded-sm ${
+                    selectedCategory === tab.id
+                      ? 'bg-[#1C1917] text-[#FAFAF9] shadow-sm font-semibold'
+                      : 'text-[#78746E] hover:text-[#1C1917]'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Product Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {filteredProducts.slice(0, 8).map((product) => (
+              <ProductCardLuxury
+                key={product.id}
+                product={product}
+                onOpenWhatsAppModal={handleOpenConsultation}
+              />
+            ))}
+          </div>
+
+          {/* View More Button */}
+          <div className="text-center pt-8">
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-2 px-8 py-4 bg-[#1C1917] hover:bg-[#D4AF37] hover:text-[#1C1917] text-[#FAFAF9] text-xs font-bold uppercase tracking-[0.2em] rounded-sm transition-all shadow-md"
+            >
+              <span>Explore Complete Digital Atelier Catalog</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 7. Upgraded Smart AI Stylist & Private Atelier Concierge Banner */}
+      <section className="py-20 bg-[#1C1917] text-[#FAFAF9] relative overflow-hidden border-y border-[#D4AF37]/30">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF37]/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-gold font-semibold bg-gold/10 px-4 py-1.5 rounded-full border border-gold/20">
-                <Sparkles className="w-4 h-4" /> Private Atelier Service
+              <div className="inline-flex items-center gap-2 text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-semibold bg-[#D4AF37]/10 px-4 py-1.5 rounded-full border border-[#D4AF37]/20">
+                <GoldBurstIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
+                <span>Smart AI Atelier Stylist & Master Concierge</span>
               </div>
-              <h2 className="font-serif text-4xl sm:text-5xl font-normal text-ivory leading-tight">
+
+              <h2 className="font-serif text-3xl sm:text-5xl font-normal text-[#FAFAF9] leading-tight">
                 Not sure which craft matches your ceremony? <br />
-                <span className="italic font-light text-gold">Consult Our AI Stylist.</span>
+                <span className="italic font-light text-[#D4AF37]">Consult Our AI Stylist.</span>
               </h2>
-              <p className="text-sm text-ivory/70 max-w-xl leading-relaxed">
-                Describe your upcoming ceremony, preferred fabric, or budget constraint. Our Private Atelier Stylist will curate matched ensembles directly from our Bahawalpur inventory.
+
+              <p className="text-xs sm:text-sm text-[#E2D9C8]/80 max-w-xl leading-relaxed font-light">
+                Describe your upcoming Barat, Walima, or Mehndi ceremony, your desired colorway, or budget. Our trained Atelier Assistant matches real Bahawalpur inventory with instant custom tailoring guidance.
               </p>
 
-              <div className="flex flex-wrap gap-3 pt-2">
-                {['Wedding Barat outfit under 30k', 'Gold Gota for Mehndi', 'Silver Mukesh Tissue Silk'].map((chip) => (
+              {/* Upgraded Stylist Prompt Chips */}
+              <div className="flex flex-wrap gap-2.5 pt-2">
+                {[
+                  'Bridal Barat outfit under 60k PKR',
+                  'Gold Gota Anarkali for Mehndi',
+                  'Silver Mukesh on Tissue Silk',
+                  'UK Diaspora Wedding Delivery Timeline',
+                  'Walima Peshwas with Custom Colorway',
+                ].map((chip) => (
                   <button
                     key={chip}
                     onClick={() => {
                       if (typeof window !== 'undefined') {
-                        const event = new CustomEvent('open-ai-stylist', { detail: { prompt: chip } });
-                        window.dispatchEvent(event);
+                        window.dispatchEvent(
+                          new CustomEvent('open-ai-stylist', { detail: { prompt: chip } })
+                        );
                       }
                     }}
-                    className="text-xs bg-charcoal border border-gold/30 text-gold px-4 py-2.5 rounded-full hover:bg-gold hover:text-deep-charcoal transition-all font-medium"
+                    className="text-[11px] bg-[#24201D] border border-[#D4AF37]/30 text-[#E2D9C8] px-3.5 py-2 rounded-sm hover:border-[#D4AF37] hover:text-[#D4AF37] transition-all font-medium"
                   >
                     &quot;{chip}&quot;
                   </button>
@@ -203,94 +221,178 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-charcoal p-8 rounded-2xl border border-gold/30 shadow-2xl space-y-6">
-              <div className="flex items-center justify-between border-b border-gold/20 pb-4">
+            {/* Concierge Action Box */}
+            <div className="lg:col-span-5 bg-[#24201D] p-8 rounded-sm border border-[#D4AF37]/30 shadow-2xl space-y-5">
+              <div className="flex items-center justify-between border-b border-[#D4AF37]/20 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-gold/10 rounded-xl flex items-center justify-center text-gold">
+                  <div className="w-10 h-10 bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-sm flex items-center justify-center text-[#D4AF37]">
                     <MessageSquare className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-serif font-bold text-sm text-ivory uppercase tracking-wider">Atelier AI Consultant</h4>
-                    <span className="text-[10px] text-gold uppercase tracking-widest">Active & Standing By</span>
+                    <h4 className="font-serif font-bold text-sm text-[#FAFAF9] uppercase tracking-wider">
+                      Atelier AI Stylist
+                    </h4>
+                    <span className="text-[10px] text-[#D4AF37] uppercase tracking-widest">
+                      Live & Standing By
+                    </span>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-deep-charcoal p-4 rounded-xl text-xs text-ivory/80 leading-relaxed border border-gold/10 italic">
-                &quot;Assalam-o-Alaikum! Tell me about your ceremony, budget, or fabric preference, and I will find your ideal handcrafted outfit.&quot;
+              <div className="bg-[#1C1917] p-4 rounded-sm text-xs text-[#E2D9C8]/90 leading-relaxed border border-[#D4AF37]/15 italic font-serif">
+                &quot;Assalam-o-Alaikum! Tell me about your ceremony, preferred fabric foundation (tissue silk or 80g chiffon), or budget, and I will recommend matching handcrafted ensembles.&quot;
               </div>
 
-              <Button
-                onClick={() => {
-                  if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('open-ai-stylist'));
-                  }
-                }}
-                variant="primary"
-                className="w-full justify-center"
-              >
-                Launch Private AI Stylist
-              </Button>
+              <div className="space-y-2.5">
+                <button
+                  onClick={() => {
+                    if (typeof window !== 'undefined') {
+                      window.dispatchEvent(new CustomEvent('open-ai-stylist'));
+                    }
+                  }}
+                  className="w-full py-3.5 bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] text-xs font-bold uppercase tracking-[0.2em] rounded-sm transition-all shadow-gold-subtle flex items-center justify-center gap-2"
+                >
+                  <GoldBurstIcon className="w-4 h-4 text-[#1C1917]" />
+                  <span>Launch AI Stylist Desk</span>
+                </button>
+
+                <button
+                  onClick={() => handleOpenConsultation()}
+                  className="w-full py-3 bg-[#1C1917] border border-[#D4AF37]/40 hover:bg-[#2C2724] text-[#FAFAF9] text-xs font-medium uppercase tracking-[0.16em] rounded-sm transition-all flex items-center justify-center gap-2"
+                >
+                  <WhatsAppHairlineIcon className="w-4 h-4 text-[#D4AF37]" />
+                  <span>Direct WhatsApp VIP Desk (+92 323 0723602)</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 5: Best Sellers Grid */}
-      <section className="py-24 bg-cream/40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
-            <span className="text-gold text-xs uppercase tracking-[0.3em] font-semibold">Customer Favorites</span>
-            <h2 className="text-3xl md:text-5xl font-serif text-charcoal font-normal">
-              Most Loved Ensembles
+      {/* 8. Diaspora & Domestic Bride Reviews / Social Proof */}
+      <section className="py-24 bg-[#FAF8F5] border-t border-[#E2D9C8]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <span className="text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+              Voices of Our Patrons
+            </span>
+            <h2 className="font-serif text-3xl sm:text-5xl text-[#1C1917] font-normal">
+              Cherished by Brides Worldwide
             </h2>
+            <p className="text-xs sm:text-sm text-[#78746E]">
+              From London to Lahore, high-net-worth clients trust Unique Boutique for once-in-a-lifetime occasions.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            {bestSellers.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Section 6: Brand Promise */}
-      <section className="py-20 bg-ivory border-t border-stone/30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                icon: Sparkles,
-                title: '100% Handcrafted',
-                desc: 'Meticulously embroidered by Bahawalpuri artisans.',
+                quote:
+                  'The Mukesh tissue silk bridal suit arrived in London via DHL in just 6 days. The starlight reflection of the metal points under wedding chandeliers was unlike anything from commercial designers.',
+                author: 'Ayesha K.',
+                location: 'London, United Kingdom',
+                ceremony: 'Walima Reception',
+                stars: 5,
               },
               {
-                icon: Award,
-                title: 'Authentic Fabrics',
-                desc: 'Pure Tissue Silk, Crinkal Chiffon & Raw Silk bases.',
+                quote:
+                  'I was nervous about custom measurements from overseas, but their master tailor guided me on WhatsApp step-by-step. The scalloped Gota Patti on pure 80g chiffon fit like a dream.',
+                author: 'Fatima Z.',
+                location: 'New York, USA',
+                ceremony: 'Bridal Barat Ensemble',
+                stars: 5,
               },
               {
-                icon: Shield,
-                title: 'Quality Guaranteed',
-                desc: 'Rigorous 3-stage quality inspection before dispatch.',
+                quote:
+                  'Unique Boutique dyed our fabric to match my family Pantone shade perfectly. The tactile quality of real Bahawalpur hand needlework is unmistakable.',
+                author: 'Maryam H.',
+                location: 'Dubai, UAE',
+                ceremony: 'Mehndi & Sangeet Suit',
+                stars: 5,
               },
-              {
-                icon: Heart,
-                title: 'Made with Passion',
-                desc: 'Preserving generations of traditional Pakistani heritage.',
-              },
-            ].map((p) => (
-              <div key={p.title} className="text-center p-6 space-y-3 bg-cream/50 rounded-2xl border border-stone/30">
-                <div className="w-12 h-12 bg-gold/15 rounded-full flex items-center justify-center mx-auto text-gold">
-                  <p.icon className="w-6 h-6" />
+            ].map((review, idx) => (
+              <div
+                key={idx}
+                className="bg-white border border-[#E2D9C8] p-8 rounded-sm shadow-sm space-y-4 flex flex-col justify-between hover:border-[#D4AF37]/50 transition-colors"
+              >
+                <div className="space-y-3">
+                  <div className="flex text-[#D4AF37] gap-1">
+                    {[...Array(review.stars)].map((_, i) => (
+                      <GoldBurstIcon key={i} className="w-3.5 h-3.5" />
+                    ))}
+                  </div>
+                  <p className="font-serif text-sm text-[#1C1917]/90 leading-relaxed italic">
+                    &quot;{review.quote}&quot;
+                  </p>
                 </div>
-                <h3 className="font-serif text-lg text-charcoal font-semibold">{p.title}</h3>
-                <p className="text-xs text-muted-gray leading-relaxed">{p.desc}</p>
+
+                <div className="pt-4 border-t border-[#E2D9C8]/60">
+                  <h4 className="font-serif font-bold text-sm text-[#1C1917]">{review.author}</h4>
+                  <div className="flex items-center justify-between text-[11px] text-[#78746E] mt-0.5">
+                    <span>{review.location}</span>
+                    <span className="text-[#D4AF37] font-medium">{review.ceremony}</span>
+                  </div>
+                </div>
               </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* 9. Bespoke Consultation & Shipping FAQ */}
+      <section className="py-24 bg-[#FAFAF9] border-t border-[#E2D9C8]/80">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="text-center space-y-3">
+            <span className="text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+              Frequently Inquired
+            </span>
+            <h2 className="font-serif text-3xl sm:text-4xl text-[#1C1917] font-normal">
+              Bespoke Commissions & Global Express
+            </h2>
+          </div>
+
+          <div className="space-y-4">
+            {[
+              {
+                q: 'How does the 1-Click VIP WhatsApp Consultation work?',
+                a: 'When you click "Customize on WhatsApp" or "Launch VIP Consultation", your chosen product SKU, price, fabric, occasion, and custom Pantone swatch are pre-formatted into a direct message to our Bahawalpur master craftsman (+92 323 0723602). You will receive personalized photos, video calls of the loom, and direct fitting guidance.',
+              },
+              {
+                q: 'Do you ship to the United Kingdom, USA, and UAE?',
+                a: 'Yes. We deliver internationally via tracked DHL Express and FedEx International Priority with full insurance. Diaspora orders typically clear customs and reach UK/USA doorsteps within 5 to 7 business days after artisan dispatch.',
+              },
+              {
+                q: 'Can I request a custom Pantone shade for my bridal palette?',
+                a: 'Absolutely. We dye in small artisanal pots in Bahawalpur. You can provide any Pantone code, fabric swatch photo, or wedding theme color, and our master dyers will provide physical test strike-offs before embroidery begins.',
+              },
+              {
+                q: 'What is the difference between Mukesh and Gota Patti?',
+                a: 'Mukesh is a delicate metal-threading technique where flattened gold/silver wire is hand-twisted through chiffon to create starlight dots (Dana) and rings (Chhalla). Gota Patti uses metallic gold ribbon folded into dimensional petals and hand-tucked along scalloped borders.',
+              },
+            ].map((faq, idx) => (
+              <div
+                key={idx}
+                className="p-6 bg-white border border-[#E2D9C8] rounded-sm space-y-2 shadow-sm"
+              >
+                <h3 className="font-serif text-base text-[#1C1917] font-semibold flex items-center gap-2">
+                  <GoldBurstIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
+                  <span>{faq.q}</span>
+                </h3>
+                <p className="text-xs sm:text-sm text-[#78746E] leading-relaxed pl-5 font-sans">
+                  {faq.a}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Global WhatsApp Order / Bespoke Modal */}
+      <WhatsAppOrderModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => setIsWhatsAppModalOpen(false)}
+        product={selectedProductForModal}
+      />
     </main>
   );
 }

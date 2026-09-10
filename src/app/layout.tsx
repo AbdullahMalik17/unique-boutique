@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { Header } from "@/components/Header";
+import { NavbarAtelier } from "@/components/NavbarAtelier";
 import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
+import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import GeminiNanoPanel from "@/components/GeminiNanoPanel";
 import "./globals.css";
 
@@ -139,12 +140,14 @@ export default function RootLayout({
       </head>
       <body className="antialiased bg-ivory">
         <ToastProvider>
-          <CartProvider>
-            <Header />
-            {children}
-            <Footer />
-            <GeminiNanoPanel />
-          </CartProvider>
+          <CurrencyProvider>
+            <CartProvider>
+              <NavbarAtelier />
+              {children}
+              <Footer />
+              <GeminiNanoPanel />
+            </CartProvider>
+          </CurrencyProvider>
         </ToastProvider>
       </body>
     </html>

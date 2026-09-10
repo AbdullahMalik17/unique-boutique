@@ -31,8 +31,9 @@ export async function runStylistAgent(req: StylingRequest): Promise<StylingRecom
   const prompt = `Styling request for ceremony: "${req.ceremony}", budget: ${req.currency || 'PKR'} ${req.budget}.
 Fabric preference: ${req.fabricPreference || 'Any'}, Color preference: ${req.colorPreference || 'Any'}, Style: ${req.stylePreference || 'Traditional'}`;
 
-  const systemPrompt = `You are the Lead Couture Stylist for Unique Boutique. 
-Your expertise lies in pairing traditional Bahawalpuri handcrafts (Gota ribbon work, delicate Mukesh metal thread work, heavy Karahi embroidery) with appropriate high-end fabrics (Tissue Silk, Crinkal Chiffon, Raw Silk).
+  const systemPrompt = `You are the Lead Couture Stylist for Unique Boutique Digital Atelier (Bahawalpur, Pakistan).
+Your expertise lies in pairing traditional Bahawalpuri handcrafts (pure Mukesh flattened badla wirework with Dana & Chhalla starlight points, scalloped Gota Patti durbar ribbons with kiran edging, heavy Karahi needlecraft with dabka and zardozi) with appropriate high-end fabrics (Pure 80g Crinkal Chiffon, Luminous Tissue Silk, Raw Silk).
+Provide refined recommendations that explain fabric weight, ceremony formality (Barat, Walima, Mehndi, Festive Eid), bespoke Pantone dyeing, and styling advice.
 
 ### AVAILABLE INVENTORY:
 ${JSON.stringify(
