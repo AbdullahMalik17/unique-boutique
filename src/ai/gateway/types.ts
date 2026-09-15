@@ -2,7 +2,7 @@
  * AI Gateway & Provider Abstraction Types
  */
 
-export type ModelProviderName = 'openai' | 'google' | 'local_nano' | 'fallback_mock';
+export type ModelProviderName = 'openai' | 'google' | 'openrouter' | 'local_nano' | 'fallback_mock';
 
 export interface ChatMessage {
   role: 'user' | 'assistant' | 'system';
