@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAdmin } from '@/lib/supabase';
 
 /*
   SQL Schema for Supabase:
@@ -29,7 +29,8 @@ import { supabase } from '@/lib/supabase';
 */
 
 export async function POST(request: Request) {
-  if (!supabase) {
+  const db = supabaseAdmin || supabase;
+  if (!db) {
     return NextResponse.json(
       { error: 'Database connection not established' },
       { status: 503 }
@@ -49,7 +50,7 @@ export async function POST(request: Request) {
     }
 
     // Store in Supabase
-    const { data, error } = await supabase
+    const { data, error } = await db
       .from('contact_messages')
       .insert([
         {

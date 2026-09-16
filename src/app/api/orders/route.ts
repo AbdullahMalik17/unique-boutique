@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAdmin } from '@/lib/supabase';
 import { notifyStoreOwnerOfOrder, OrderNotificationPayload } from '@/lib/notifications/whatsapp';
 
 // Server-side in-memory cache for fallback order persistence
@@ -25,9 +25,10 @@ export async function POST(request: Request) {
     let supabaseErrorDetails: string | null = null;
 
     // Attempt Supabase persistence if client is available
-    if (supabase) {
+    const db = supabaseAdmin || supabase;
+    if (db) {
       try {
-        const { data, error } = await supabase
+        const { data, error } = await db
           .from('orders')
           .insert([
             {
@@ -105,9 +106,10 @@ export async function GET(request: Request) {
   }
 
   // 1. Try Supabase first if available
-  if (supabase) {
+  const db = supabaseAdmin || supabase;
+  if (db) {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await db
         .from('orders')
         .select('*')
         .eq('id', id)
