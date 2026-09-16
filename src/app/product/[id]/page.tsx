@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ShoppingBag, Heart, Share2, Check, Truck, RotateCcw, Tag, Minus, Plus, Sparkles, MessageSquare, ArrowRight } from 'lucide-react';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button';
 import { ZoomImage } from '@/components/ZoomImage';
 import { useCart } from '@/contexts/CartContext';
 import { useToast } from '@/components/ui/Toast';
+import { WhatsAppHairlineIcon } from '@/components/AtelierIcons';
 
 function capitalize(str: string) {
   return str.charAt(0).toUpperCase() + str.slice(1);
@@ -21,6 +22,7 @@ export default function ProductPage() {
   const product = getProductById(productId);
   const { addToCart } = useCart();
   const { showToast } = useToast();
+  const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
@@ -213,23 +215,51 @@ export default function ProductPage() {
                   </div>
                 </div>
 
-                <div className="flex gap-3">
-                  <Button
-                    onClick={handleAddToCart}
-                    variant={addedToCart ? 'secondary' : 'primary'}
-                    size="lg"
-                    className="flex-1 shadow-luxury"
+                <div className="space-y-3">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Button
+                      onClick={handleAddToCart}
+                      variant="outline"
+                      size="lg"
+                      className="flex-1 justify-center"
+                    >
+                      {addedToCart ? (
+                        <>
+                          <Check className="w-4 h-4 mr-2 text-green-600" /> Added to Bag
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-4 h-4 mr-2" /> Add to Shopping Bag
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      onClick={() => {
+                        addToCart(product, quantity);
+                        router.push('/checkout');
+                      }}
+                      variant="primary"
+                      size="lg"
+                      className="flex-1 justify-center shadow-luxury"
+                    >
+                      Buy Now (Checkout) <ArrowRight className="w-4 h-4 ml-2" />
+                    </Button>
+                  </div>
+
+                  {/* Secondary Concierge WhatsApp Customization */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const phone = '923230723602';
+                      const msg = `*VIP BESPOKE INQUIRY*\nPiece: ${product.name}\nSKU: ${product.designNumber || product.id}\nPrice: PKR ${product.price.toLocaleString()}\nAssalam-o-Alaikum! I would like to inquire about custom measurements or bespoke color dyeing for this piece.`;
+                      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
+                    }}
+                    className="w-full py-3 bg-white border border-[#D4AF37] hover:bg-[#D4AF37]/10 text-[#1C1917] text-xs uppercase tracking-wider font-semibold rounded-sm transition-all flex items-center justify-center gap-2"
                   >
-                    {addedToCart ? (
-                      <>
-                        <Check className="w-4 h-4 mr-2" /> Added to Bag
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-4 h-4 mr-2" /> Add to Shopping Bag
-                      </>
-                    )}
-                  </Button>
+                    <WhatsAppHairlineIcon className="w-4 h-4 text-[#D4AF37]" />
+                    <span>Customize via WhatsApp Concierge (+92 323 0723602)</span>
+                  </button>
                 </div>
               </div>
             ) : (

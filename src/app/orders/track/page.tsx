@@ -152,16 +152,22 @@ function OrderTrackingContent() {
                 <div>
                   <h3 className="font-serif font-bold text-lg text-charcoal mb-4">Order Summary</h3>
                   <div className="space-y-3">
-                    {order.items.map((item) => (
-                      <div key={item.product.id} className="flex justify-between text-sm">
-                        <span className="text-gray-600 line-clamp-1 flex-1 pr-4">
-                          {item.product.name} x {item.quantity}
-                        </span>
-                        <span className="font-medium text-charcoal">
-                          PKR {(item.product.price * item.quantity).toLocaleString()}
-                        </span>
-                      </div>
-                    ))}
+                    {(order.items || []).map((item: any, idx: number) => {
+                      const name = item.product?.name || item.name || 'Handcrafted Ensemble';
+                      const price = item.product?.price ?? item.price ?? 0;
+                      const quantity = item.quantity || 1;
+                      const key = item.product?.id || item.id || `item-${idx}`;
+                      return (
+                        <div key={key} className="flex justify-between text-sm">
+                          <span className="text-gray-600 line-clamp-1 flex-1 pr-4">
+                            {name} x {quantity}
+                          </span>
+                          <span className="font-medium text-charcoal">
+                            PKR {(price * quantity).toLocaleString()}
+                          </span>
+                        </div>
+                      );
+                    })}
                     <div className="border-t pt-3 mt-3 space-y-2">
                       <div className="flex justify-between text-sm">
                         <span className="text-gray-500">Subtotal</span>
@@ -175,14 +181,23 @@ function OrderTrackingContent() {
                         <span>Total Amount</span>
                         <span>PKR {order.total.toLocaleString()}</span>
                       </div>
-                      <div className="flex justify-between text-sm font-semibold text-gold bg-gold/5 p-2 rounded">
-                        <span>50% Advance (Paid/Required)</span>
-                        <span>PKR {order.advanceAmount?.toLocaleString() || (order.total * 0.5).toLocaleString()}</span>
-                      </div>
-                      <div className="flex justify-between text-sm text-gray-500 italic px-2">
-                        <span>Remaining Balance on Delivery</span>
-                        <span>PKR {order.balanceAmount?.toLocaleString() || (order.total * 0.5).toLocaleString()}</span>
-                      </div>
+                      {order.paymentMethod === 'cod' ? (
+                        <div className="flex justify-between text-sm font-semibold text-green-800 bg-green-50 p-2 rounded">
+                          <span>Payment Mode: Cash on Delivery</span>
+                          <span>Pay Full PKR {order.total.toLocaleString()} On Delivery</span>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="flex justify-between text-sm font-semibold text-gold bg-gold/5 p-2 rounded">
+                            <span>50% Advance (Deposit)</span>
+                            <span>PKR {(order.advanceAmount ?? Math.ceil(order.total * 0.5)).toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between text-sm text-gray-500 italic px-2">
+                            <span>Remaining Balance on Delivery</span>
+                            <span>PKR {(order.balanceAmount ?? Math.floor(order.total * 0.5)).toLocaleString()}</span>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
