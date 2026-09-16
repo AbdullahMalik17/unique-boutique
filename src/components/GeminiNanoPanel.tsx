@@ -50,6 +50,12 @@ export default function GeminiNanoPanel() {
   };
 
   const handleQuickReply = async (reply: string) => {
+    if (reply.toLowerCase().includes('whatsapp')) {
+      const phone = '923230723602';
+      const text = encodeURIComponent('Assalam-o-Alaikum! I would like to consult with Unique Boutique about your handcrafted collections.');
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+      return;
+    }
     await askGemini(reply, {
       lastViewed: typeof window !== 'undefined' ? window.location.pathname : '/',
     });
@@ -76,7 +82,7 @@ export default function GeminiNanoPanel() {
         >
           <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
           <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap font-serif font-bold text-[10px] sm:text-xs uppercase tracking-widest">
-            AI Shopkeeper
+            Atelier AI Stylist
           </span>
         </button>
         
@@ -115,10 +121,10 @@ export default function GeminiNanoPanel() {
                     <Bot className="w-6 h-6" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-sm uppercase tracking-wide">AI Shopkeeper</h3>
+                    <h3 className="font-serif font-bold text-sm uppercase tracking-wide">Atelier AI Stylist</h3>
                     <p className="text-[10px] text-gold/60 flex items-center gap-1.5 font-bold uppercase tracking-tighter">
                       <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                      Available | Boutique Expert
+                      Active | Digital Atelier Expert
                     </p>
                   </div>
                 </div>

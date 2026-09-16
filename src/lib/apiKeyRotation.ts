@@ -1,7 +1,7 @@
 /**
  * API Key Rotation Utility with Automatic Fallback
  * Manages multiple Gemini API keys and automatically switches to the next key
- * when one exhausts its token limit
+ * when one exhausts its token limit or errors.
  */
 
 interface KeyStatus {
@@ -21,19 +21,28 @@ class APIKeyRotation {
     this.initializeKeys();
   }
 
-  private initializeKeys() {
+  public initializeKeys() {
     const keyNames = [
       'GEMINI_API_KEY',
+      'GOOGLE_GENERATIVE_AI_API_KEY',
+      'GOOGLE_API_KEY',
       'GEMINI_API_KEY_1',
       'GEMINI_API_KEY_2',
       'GEMINI_API_KEY_3',
+      'NEXT_PUBLIC_GEMINI_API_KEY',
+      'GEMINI_KEY',
     ];
 
     for (const name of keyNames) {
       const keyValue = process.env[name];
-      if (keyValue && keyValue !== `your-gemini-api-key-${name.slice(-1)}` && keyValue !== 'your_gemini_key_here') {
-        // Avoid duplicates if GEMINI_API_KEY is the same as GEMINI_API_KEY_1
-        if (!this.keys.find(k => k.key === keyValue)) {
+      if (
+        keyValue &&
+        !keyValue.includes('your-gemini-api-key') &&
+        !keyValue.includes('your_gemini_key') &&
+        keyValue.length > 10
+      ) {
+        // Avoid duplicate entries
+        if (!this.keys.find((k) => k.key === keyValue)) {
           this.keys.push({
             key: keyValue,
             isActive: true,
@@ -51,9 +60,19 @@ class APIKeyRotation {
   }
 
   /**
+   * Re-inspect process.env in case env vars were populated after module load
+   */
+  refreshKeys() {
+    if (this.keys.length === 0) {
+      this.initializeKeys();
+    }
+  }
+
+  /**
    * Get the current active API key
    */
   getCurrentKey(): string | null {
+    this.refreshKeys();
     if (this.keys.length === 0) return null;
     return this.keys[this.currentIndex].key;
   }
@@ -76,7 +95,7 @@ class APIKeyRotation {
     currentKey.lastFailure = new Date();
 
     const errorMessage = error?.message || '';
-    const isRateLimitError = 
+    const isRateLimitError =
       errorMessage.includes('429') ||
       errorMessage.includes('RESOURCE_EXHAUSTED') ||
       errorMessage.includes('rate limit') ||
@@ -85,7 +104,8 @@ class APIKeyRotation {
     const isAuthError =
       errorMessage.includes('401') ||
       errorMessage.includes('403') ||
-      errorMessage.includes('UNAUTHENTICATED');
+      errorMessage.includes('UNAUTHENTICATED') ||
+      errorMessage.includes('API_KEY_INVALID');
 
     // Rotate key on rate limit or auth errors
     if (isRateLimitError || isAuthError || currentKey.failureCount >= this.maxFailures) {
@@ -107,12 +127,10 @@ class APIKeyRotation {
       attempts++;
 
       const nextKey = this.keys[this.currentIndex];
-      
+
       // Check if key is available (not in cooldown)
       if (this.isKeyAvailable(nextKey)) {
-        console.log(
-          `Rotated to API key ${this.currentIndex + 1} (was ${startIndex + 1})`
-        );
+        console.log(`Rotated to API key ${this.currentIndex + 1} (was ${startIndex + 1})`);
         return true;
       }
     }
@@ -157,7 +175,7 @@ class APIKeyRotation {
   getKeyStatus(): { total: number; active: number; current: number } {
     return {
       total: this.keys.length,
-      active: this.keys.filter(k => k.isActive).length,
+      active: this.keys.filter((k) => k.isActive).length,
       current: this.currentIndex + 1,
     };
   }
@@ -166,7 +184,7 @@ class APIKeyRotation {
    * Get number of available keys
    */
   getAvailableKeyCount(): number {
-    return this.keys.filter(k => this.isKeyAvailable(k)).length;
+    return this.keys.filter((k) => this.isKeyAvailable(k)).length;
   }
 }
 

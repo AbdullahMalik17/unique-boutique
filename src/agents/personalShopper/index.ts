@@ -1,5 +1,6 @@
 /**
  * Personal Shopper Agent
+ * Grounded luxury atelier styling & product matching consultant
  */
 
 import { z } from 'zod';
@@ -46,7 +47,7 @@ export async function runPersonalShopper(
 
   const prompt = validation.sanitizedPrompt;
 
-  // 2. Direct Tool Execution Check (Deterministic Tool Gateway)
+  // 2. Direct Tool Execution Check (Deterministic Tool Gateway with robust regex parsing)
   const toolResult = tryDirectToolExecution(prompt);
   if (toolResult) {
     return toolResult;
@@ -65,6 +66,7 @@ We are a world-class luxury atelier creating high-end handcrafted bridal and for
 ### CONVERSATIONAL DIRECTIVES:
 - Warm, knowledgeable, and editorial luxury tone ("Assalam-o-Alaikum!").
 - Help the client find the ideal piece matching their specific ceremony (Barat, Walima, Mehndi, Festive Eid, Diaspora Gala), budget range, and preferred fabric foundation.
+- When clients specify a budget like "under 60k PKR" or "below 50,000", interpret 'k' as thousands of PKR (60k = 60,000 PKR).
 - When clients ask about custom sizing, bespoke colors, or international shipping, invite them to consult directly with our Bahawalpur Master Craftsman via our VIP WhatsApp Concierge (+92 323 0723602).
 
 ### AVAILABLE PRODUCT CATALOG:
@@ -119,26 +121,72 @@ Respond strictly according to the JSON schema.`;
 }
 
 /**
+ * Parse budget amounts supporting 'k', 'lakh', commas, etc.
+ */
+function parseBudgetFromPrompt(text: string): number | null {
+  // e.g. "60k", "60 k", "25k"
+  const kMatch = text.match(/(?:under|below|budget|rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
+  if (kMatch) {
+    return Math.round(parseFloat(kMatch[1]) * 1000);
+  }
+  // e.g. "1.5 lakh", "1 lakh", "2 lac"
+  const lakhMatch = text.match(/(?:under|below|budget|rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*(?:lakh|lac)\b/i);
+  if (lakhMatch) {
+    return Math.round(parseFloat(lakhMatch[1]) * 100000);
+  }
+  // e.g. "60,000", "25000"
+  const directMatch = text.match(/(?:under|below|budget|rs\.?|pkr)\s*(\d[\d,]*)/i);
+  if (directMatch) {
+    const num = parseInt(directMatch[1].replace(/,/g, ''), 10);
+    if (num > 0) return num;
+  }
+  return null;
+}
+
+/**
  * Deterministic tool invocation for direct queries
  */
 function tryDirectToolExecution(prompt: string): ShopperResponse | null {
   const p = prompt.toLowerCase();
 
   // Search trigger
-  if (p.includes('under') || p.includes('below') || p.includes('budget')) {
-    const match = prompt.match(/(?:under|below|budget|rs\.?|pkr)\s*(\d[\d,]*)/i);
-    if (match) {
-      const maxPrice = parseInt(match[1].replace(/,/g, ''), 10);
-      const res = aiTools.search_products.execute({ maxPrice });
-      return {
-        message: `I found ${res.data.length} handcrafted outfit(s) within your budget of PKR ${maxPrice.toLocaleString()}:`,
-        action: 'recommend_products',
-        productIds: res.data.map(item => item.id),
-        quickReplies: ['Tell me more about the first outfit', 'Show higher budget options', 'Check delivery timelines'],
-        products: res.data,
-        metadata: { budgetDetected: maxPrice, occasionDetected: null, styleDetected: null, confidence: 0.95 },
-      };
-    }
+  const maxPrice = parseBudgetFromPrompt(prompt);
+  if (maxPrice !== null) {
+    let category: 'gota' | 'mukesh' | 'karahi' | undefined;
+    if (p.includes('gota')) category = 'gota';
+    else if (p.includes('mukesh') || p.includes('badla')) category = 'mukesh';
+    else if (p.includes('karahi') || p.includes('zardozi')) category = 'karahi';
+
+    let occasion: string | undefined;
+    if (p.includes('barat')) occasion = 'Barat';
+    else if (p.includes('walima')) occasion = 'Walima';
+    else if (p.includes('mehndi') || p.includes('mayun')) occasion = 'Mehndi';
+    else if (p.includes('eid')) occasion = 'Eid';
+    else if (p.includes('wedding') || p.includes('bridal') || p.includes('shadi')) occasion = 'Wedding';
+
+    const res = aiTools.search_products.execute({ maxPrice, category, occasion });
+    const finalProducts = res.data.length > 0 ? res.data : aiTools.search_products.execute({ maxPrice }).data;
+
+    const occasionDesc = occasion ? `for your ${occasion} ceremony` : 'for your celebration';
+    const categoryDesc = category ? `${category.toUpperCase()} work` : 'handcrafted';
+
+    return {
+      message: `Assalam-o-Alaikum! I found ${finalProducts.length} ${categoryDesc} outfit(s) ${occasionDesc} within your budget of PKR ${maxPrice.toLocaleString()}:`,
+      action: 'recommend_products',
+      productIds: finalProducts.map(item => item.id),
+      quickReplies: [
+        'Ask about custom measurements',
+        'Book VIP WhatsApp consultation',
+        'Can I customize the color?',
+      ],
+      products: finalProducts,
+      metadata: {
+        budgetDetected: maxPrice,
+        occasionDetected: occasion || null,
+        styleDetected: category || null,
+        confidence: 0.95,
+      },
+    };
   }
 
   // Cart trigger

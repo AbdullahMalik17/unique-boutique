@@ -48,7 +48,7 @@ export function useGeminiNano() {
       setCurrentContext((prev: any) => ({ ...prev, ...context }));
 
       // Prepare conversation history for API
-      const conversationHistory = conversationRef.current.map(msg => ({
+      const conversationHistory = conversationRef.current.map((msg) => ({
         role: msg.role,
         content: msg.content,
       }));
@@ -85,7 +85,7 @@ export function useGeminiNano() {
         quickReplies: data.quickReplies || [],
       };
 
-      setChatHistory(prev => [...prev, userMessage, assistantMessage]);
+      setChatHistory((prev) => [...prev, userMessage, assistantMessage]);
 
       // Update conversation reference (keep last 20 messages for context)
       conversationRef.current = [
@@ -97,24 +97,34 @@ export function useGeminiNano() {
       return data;
     } catch (error) {
       console.error('AI Shopkeeper Error:', error);
-      
+
       const errorMessage: ChatMessage = {
         role: 'assistant',
-        content: "I apologize, but I'm having trouble connecting right now. Please try again in a moment, or feel free to browse our collection directly.",
+        content:
+          "Assalam-o-Alaikum! I am having trouble connecting to our live styling servers at the moment. Please connect directly with our Master Craftsman on WhatsApp (+92 323 0723602) for immediate consultation, or try again in a few moments.",
         timestamp: new Date(),
+        quickReplies: [
+          'Connect on WhatsApp (+92 323 0723602)',
+          'Browse Gota Collection',
+          'Browse Mukesh Collection',
+        ],
       };
 
-      setChatHistory(prev => [...prev, {
-        role: 'user',
-        content: prompt,
-        timestamp: new Date(),
-      }, errorMessage]);
+      setChatHistory((prev) => [
+        ...prev,
+        {
+          role: 'user',
+          content: prompt,
+          timestamp: new Date(),
+        },
+        errorMessage,
+      ]);
 
       return {
         message: errorMessage.content,
         action: 'general_query',
         productIds: [],
-        quickReplies: ['Browse all products', 'What collections do you have?', 'Tell me about Gota work'],
+        quickReplies: errorMessage.quickReplies || [],
         products: [],
         metadata: {
           budgetDetected: null,
@@ -148,7 +158,7 @@ export function useGeminiNano() {
     const prompt = budget
       ? `I need outfits for a ${occasion}. My budget is around PKR ${budget.toLocaleString()}.`
       : `I need outfits for a ${occasion}.`;
-    
+
     return await askGemini(prompt, { occasion, budget });
   }, [askGemini]);
 

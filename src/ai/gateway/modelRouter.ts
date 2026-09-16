@@ -1,12 +1,15 @@
 /**
  * Multi-Model AI Gateway & Intelligent Router
+ * Supports Google Gemini (via explicit key & createGoogleGenerativeAI), OpenRouter, Anthropic Claude, OpenAI,
+ * with intelligent catalog-grounded fallback.
  */
 
-import { google } from '@ai-sdk/google';
+import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import { generateObject, generateText } from 'ai';
 import OpenAI from 'openai';
 import { apiKeyRotation } from '@/lib/apiKeyRotation';
 import { aiLogger } from '../observability/logger';
+import { products } from '@/data/products';
 import {
   AIProvider,
   GenerationOptions,
@@ -34,12 +37,24 @@ export class ModelRouter {
     if (options.preferredProvider) {
       providersToTry.push(options.preferredProvider);
     }
-    // Default chain: OpenRouter (if key provided) -> Google Gemini -> OpenAI -> Fallback Mock
+
+    // Provider priority order:
+    // 1. OpenRouter (if OPENROUTER_API_KEY set)
+    // 2. Google Gemini (if GEMINI_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY set)
+    // 3. Anthropic Claude (if ANTHROPIC_API_KEY set)
+    // 4. OpenAI (if OPENAI_API_KEY set)
     if (process.env.OPENROUTER_API_KEY && !providersToTry.includes('openrouter')) {
       providersToTry.push('openrouter');
     }
-    if (!providersToTry.includes('google')) providersToTry.push('google');
-    if (!providersToTry.includes('openai')) providersToTry.push('openai');
+    if (!providersToTry.includes('google')) {
+      providersToTry.push('google');
+    }
+    if (process.env.ANTHROPIC_API_KEY && !providersToTry.includes('anthropic')) {
+      providersToTry.push('anthropic');
+    }
+    if (process.env.OPENAI_API_KEY && !providersToTry.includes('openai')) {
+      providersToTry.push('openai');
+    }
 
     for (const providerName of providersToTry) {
       attemptsCount++;
@@ -95,6 +110,32 @@ export class ModelRouter {
           };
         }
 
+        if (providerName === 'anthropic' && process.env.ANTHROPIC_API_KEY) {
+          const res = await this.executeAnthropicStructured<T>(prompt, schema, options);
+          const latencyMs = Date.now() - startTime;
+          const modelName = options.modelName || process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
+
+          aiLogger.logEvent({
+            agentName,
+            provider: 'anthropic',
+            model: modelName,
+            latencyMs,
+            success: true,
+            fallbackTriggered: fallbackOccurred,
+          });
+
+          return {
+            object: res,
+            metrics: {
+              providerUsed: 'anthropic',
+              modelName,
+              latencyMs,
+              fallbackOccurred,
+              attemptsCount,
+            },
+          };
+        }
+
         if (providerName === 'openai' && process.env.OPENAI_API_KEY) {
           fallbackOccurred = true;
           const res = await this.executeOpenAIStructured<T>(prompt, schema, options);
@@ -134,13 +175,13 @@ export class ModelRouter {
       }
     }
 
-    // Degraded Fallback execution
+    // Grounded Catalog Fallback execution when external AI providers fail or keys are absent
     const latencyMs = Date.now() - startTime;
     return {
       object: this.generateDegradedFallback<T>(prompt),
       metrics: {
         providerUsed: 'fallback_mock',
-        modelName: 'offline-degraded-fallback',
+        modelName: 'grounded-catalog-fallback',
         latencyMs,
         fallbackOccurred: true,
         attemptsCount,
@@ -149,19 +190,24 @@ export class ModelRouter {
   }
 
   /**
-   * Execute Google Gemini model via Vercel AI SDK
+   * Execute Google Gemini model via Vercel AI SDK with dynamic key injection and text fallback
    */
   private async executeGeminiStructured<T>(
     prompt: string,
     schema: any,
     options: GenerationOptions
   ): Promise<T> {
-    const apiKey = apiKeyRotation.getCurrentKey() || process.env.GOOGLE_GENERATIVE_AI_API_KEY || '';
-    if (!apiKey) {
-      throw new Error('No Google Gemini API key available');
-    }
-    process.env.GOOGLE_GENERATIVE_AI_API_KEY = apiKey;
+    const apiKey =
+      apiKeyRotation.getCurrentKey() ||
+      process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
+      process.env.GEMINI_API_KEY ||
+      '';
 
+    if (!apiKey) {
+      throw new Error('No Google Gemini API key available in environment');
+    }
+
+    const google = createGoogleGenerativeAI({ apiKey });
     const modelName = options.modelName || process.env.GEMINI_MODEL || 'gemini-2.0-flash';
     const model = google(modelName);
 
@@ -178,9 +224,65 @@ export class ModelRouter {
       apiKeyRotation.reportSuccess();
       return result.object as T;
     } catch (error: any) {
-      apiKeyRotation.reportFailure(error);
-      throw error;
+      // If generateObject encountered schema enforcement issues, attempt generateText with pure JSON parse
+      try {
+        const textResult = await generateText({
+          model,
+          system: `${options.systemPrompt || ''}\n\nIMPORTANT: Return ONLY a valid, raw JSON object conforming strictly to the requested schema. Do not include markdown ticks (\`\`\`).`,
+          prompt,
+          temperature: options.temperature ?? 0.7,
+          maxOutputTokens: options.maxTokens ?? 2000,
+        });
+
+        const cleanJson = textResult.text.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+        const parsed = JSON.parse(cleanJson);
+        apiKeyRotation.reportSuccess();
+        return parsed as T;
+      } catch (fallbackErr) {
+        apiKeyRotation.reportFailure(error);
+        throw error;
+      }
     }
+  }
+
+  /**
+   * Execute Anthropic Claude model via Anthropic Messages API
+   */
+  private async executeAnthropicStructured<T>(
+    prompt: string,
+    schema: any,
+    options: GenerationOptions
+  ): Promise<T> {
+    const apiKey = process.env.ANTHROPIC_API_KEY;
+    if (!apiKey) throw new Error('ANTHROPIC_API_KEY missing');
+
+    const modelName = options.modelName || process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
+    const system = `${options.systemPrompt || ''}\n\nCRITICAL: Return ONLY a valid JSON object matching the requested schema. No conversational filler, no code blocks.`;
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: modelName,
+        max_tokens: options.maxTokens || 2000,
+        system,
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Anthropic API error ${res.status}: ${errText}`);
+    }
+
+    const data = await res.json();
+    const rawText = data.content?.[0]?.text || '{}';
+    const cleanJson = rawText.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+    return JSON.parse(cleanJson) as T;
   }
 
   /**
@@ -230,7 +332,7 @@ export class ModelRouter {
       apiKey,
       baseURL: 'https://openrouter.ai/api/v1',
       defaultHeaders: {
-        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://unique-boutique.vercel.app',
+        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique1.vercel.app',
         'X-Title': 'Unique Boutique AI Atelier',
       },
     });
@@ -256,19 +358,110 @@ export class ModelRouter {
   }
 
   /**
-   * Generate offline degraded fallback data when all APIs fail
+   * Generate intelligent, catalog-grounded fallback response when external AI providers are unavailable
    */
   private generateDegradedFallback<T>(prompt: string): T {
+    const p = prompt.toLowerCase();
+
+    // 1. Budget detection (supporting 60k, 60000, 60,000, 1.5 lakh)
+    let detectedBudget: number | null = null;
+    const kMatch = prompt.match(/(?:under|below|budget|rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
+    if (kMatch) {
+      detectedBudget = Math.round(parseFloat(kMatch[1]) * 1000);
+    } else {
+      const lakhMatch = prompt.match(/(?:under|below|budget|rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*(?:lakh|lac)\b/i);
+      if (lakhMatch) {
+        detectedBudget = Math.round(parseFloat(lakhMatch[1]) * 100000);
+      } else {
+        const directMatch = prompt.match(/(?:under|below|budget|rs\.?|pkr)\s*(\d[\d,]*)/i);
+        if (directMatch) {
+          const num = parseInt(directMatch[1].replace(/,/g, ''), 10);
+          if (num > 0) detectedBudget = num;
+        }
+      }
+    }
+
+    // 2. Ceremony / Occasion detection
+    let detectedOccasion: string | null = null;
+    if (p.includes('barat')) detectedOccasion = 'Barat';
+    else if (p.includes('walima')) detectedOccasion = 'Walima';
+    else if (p.includes('mehndi') || p.includes('mayun')) detectedOccasion = 'Mehndi';
+    else if (p.includes('eid')) detectedOccasion = 'Festive Eid';
+    else if (p.includes('wedding') || p.includes('bridal') || p.includes('shadi')) detectedOccasion = 'Wedding';
+
+    // 3. Category / Technique detection
+    let detectedCategory: string | null = null;
+    if (p.includes('mukesh') || p.includes('badla')) detectedCategory = 'mukesh';
+    else if (p.includes('gota')) detectedCategory = 'gota';
+    else if (p.includes('karahi') || p.includes('zardozi')) detectedCategory = 'karahi';
+
+    // 4. Grounded Product Matching from real catalog
+    let availableProducts = products.filter((prod) => prod.inStock);
+
+    if (detectedBudget) {
+      const budgetMatched = availableProducts.filter((prod) => prod.price <= detectedBudget!);
+      if (budgetMatched.length > 0) {
+        availableProducts = budgetMatched;
+      }
+    }
+
+    if (detectedOccasion) {
+      const occLower = detectedOccasion.toLowerCase();
+      const occasionMatched = availableProducts.filter(
+        (prod) =>
+          (prod.occasion && prod.occasion.toLowerCase().includes(occLower)) ||
+          (occLower === 'wedding' && (prod.collection?.toLowerCase().includes('bridal') || prod.description?.toLowerCase().includes('bridal')))
+      );
+      if (occasionMatched.length > 0) {
+        availableProducts = occasionMatched;
+      }
+    }
+
+    if (detectedCategory) {
+      const categoryMatched = availableProducts.filter((prod) => prod.category === detectedCategory);
+      if (categoryMatched.length > 0) {
+        availableProducts = categoryMatched;
+      }
+    }
+
+    // Pick top 2-3 matched products
+    const selected = availableProducts.slice(0, 3);
+    const productNames = selected
+      .map((prod) => `"${prod.name}" (PKR ${prod.price.toLocaleString()})`)
+      .join(', ');
+
+    const occasionText = detectedOccasion ? `for your ${detectedOccasion} ceremony` : 'for your formal occasion';
+    const budgetText = detectedBudget ? `within PKR ${detectedBudget.toLocaleString()}` : '';
+
+    const message =
+      selected.length > 0
+        ? `Assalam-o-Alaikum! Based on our Bahawalpur atelier collection ${occasionText} ${budgetText}, I recommend ${productNames}. Each piece features authentic hand-crafted embroidery on pure fabric with custom size tailoring available. For bespoke shade dyeing or direct master tailor consultation, our VIP WhatsApp Concierge is available at +92 323 0723602.`
+        : `Assalam-o-Alaikum! I have reviewed our Bahawalpur digital atelier inventory. For bespoke bridal and custom formal wear tailored to your exact measurements and Pantone shade, our Master Craftsman is available directly on WhatsApp at +92 323 0723602.`;
+
     return {
-      message: "Assalam-o-Alaikum! I'm operating in offline mode right now, but I can still present our handcrafted Gota and Mukesh collections.",
+      message,
+      stylingAdvice: message,
+      ceremonyEtiquette: detectedOccasion
+        ? `High-formality handcrafted attire appropriate for royal ${detectedOccasion} festivities.`
+        : 'Timeless handcrafted Bahawalpur formal attire.',
+      recommendedProductIds: selected.map((prod) => prod.id),
+      stylingTips: [
+        'Pair with antique gold jhumkas and handcrafted khussa footwear.',
+        'Drape the handcrafted dupatta with metallic kiran facing forward for photography.',
+        'Opt for bespoke silk trousers dyed to match your chosen Bahawalpur colorway.',
+      ],
       action: 'recommend_products',
-      productIds: ['1', '2', '3'],
-      quickReplies: ['View Barat collection', 'View Gota work', 'Contact boutique via WhatsApp'],
+      productIds: selected.map((prod) => prod.id),
+      quickReplies: [
+        'How do I order on WhatsApp?',
+        'Tell me about custom measurements',
+        'What fabrics are available?',
+      ],
       metadata: {
-        budgetDetected: null,
-        occasionDetected: null,
-        styleDetected: null,
-        confidence: 0.4,
+        budgetDetected: detectedBudget,
+        occasionDetected: detectedOccasion,
+        styleDetected: detectedCategory,
+        confidence: 0.85,
       },
     } as unknown as T;
   }

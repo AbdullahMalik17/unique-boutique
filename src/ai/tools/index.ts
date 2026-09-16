@@ -78,7 +78,13 @@ export function searchProductsTool(args: z.infer<typeof SearchProductsSchema>): 
   if (occasion) {
     const occLower = occasion.toLowerCase();
     results = results.filter(
-      p => p.occasion && p.occasion.toLowerCase().includes(occLower)
+      p =>
+        (p.occasion && p.occasion.toLowerCase().includes(occLower)) ||
+        ((occLower.includes('wedding') || occLower.includes('bridal') || occLower.includes('barat')) &&
+          (p.collection?.toLowerCase().includes('bridal') ||
+            p.name.toLowerCase().includes('bridal') ||
+            p.description.toLowerCase().includes('bridal') ||
+            p.occasion?.toLowerCase().includes('wedding')))
     );
   }
 

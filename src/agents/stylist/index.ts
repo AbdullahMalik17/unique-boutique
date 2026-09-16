@@ -61,8 +61,9 @@ ${JSON.stringify(
     }
   );
 
-  const matchedProducts = result.object.recommendedProductIds
-    .map(id => products.find(p => p.id === id))
+  const productIds = result.object.recommendedProductIds || (result.object as any)?.productIds || [];
+  const matchedProducts = productIds
+    .map((id: string) => products.find(p => p.id === id))
     .filter((p): p is Product => Boolean(p));
 
   return {
