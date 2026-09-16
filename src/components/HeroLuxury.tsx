@@ -122,14 +122,14 @@ export function HeroLuxury({ onOpenConsultation }: HeroLuxuryProps) {
 
           {/* Dual Primary Conversion CTA Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            {/* CTA 1: Explore Heritage Collection */}
-            <Link
-              href="/shop"
+            {/* CTA 1: Shop Masterpieces Now (Fast Purchase Path) */}
+            <a
+              href="#creations"
               className="w-full sm:w-auto px-8 py-4 bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] text-xs font-bold uppercase tracking-[0.22em] rounded-sm transition-all duration-300 shadow-gold-subtle flex items-center justify-center gap-2 group"
             >
-              <span>Explore Atelier Heritage</span>
+              <span>Shop Curated Masterpieces</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </Link>
+            </a>
 
             {/* CTA 2: 1-Click VIP WhatsApp Consultation */}
             <button
@@ -147,63 +147,81 @@ export function HeroLuxury({ onOpenConsultation }: HeroLuxuryProps) {
           </p>
         </motion.div>
 
-        {/* Floating Craft Inspect Teaser (Liquid Glass Card) */}
+        {/* Floating Craft Category Quick-Shop Jump Cards */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.8 }}
           className="mt-14 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-4"
         >
-          <div className="p-4 bg-[#1C1917]/70 backdrop-blur-md border border-[#D4AF37]/20 rounded-sm text-left flex items-start gap-3.5 hover:border-[#D4AF37]/50 transition-colors">
-            <div className="p-2 border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
+          <a
+            href="#creations"
+            className="p-4 bg-[#1C1917]/80 backdrop-blur-md border border-[#D4AF37]/20 rounded-sm text-left flex items-start gap-3.5 hover:border-[#D4AF37] transition-all group cursor-pointer"
+          >
+            <div className="p-2 border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#1C1917] transition-colors">
               <MukeshNeedleIcon className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold block">
-                The Mukesh Wire
-              </span>
-              <h4 className="font-serif text-sm text-[#FAFAF9] font-medium mt-0.5">
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+                  Mukesh Wirework
+                </span>
+                <span className="text-[9px] text-[#E2D9C8]/70 font-mono">From 59.9k</span>
+              </div>
+              <h4 className="font-serif text-sm text-[#FAFAF9] font-medium mt-0.5 group-hover:text-[#D4AF37] transition-colors">
                 Dana & Chhalla Starlight
               </h4>
-              <p className="text-[11px] text-[#78746E] leading-relaxed mt-1">
-                Pure flattened gold wire twisted by needle into individual starlight points.
+              <p className="text-[11px] text-[#78746E] leading-relaxed mt-0.5">
+                Pure flattened gold wire on pure tissue silk. <span className="text-[#D4AF37] font-semibold group-hover:underline">Shop Now →</span>
               </p>
             </div>
-          </div>
+          </a>
 
-          <div className="p-4 bg-[#1C1917]/70 backdrop-blur-md border border-[#D4AF37]/20 rounded-sm text-left flex items-start gap-3.5 hover:border-[#D4AF37]/50 transition-colors">
-            <div className="p-2 border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
+          <a
+            href="#creations"
+            className="p-4 bg-[#1C1917]/80 backdrop-blur-md border border-[#D4AF37]/20 rounded-sm text-left flex items-start gap-3.5 hover:border-[#D4AF37] transition-all group cursor-pointer"
+          >
+            <div className="p-2 border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#1C1917] transition-colors">
               <GotaRibbonIcon className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold block">
-                Royal Durbar Gota
-              </span>
-              <h4 className="font-serif text-sm text-[#FAFAF9] font-medium mt-0.5">
-                Scalloped Gold Ribbon Applique
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+                  Royal Gota Patti
+                </span>
+                <span className="text-[9px] text-[#E2D9C8]/70 font-mono">From 35k</span>
+              </div>
+              <h4 className="font-serif text-sm text-[#FAFAF9] font-medium mt-0.5 group-hover:text-[#D4AF37] transition-colors">
+                Scalloped Gold Ribbon
               </h4>
-              <p className="text-[11px] text-[#78746E] leading-relaxed mt-1">
-                Geometric floral petals hand-tucked with kiran edging for Mehndi & Barat.
+              <p className="text-[11px] text-[#78746E] leading-relaxed mt-0.5">
+                Floral petal appliqués with gold kiran piping. <span className="text-[#D4AF37] font-semibold group-hover:underline">Shop Now →</span>
               </p>
             </div>
-          </div>
+          </a>
 
-          <div className="p-4 bg-[#1C1917]/70 backdrop-blur-md border border-[#D4AF37]/20 rounded-sm text-left flex items-start gap-3.5 hover:border-[#D4AF37]/50 transition-colors">
-            <div className="p-2 border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]">
+          <a
+            href="#creations"
+            className="p-4 bg-[#1C1917]/80 backdrop-blur-md border border-[#D4AF37]/20 rounded-sm text-left flex items-start gap-3.5 hover:border-[#D4AF37] transition-all group cursor-pointer"
+          >
+            <div className="p-2 border border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#1C1917] transition-colors">
               <HandmadeCertificateIcon className="w-5 h-5" />
             </div>
-            <div>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold block">
-                Bespoke Dyeing
-              </span>
-              <h4 className="font-serif text-sm text-[#FAFAF9] font-medium mt-0.5">
-                Custom Pantone Matching
+            <div className="flex-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] uppercase tracking-[0.2em] text-[#D4AF37] font-semibold">
+                  Fine Karahi & Mixed
+                </span>
+                <span className="text-[9px] text-[#E2D9C8]/70 font-mono">From 38k</span>
+              </div>
+              <h4 className="font-serif text-sm text-[#FAFAF9] font-medium mt-0.5 group-hover:text-[#D4AF37] transition-colors">
+                Barat & Walima Pret
               </h4>
-              <p className="text-[11px] text-[#78746E] leading-relaxed mt-1">
-                Hand-dyed 80g chiffon to match your ceremony theme or bridal palette.
+              <p className="text-[11px] text-[#78746E] leading-relaxed mt-0.5">
+                Mirror work and heavy needlework on 80g chiffon. <span className="text-[#D4AF37] font-semibold group-hover:underline">Shop Now →</span>
               </p>
             </div>
-          </div>
+          </a>
         </motion.div>
       </div>
 

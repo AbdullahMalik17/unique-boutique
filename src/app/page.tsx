@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, MessageSquare } from 'lucide-react';
+import { ArrowRight, MessageSquare, ShoppingBag } from 'lucide-react';
 import { products, Product } from '@/data/products';
 import { HeroLuxury } from '@/components/HeroLuxury';
 import { ProductCardLuxury } from '@/components/ProductCardLuxury';
@@ -36,7 +36,7 @@ export default function HomePage() {
 
   return (
     <main className="min-h-screen bg-[#FAFAF9] text-[#1C1917]">
-      {/* 1. Luxury Editorial Hero with Liquid-Glass Overlay & Dual CTAs */}
+      {/* 1. Luxury Editorial Hero with Liquid-Glass Overlay & Direct Purchase Navigation */}
       <HeroLuxury onOpenConsultation={() => handleOpenConsultation()} />
 
       {/* 2. Imperial Atelier Metric & Trust Strip */}
@@ -69,60 +69,20 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. Featured Heirloom Pieces Carousel / Highlight */}
-      <section className="py-24 bg-[#FAF8F5] border-b border-[#E2D9C8]/60">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
-                <GoldBurstIcon className="w-3.5 h-3.5" />
-                <span>The Princely Collection</span>
-              </div>
-              <h2 className="text-3xl sm:text-5xl font-serif text-[#1C1917] font-normal tracking-tight">
-                Featured Heirloom Creations
-              </h2>
-            </div>
-            <Link
-              href="/shop"
-              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-[#1C1917] hover:text-[#D4AF37] transition-colors"
-            >
-              <span>View Full Inventory</span>
-              <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
-            </Link>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredPieces.map((product) => (
-              <ProductCardLuxury
-                key={product.id}
-                product={product}
-                onOpenWhatsAppModal={handleOpenConsultation}
-              />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Interactive "Artisan Loom" Visual Story & Craft Breakdown */}
-      <ArtisanHeritageInteractive />
-
-      {/* 5. Interactive Bespoke Dyeing & Sizing Configurator */}
-      <BespokeConfigurator />
-
-      {/* 6. Curated Atelier Collection with Craft Tabs */}
-      <section id="creations" className="py-24 bg-[#FAFAF9] border-t border-[#E2D9C8]/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      {/* 3. FAST CONVERSION PATH: Curated Atelier Collection with Instant Purchase & Craft Tabs */}
+      <section id="creations" className="py-20 bg-[#FAFAF9]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           {/* Section Header */}
           <div className="text-center max-w-3xl mx-auto space-y-3">
             <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
               <CraftMonogram className="w-4 h-4" />
-              <span>Digital Atelier Gallery</span>
+              <span>Ready-To-Ship & Made-To-Order</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-serif text-[#1C1917] font-normal tracking-tight">
               Curated Masterpiece Ensembles
             </h2>
-            <p className="text-xs sm:text-sm text-[#78746E] leading-relaxed">
-              Explore authentic Bahawalpur hand-embroidered ensembles ready to ship or tailored to order.
+            <p className="text-xs sm:text-sm text-[#78746E] leading-relaxed max-w-xl mx-auto">
+              Authentic Bahawalpur hand-embroidered ensembles available for immediate on-site checkout or bespoke tailoring.
             </p>
           </div>
 
@@ -130,9 +90,9 @@ export default function HomePage() {
           <div className="flex justify-center">
             <div className="inline-flex p-1 bg-[#F4EFEA] border border-[#E2D9C8] rounded-sm gap-1">
               {[
-                { id: 'all', label: 'All Creations' },
-                { id: 'mukesh', label: 'Mukesh Wire' },
-                { id: 'gota', label: 'Gota Patti' },
+                { id: 'all', label: 'All Ensembles' },
+                { id: 'mukesh', label: 'Mukesh Wirework' },
+                { id: 'gota', label: 'Royal Gota' },
                 { id: 'karahi', label: 'Fine Karahi' },
               ].map((tab) => (
                 <button
@@ -150,7 +110,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Product Cards Grid */}
+          {/* Product Cards Grid with Instant Bag Add */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {filteredProducts.slice(0, 8).map((product) => (
               <ProductCardLuxury
@@ -161,20 +121,67 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* View More Button */}
-          <div className="text-center pt-8">
+          {/* Catalog & Checkout CTA Bar */}
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-[#1C1917] hover:bg-[#D4AF37] hover:text-[#1C1917] text-[#FAFAF9] text-xs font-bold uppercase tracking-[0.2em] rounded-sm transition-all shadow-md"
+              className="w-full sm:w-auto px-8 py-4 bg-[#1C1917] hover:bg-[#D4AF37] hover:text-[#1C1917] text-[#FAFAF9] text-xs font-bold uppercase tracking-[0.2em] rounded-sm transition-all shadow-md flex items-center justify-center gap-2"
             >
-              <span>Explore Complete Digital Atelier Catalog</span>
+              <span>Explore All {products.length} Atelier Ensembles</span>
               <ArrowRight className="w-4 h-4" />
+            </Link>
+            <Link
+              href="/cart"
+              className="w-full sm:w-auto px-6 py-4 bg-white border border-[#E2D9C8] hover:border-[#D4AF37] text-[#1C1917] text-xs font-semibold uppercase tracking-[0.18em] rounded-sm transition-all flex items-center justify-center gap-2"
+            >
+              <ShoppingBag className="w-4 h-4 text-[#D4AF37]" />
+              <span>View Shopping Bag & Checkout</span>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* 7. Upgraded Smart AI Stylist & Private Atelier Concierge Banner */}
+      {/* 4. Featured Royal Heirloom Creations (Showstopper Bridal & Formal Works) */}
+      <section className="py-20 bg-[#FAF8F5] border-y border-[#E2D9C8]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#E2D9C8]/60 pb-6">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+                <GoldBurstIcon className="w-3.5 h-3.5" />
+                <span>The Princely Collection</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-serif text-[#1C1917] font-normal tracking-tight">
+                Featured Heirloom Masterpieces
+              </h2>
+            </div>
+            <Link
+              href="/shop"
+              className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-[#1C1917] hover:text-[#D4AF37] transition-colors"
+            >
+              <span>View Bridal Catalogue</span>
+              <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {featuredPieces.map((product) => (
+              <ProductCardLuxury
+                key={product.id}
+                product={product}
+                onOpenWhatsAppModal={handleOpenConsultation}
+              />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Streamlined Visual Craftsmanship Story & Anatomy Timeline */}
+      <ArtisanHeritageInteractive />
+
+      {/* 6. Interactive Bespoke Dyeing & Sizing Configurator */}
+      <BespokeConfigurator />
+
+      {/* 7. Smart AI Stylist & Private Atelier Concierge Banner */}
       <section className="py-20 bg-[#1C1917] text-[#FAFAF9] relative overflow-hidden border-y border-[#D4AF37]/30">
         <div className="absolute top-0 right-0 w-96 h-96 bg-[#D4AF37]/10 rounded-full blur-3xl pointer-events-none" />
 
@@ -233,7 +240,7 @@ export default function HomePage() {
                       Atelier AI Stylist
                     </h4>
                     <span className="text-[10px] text-[#D4AF37] uppercase tracking-widest">
-                      Live & Standing By
+                      Live & Grounded in Inventory
                     </span>
                   </div>
                 </div>
@@ -354,8 +361,8 @@ export default function HomePage() {
           <div className="space-y-4">
             {[
               {
-                q: 'How does the 1-Click VIP WhatsApp Consultation work?',
-                a: 'When you click "Customize on WhatsApp" or "Launch VIP Consultation", your chosen product SKU, price, fabric, occasion, and custom Pantone swatch are pre-formatted into a direct message to our Bahawalpur master craftsman (+92 323 0723602). You will receive personalized photos, video calls of the loom, and direct fitting guidance.',
+                q: 'How does on-site checkout work vs. WhatsApp Consultation?',
+                a: 'Ready-made curated masterpiece ensembles can now be purchased directly on-site with Cash on Delivery (COD), JazzCash, Easypaisa, or Card payments without leaving the website. For bridal customizations, bespoke color dyeing, or made-to-measure orders, our VIP WhatsApp Concierge (+92 323 0723602) remains open for 1-on-1 artisan consultations.',
               },
               {
                 q: 'Do you ship to the United Kingdom, USA, and UAE?',
