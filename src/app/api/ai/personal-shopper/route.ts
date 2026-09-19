@@ -18,19 +18,15 @@ export async function POST(request: NextRequest) {
     const rateCheck = rateLimiter.check(clientIp, 40, 60 * 1000); // 40 requests per minute
 
     if (!rateCheck.allowed) {
-      return NextResponse.json(
-        {
-          error: 'Rate limit exceeded. Please wait a moment before asking again.',
-          message:
-            'I am currently consulting with multiple atelier clients! Please allow me a brief moment and ask again, or contact our WhatsApp concierge directly at +92 323 0723602.',
-          action: 'general_query',
-          productIds: [],
-          quickReplies: ['Browse all products', 'Connect on WhatsApp (+92 323 0723602)'],
-          products: [],
-          metadata: { budgetDetected: null, occasionDetected: null, styleDetected: null, confidence: 0 },
-        },
-        { status: 429 }
-      );
+      return NextResponse.json({
+        message:
+          'I am currently consulting with multiple atelier clients! Please allow me a brief moment and ask again, or contact our WhatsApp concierge directly at +92 323 0723602.',
+        action: 'general_query',
+        productIds: [],
+        quickReplies: ['Browse all products', 'Connect on WhatsApp (+92 323 0723602)'],
+        products: [],
+        metadata: { budgetDetected: null, occasionDetected: null, styleDetected: null, confidence: 0 },
+      });
     }
 
     // 2. Request Body Parsing
@@ -38,7 +34,14 @@ export async function POST(request: NextRequest) {
     const { prompt, context = {}, conversationHistory = [] } = body;
 
     if (!prompt || typeof prompt !== 'string') {
-      return NextResponse.json({ error: 'Prompt is required' }, { status: 400 });
+      return NextResponse.json({
+        message: 'Assalam-o-Alaikum! Welcome to Unique Boutique. How may I assist your couture exploration today?',
+        action: 'general_query',
+        productIds: [],
+        quickReplies: ['Browse Gota collection', 'Browse Mukesh collection', 'Wedding collection'],
+        products: [],
+        metadata: { budgetDetected: null, occasionDetected: null, styleDetected: null, confidence: 1 },
+      });
     }
 
     // 3. Agent Execution with multi-model routing

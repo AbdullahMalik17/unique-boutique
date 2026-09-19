@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test:rls": "node scripts/test-rls.js",
     "test:ai": "npx tsx src/ai/evaluations/runEvals.ts",
     "check": "npm run typecheck && npm run lint"
   },
@@ -22,6 +23,7 @@
     "framer-motion": "^11.3.0",
     "lucide-react": "^0.424.0",
     "next": "14.2.5",
+    "nodemailer": "^10.0.10",
     "openai": "^6.33.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -30,6 +32,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.14.11",
+    "@types/nodemailer": "^8.0.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "autoprefixer": "^10.4.19",

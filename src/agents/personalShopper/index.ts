@@ -105,16 +105,48 @@ Respond strictly according to the JSON schema.`;
   );
 
   const rawObj = result.object;
-  const sanitizedMessage = sanitizeAIOutput(rawObj.message);
+  const rawMessage =
+    (rawObj as any)?.message ||
+    (rawObj as any)?.stylingAdvice ||
+    'Assalam-o-Alaikum! Welcome to Unique Boutique. How can I assist your couture journey today?';
+  const sanitizedMessage = sanitizeAIOutput(rawMessage);
+
+  const rawProductIds: string[] = Array.isArray((rawObj as any)?.productIds)
+    ? (rawObj as any).productIds
+    : Array.isArray((rawObj as any)?.recommendedProductIds)
+    ? (rawObj as any).recommendedProductIds
+    : [];
 
   // 5. Enrich with Real Product Inventory Data
-  const matchedProducts = (rawObj.productIds || [])
+  let matchedProducts = rawProductIds
     .map(id => products.find(p => p.id === id))
     .filter((p): p is Product => Boolean(p));
 
+  // If no products matched directly from IDs, ensure top in-stock products are available for recommendations
+  if (matchedProducts.length === 0 && (rawObj as any)?.action === 'recommend_products') {
+    matchedProducts = products.filter(p => p.inStock).slice(0, 3);
+  }
+
+  const finalQuickReplies: string[] =
+    Array.isArray((rawObj as any)?.quickReplies) && (rawObj as any).quickReplies.length > 0
+      ? (rawObj as any).quickReplies
+      : [
+          'Browse Gota collection',
+          'Browse Mukesh collection',
+          'Connect on WhatsApp (+92 323 0723602)',
+        ];
+
   return {
-    ...rawObj,
     message: sanitizedMessage,
+    action: (rawObj as any)?.action || 'recommend_products',
+    productIds: matchedProducts.map(p => p.id),
+    quickReplies: finalQuickReplies,
+    metadata: {
+      budgetDetected: (rawObj as any)?.metadata?.budgetDetected ?? null,
+      occasionDetected: (rawObj as any)?.metadata?.occasionDetected ?? null,
+      styleDetected: (rawObj as any)?.metadata?.styleDetected ?? null,
+      confidence: (rawObj as any)?.metadata?.confidence ?? 0.9,
+    },
     products: matchedProducts,
     metrics: result.metrics,
   };

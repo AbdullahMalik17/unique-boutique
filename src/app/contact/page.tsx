@@ -66,10 +66,18 @@ export default function ContactPage() {
         body: JSON.stringify(formData),
       });
 
-      const data = await response.json();
+      let data: any = {};
+      try {
+        data = await response.json();
+      } catch {
+        // Non-JSON response (e.g. 504 Gateway Timeout or custom proxy error)
+        data = {};
+      }
 
       if (!response.ok) {
-        throw new Error(data.error || 'Something went wrong. Please try again.');
+        throw new Error(
+          data.error || `Server responded with status ${response.status}. Please connect via WhatsApp or try again.`
+        );
       }
 
       setLastSubmission({ name: formData.name, subject: formData.subject });
@@ -79,7 +87,11 @@ export default function ContactPage() {
       // Scroll to top of form
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
-      setError(err.message);
+      const raw = String(err?.message || '');
+      const friendlyMsg = raw.toLowerCase().includes('fetch')
+        ? 'Could not connect to the server at this moment. You can reach out directly via WhatsApp (+92 323 0723602) or try submitting again.'
+        : raw || 'Something went wrong while sending your inquiry. Please try again.';
+      setError(friendlyMsg);
     } finally {
       setIsSubmitting(false);
     }
@@ -163,9 +175,23 @@ export default function ContactPage() {
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-6">
                   {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-md text-sm flex items-start gap-2">
-                      <AlertCircle className="w-5 h-5 flex-shrink-0" />
-                      {error}
+                    <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-md text-sm space-y-3">
+                      <div className="flex items-start gap-2.5">
+                        <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500 mt-0.5" />
+                        <span className="leading-relaxed">{error}</span>
+                      </div>
+                      <div className="pt-2 border-t border-red-200/60 flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-red-600 font-medium">Need immediate assistance?</span>
+                        <a
+                          href={`https://wa.me/923230723602?text=${encodeURIComponent(`Assalam-o-Alaikum! My name is ${formData.name || 'a client'}. I would like to inquire about: "${formData.subject || 'your collection'}". Message: ${formData.message || ''}`)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-green-800 bg-green-100 hover:bg-green-200 px-3 py-1.5 rounded transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" />
+                          Chat on WhatsApp Concierge
+                        </a>
+                      </div>
                     </div>
                   )}
                   <div>

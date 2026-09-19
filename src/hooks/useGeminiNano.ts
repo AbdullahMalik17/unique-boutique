@@ -63,11 +63,20 @@ export function useGeminiNano() {
         }),
       });
 
-      if (!res.ok) {
+      let data: any = null;
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
+
+      if (!res.ok && !data?.message) {
         throw new Error(`API request failed with status ${res.status}`);
       }
 
-      const data: AIResponse = await res.json();
+      if (!data || !data.message) {
+        throw new Error('Invalid response structure received from styling agent');
+      }
 
       // Update conversation memory
       const userMessage: ChatMessage = {

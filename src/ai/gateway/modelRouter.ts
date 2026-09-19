@@ -18,6 +18,44 @@ import {
   AIExecutionMetrics,
 } from './types';
 
+/**
+ * Robust JSON extractor and parser
+ * Strips reasoning tokens (<think>...</think>), markdown code fences (```json),
+ * and extracts the core JSON object safely.
+ */
+export function extractAndParseJson<T>(rawText: string, fallback?: T): T {
+  if (!rawText) {
+    if (fallback) return fallback;
+    throw new Error('Empty text received from model');
+  }
+
+  // 1. Remove reasoning tags from thinking models (e.g. DeepSeek R1)
+  let cleaned = rawText.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+
+  // 2. Strip markdown code block wrappers
+  cleaned = cleaned.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+
+  // 3. Extract between first '{' and last '}'
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+
+  try {
+    return JSON.parse(cleaned) as T;
+  } catch (err: any) {
+    // Attempt removing trailing commas before closing braces/brackets
+    const withoutTrailingCommas = cleaned.replace(/,\s*([}\]])/g, '$1');
+    try {
+      return JSON.parse(withoutTrailingCommas) as T;
+    } catch {
+      if (fallback) return fallback;
+      throw new Error(`Failed to parse AI JSON: ${err?.message || err}. Snippet: ${cleaned.slice(0, 120)}`);
+    }
+  }
+}
+
 export class ModelRouter {
   /**
    * Primary entry point to generate structured AI response with multi-provider fallback
@@ -62,11 +100,12 @@ export class ModelRouter {
         if (providerName === 'google') {
           const res = await this.executeGeminiStructured<T>(prompt, schema, options);
           const latencyMs = Date.now() - startTime;
+          const modelName = options.modelName || process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
           aiLogger.logEvent({
             agentName,
             provider: 'google',
-            model: options.modelName || process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+            model: modelName,
             latencyMs,
             success: true,
             fallbackTriggered: fallbackOccurred,
@@ -76,7 +115,7 @@ export class ModelRouter {
             object: res,
             metrics: {
               providerUsed: 'google',
-              modelName: options.modelName || process.env.GEMINI_MODEL || 'gemini-2.0-flash',
+              modelName,
               latencyMs,
               fallbackOccurred,
               attemptsCount,
@@ -87,7 +126,7 @@ export class ModelRouter {
         if (providerName === 'openrouter' && process.env.OPENROUTER_API_KEY) {
           const res = await this.executeOpenRouterStructured<T>(prompt, schema, options);
           const latencyMs = Date.now() - startTime;
-          const modelName = options.modelName || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-001';
+          const modelName = options.modelName || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
 
           aiLogger.logEvent({
             agentName,
@@ -197,52 +236,80 @@ export class ModelRouter {
     schema: any,
     options: GenerationOptions
   ): Promise<T> {
-    const apiKey =
+    const rawKey =
       apiKeyRotation.getCurrentKey() ||
       process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
       process.env.GEMINI_API_KEY ||
       '';
+
+    const apiKey = rawKey.trim().replace(/^["']|["']$/g, '');
 
     if (!apiKey) {
       throw new Error('No Google Gemini API key available in environment');
     }
 
     const google = createGoogleGenerativeAI({ apiKey });
-    const modelName = options.modelName || process.env.GEMINI_MODEL || 'gemini-2.0-flash';
-    const model = google(modelName);
+    
+    // Modern Gemini model candidate sequence: prioritize 2.5-flash -> 1.5-flash
+    const candidateModels = Array.from(
+      new Set([
+        options.modelName,
+        process.env.GEMINI_MODEL,
+        'gemini-2.5-flash',
+        'gemini-1.5-flash',
+        'gemini-2.0-flash',
+      ].filter(Boolean) as string[])
+    );
 
-    try {
-      const result = await generateObject({
-        model,
-        schema,
-        system: options.systemPrompt,
-        prompt,
-        temperature: options.temperature ?? 0.7,
-        maxOutputTokens: options.maxTokens ?? 2000,
-      });
+    let lastError: any = null;
 
-      apiKeyRotation.reportSuccess();
-      return result.object as T;
-    } catch (error: any) {
-      // If generateObject encountered schema enforcement issues, attempt generateText with pure JSON parse
+    for (const modelName of candidateModels) {
       try {
-        const textResult = await generateText({
-          model,
-          system: `${options.systemPrompt || ''}\n\nIMPORTANT: Return ONLY a valid, raw JSON object conforming strictly to the requested schema. Do not include markdown ticks (\`\`\`).`,
-          prompt,
-          temperature: options.temperature ?? 0.7,
-          maxOutputTokens: options.maxTokens ?? 2000,
-        });
+        const model = google(modelName);
 
-        const cleanJson = textResult.text.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
-        const parsed = JSON.parse(cleanJson);
-        apiKeyRotation.reportSuccess();
-        return parsed as T;
-      } catch (fallbackErr) {
-        apiKeyRotation.reportFailure(error);
-        throw error;
+        try {
+          const result = await generateObject({
+            model,
+            schema,
+            system: options.systemPrompt,
+            prompt,
+            temperature: options.temperature ?? 0.7,
+            maxOutputTokens: options.maxTokens ?? 2000,
+          });
+
+          apiKeyRotation.reportSuccess();
+          return result.object as T;
+        } catch (schemaErr: any) {
+          // Schema enforcement issue or structured output unsupported on specific endpoint;
+          // fall back to generateText with extractAndParseJson
+          const textResult = await generateText({
+            model,
+            system: `${options.systemPrompt || ''}\n\nIMPORTANT: Return ONLY a valid, raw JSON object conforming strictly to the requested schema. Do not include markdown ticks (\`\`\`).`,
+            prompt,
+            temperature: options.temperature ?? 0.7,
+            maxOutputTokens: options.maxTokens ?? 2000,
+          });
+
+          const parsed = extractAndParseJson<T>(textResult.text);
+          apiKeyRotation.reportSuccess();
+          return parsed;
+        }
+      } catch (err: any) {
+        lastError = err;
+        const msg = String(err?.message || err);
+        // If it's a 404 (model not found), proceed to try the next model candidate
+        if (msg.includes('404') || msg.includes('not found') || msg.includes('unsupported')) {
+          console.warn(`[Gemini Model] Model '${modelName}' not available, trying next candidate...`);
+          continue;
+        }
+        // If auth error or rate limit, report and rethrow
+        apiKeyRotation.reportFailure(err);
+        throw err;
       }
     }
+
+    apiKeyRotation.reportFailure(lastError);
+    throw lastError || new Error('All Gemini model candidates exhausted');
   }
 
   /**
@@ -314,18 +381,20 @@ export class ModelRouter {
     });
 
     const content = completion.choices[0]?.message?.content || '{}';
-    return JSON.parse(content) as T;
+    return extractAndParseJson<T>(content);
   }
 
   /**
    * Execute OpenRouter model via OpenAI SDK (OpenAI-compatible)
+   * Supports auto-fallback between primary and free tier models, and handles response_format rejections.
    */
   private async executeOpenRouterStructured<T>(
     prompt: string,
     schema: any,
     options: GenerationOptions
   ): Promise<T> {
-    const apiKey = process.env.OPENROUTER_API_KEY;
+    const rawKey = process.env.OPENROUTER_API_KEY || '';
+    const apiKey = rawKey.trim().replace(/^["']|["']$/g, '');
     if (!apiKey) throw new Error('OPENROUTER_API_KEY missing');
 
     const openai = new OpenAI({
@@ -337,24 +406,66 @@ export class ModelRouter {
       },
     });
 
-    const modelName = options.modelName || process.env.OPENROUTER_MODEL || 'google/gemini-2.0-flash-001';
+    // Priority sequence of models: User preference -> Gemini 2.5 Flash -> Flash Lite -> Free models
+    const modelCandidates = Array.from(
+      new Set([
+        options.modelName,
+        process.env.OPENROUTER_MODEL,
+        'google/gemini-2.5-flash',
+        'google/gemini-2.5-flash-lite',
+        'google/gemma-4-31b-it:free',
+        'meta-llama/llama-3.3-70b-instruct:free',
+      ].filter(Boolean) as string[])
+    );
+
+    const systemPrompt = `${options.systemPrompt || ''}\n\nCRITICAL: You must return ONLY a single valid raw JSON object matching the requested schema. Do not include markdown ticks (\`\`\`), code fences, or explanatory text.`;
 
     const messages: any[] = [];
-    if (options.systemPrompt) {
-      messages.push({ role: 'system', content: options.systemPrompt });
-    }
+    messages.push({ role: 'system', content: systemPrompt });
     messages.push({ role: 'user', content: prompt });
 
-    const completion = await openai.chat.completions.create({
-      model: modelName,
-      messages,
-      temperature: options.temperature ?? 0.7,
-      max_tokens: options.maxTokens ?? 2000,
-      response_format: { type: 'json_object' },
-    });
+    let lastError: any = null;
 
-    const content = completion.choices[0]?.message?.content || '{}';
-    return JSON.parse(content) as T;
+    for (const modelName of modelCandidates) {
+      try {
+        let completion;
+        try {
+          // Attempt with json_object response_format
+          completion = await openai.chat.completions.create({
+            model: modelName,
+            messages,
+            temperature: options.temperature ?? 0.7,
+            max_tokens: options.maxTokens ?? 2000,
+            response_format: { type: 'json_object' },
+          });
+        } catch (formatErr: any) {
+          const errMsg = String(formatErr?.message || formatErr).toLowerCase();
+          // If the model rejects response_format (common on OpenRouter), retry in standard mode
+          if (errMsg.includes('response_format') || errMsg.includes('400') || errMsg.includes('not supported')) {
+            console.warn(`[OpenRouter] Model ${modelName} does not support json_object mode, retrying with raw prompt instruction...`);
+            completion = await openai.chat.completions.create({
+              model: modelName,
+              messages,
+              temperature: options.temperature ?? 0.7,
+              max_tokens: options.maxTokens ?? 2000,
+            });
+          } else {
+            throw formatErr;
+          }
+        }
+
+        const rawContent = completion.choices[0]?.message?.content || '';
+        const parsed = extractAndParseJson<T>(rawContent);
+        return parsed;
+      } catch (modelErr: any) {
+        lastError = modelErr;
+        const msg = String(modelErr?.message || modelErr);
+        console.warn(`[OpenRouter] Model candidate '${modelName}' failed: ${msg}. Attempting next candidate...`);
+        continue;
+      }
+    }
+
+    throw lastError || new Error('All OpenRouter model candidates failed');
   }
 
   /**

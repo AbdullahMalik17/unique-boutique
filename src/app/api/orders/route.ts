@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { supabase, supabaseAdmin } from '@/lib/supabase';
+import { supabase, supabaseAdmin, isServiceRoleConfigured } from '@/lib/supabase';
 import { notifyStoreOwnerOfOrder, OrderNotificationPayload } from '@/lib/notifications/whatsapp';
 
 // Server-side in-memory cache for fallback order persistence
@@ -24,37 +24,46 @@ export async function POST(request: Request) {
     let supabaseSaved = false;
     let supabaseErrorDetails: string | null = null;
 
-    // Attempt Supabase persistence if client is available
+    // Attempt Supabase persistence using admin client (bypasses RLS if service role configured)
     const db = supabaseAdmin || supabase;
     if (db) {
       try {
-        const { data, error } = await db
-          .from('orders')
-          .insert([
-            {
-              id: order.id,
-              items: order.items,
-              subtotal: order.subtotal,
-              shipping: order.shipping,
-              total: order.total,
-              advance_amount: order.advanceAmount,
-              balance_amount: order.balanceAmount,
-              customer_details: order.customer,
-              payment_method: order.paymentMethod,
-              status: order.status || 'pending',
-              created_at: order.createdAt || new Date().toISOString(),
-            },
-          ])
-          .select();
+        const orderPayload = {
+          id: order.id,
+          items: order.items,
+          subtotal: order.subtotal,
+          shipping: order.shipping,
+          total: order.total,
+          advance_amount: order.advanceAmount,
+          balance_amount: order.balanceAmount,
+          customer_details: order.customer,
+          payment_method: order.paymentMethod,
+          status: order.status || 'pending',
+          created_at: order.createdAt || new Date().toISOString(),
+        };
+
+        const insertQuery = isServiceRoleConfigured
+          ? db.from('orders').insert([orderPayload]).select()
+          : db.from('orders').insert([orderPayload]);
+
+        const { data, error } = await insertQuery;
 
         if (error) {
-          console.warn('[Supabase] Insert error (fallback storage active):', error.message);
+          console.warn('[Supabase Orders] Insert error (fallback storage active):', error.message);
+          if (error.code === '42501' || error.message.toLowerCase().includes('row-level security')) {
+            console.warn(
+              '[Supabase Orders] RLS restriction detected on table "orders" (Code: 42501).\n' +
+              'Action required: Ensure SUPABASE_SERVICE_ROLE_KEY is set in your environment (e.g. Vercel dashboard),\n' +
+              'or run the following SQL policy in Supabase SQL Editor:\n' +
+              'CREATE POLICY "Allow public insert" ON orders FOR INSERT TO anon, authenticated WITH CHECK (true);'
+            );
+          }
           supabaseErrorDetails = error.message;
         } else {
           supabaseSaved = true;
         }
       } catch (dbErr: any) {
-        console.warn('[Supabase] Connection error (fallback storage active):', dbErr.message);
+        console.warn('[Supabase Orders] Connection error (fallback storage active):', dbErr.message);
         supabaseErrorDetails = dbErr.message;
       }
     }
@@ -115,6 +124,10 @@ export async function GET(request: Request) {
         .eq('id', id)
         .single();
 
+      if (error) {
+        console.warn('[Supabase Track] Query returned error:', error.message);
+      }
+
       if (!error && data) {
         const formattedOrder = {
           ...data,
@@ -126,8 +139,8 @@ export async function GET(request: Request) {
         };
         return NextResponse.json(formattedOrder);
       }
-    } catch (err) {
-      console.warn('[Supabase Track] DB query failed, falling back to memory store.');
+    } catch (err: any) {
+      console.warn('[Supabase Track] DB query exception, falling back to memory store:', err?.message || err);
     }
   }
 

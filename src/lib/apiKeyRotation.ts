@@ -34,20 +34,22 @@ class APIKeyRotation {
     ];
 
     for (const name of keyNames) {
-      const keyValue = process.env[name];
+      const rawValue = process.env[name];
       if (
-        keyValue &&
-        !keyValue.includes('your-gemini-api-key') &&
-        !keyValue.includes('your_gemini_key') &&
-        keyValue.length > 10
+        rawValue &&
+        !rawValue.includes('your-gemini-api-key') &&
+        !rawValue.includes('your_gemini_key')
       ) {
-        // Avoid duplicate entries
-        if (!this.keys.find((k) => k.key === keyValue)) {
-          this.keys.push({
-            key: keyValue,
-            isActive: true,
-            failureCount: 0,
-          });
+        const keyValue = rawValue.trim().replace(/^["']|["']$/g, '');
+        if (keyValue.length > 10) {
+          // Avoid duplicate entries
+          if (!this.keys.find((k) => k.key === keyValue)) {
+            this.keys.push({
+              key: keyValue,
+              isActive: true,
+              failureCount: 0,
+            });
+          }
         }
       }
     }
@@ -94,7 +96,7 @@ class APIKeyRotation {
     currentKey.failureCount++;
     currentKey.lastFailure = new Date();
 
-    const errorMessage = error?.message || '';
+    const errorMessage = String(error?.message || error || '');
     const isRateLimitError =
       errorMessage.includes('429') ||
       errorMessage.includes('RESOURCE_EXHAUSTED') ||
@@ -105,7 +107,8 @@ class APIKeyRotation {
       errorMessage.includes('401') ||
       errorMessage.includes('403') ||
       errorMessage.includes('UNAUTHENTICATED') ||
-      errorMessage.includes('API_KEY_INVALID');
+      errorMessage.includes('API_KEY_INVALID') ||
+      errorMessage.includes('API key not valid');
 
     // Rotate key on rate limit or auth errors
     if (isRateLimitError || isAuthError || currentKey.failureCount >= this.maxFailures) {
@@ -119,6 +122,10 @@ class APIKeyRotation {
    * Rotate to the next available key
    */
   private rotateToNextKey(): boolean {
+    if (this.keys.length <= 1) {
+      return false;
+    }
+
     const startIndex = this.currentIndex;
     let attempts = 0;
 
@@ -144,6 +151,11 @@ class APIKeyRotation {
    */
   private isKeyAvailable(keyStatus: KeyStatus): boolean {
     if (!keyStatus.isActive) return false;
+
+    // When only 1 key is available, don't lock out permanently
+    if (this.keys.length === 1) {
+      return true;
+    }
 
     // Check if key is in cooldown period
     if (keyStatus.lastFailure && keyStatus.failureCount > 0) {
