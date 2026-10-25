@@ -495,9 +495,9 @@ export class ModelRouter {
     // 2. Ceremony / Occasion detection
     let detectedOccasion: string | null = null;
     if (p.includes('barat')) detectedOccasion = 'Barat';
-    else if (p.includes('walima')) detectedOccasion = 'Walima';
-    else if (p.includes('mehndi') || p.includes('mayun')) detectedOccasion = 'Mehndi';
-    else if (p.includes('eid')) detectedOccasion = 'Festive Eid';
+    else if (p.includes('walima') || p.includes('peshwas')) detectedOccasion = 'Walima';
+    else if (p.includes('mehndi') || p.includes('mayun') || p.includes('sangeet')) detectedOccasion = 'Mehndi';
+    else if (p.includes('eid') || p.includes('festive')) detectedOccasion = 'Festive Eid';
     else if (p.includes('wedding') || p.includes('bridal') || p.includes('shadi')) detectedOccasion = 'Wedding';
 
     // 3. Category / Technique detection
@@ -505,6 +505,14 @@ export class ModelRouter {
     if (p.includes('mukesh') || p.includes('badla')) detectedCategory = 'mukesh';
     else if (p.includes('gota')) detectedCategory = 'gota';
     else if (p.includes('karahi') || p.includes('zardozi')) detectedCategory = 'karahi';
+    else if (p.includes('mirror') || p.includes('dana') || p.includes('mixed')) detectedCategory = 'mixed';
+
+    // 3b. Fabric detection
+    let detectedFabric: string | null = null;
+    if (p.includes('tissue')) detectedFabric = 'Tissue Silk';
+    else if (p.includes('raw silk')) detectedFabric = 'Raw Silk';
+    else if (p.includes('gaggi')) detectedFabric = 'Gaggi Silk';
+    else if (p.includes('chiffon')) detectedFabric = 'Chiffon';
 
     // 4. Grounded Product Matching from real catalog
     let availableProducts = products.filter((prod) => prod.inStock);
@@ -516,38 +524,87 @@ export class ModelRouter {
       }
     }
 
+    if (detectedFabric) {
+      const fabricMatched = availableProducts.filter((prod) =>
+        prod.fabric.toLowerCase().includes(detectedFabric!.toLowerCase())
+      );
+      if (fabricMatched.length > 0) {
+        availableProducts = fabricMatched;
+      }
+    }
+
+    if (detectedCategory) {
+      const categoryMatched = availableProducts.filter(
+        (prod) =>
+          prod.category === detectedCategory ||
+          (prod.workType && prod.workType.toLowerCase().includes(detectedCategory!))
+      );
+      if (categoryMatched.length > 0) {
+        availableProducts = categoryMatched;
+      }
+    }
+
     if (detectedOccasion) {
       const occLower = detectedOccasion.toLowerCase();
       const occasionMatched = availableProducts.filter(
         (prod) =>
           (prod.occasion && prod.occasion.toLowerCase().includes(occLower)) ||
-          (occLower === 'wedding' && (prod.collection?.toLowerCase().includes('bridal') || prod.description?.toLowerCase().includes('bridal')))
+          (occLower === 'wedding' &&
+            (prod.collection?.toLowerCase().includes('bridal') ||
+              prod.description?.toLowerCase().includes('bridal') ||
+              prod.occasion?.toLowerCase().includes('wedding')))
       );
       if (occasionMatched.length > 0) {
         availableProducts = occasionMatched;
       }
     }
 
-    if (detectedCategory) {
-      const categoryMatched = availableProducts.filter((prod) => prod.category === detectedCategory);
-      if (categoryMatched.length > 0) {
-        availableProducts = categoryMatched;
-      }
-    }
-
-    // Pick top 2-3 matched products
+    // Pick top 3 matched products
     const selected = availableProducts.slice(0, 3);
     const productNames = selected
       .map((prod) => `"${prod.name}" (PKR ${prod.price.toLocaleString()})`)
       .join(', ');
 
-    const occasionText = detectedOccasion ? `for your ${detectedOccasion} ceremony` : 'for your formal occasion';
-    const budgetText = detectedBudget ? `within PKR ${detectedBudget.toLocaleString()}` : '';
+    let message = '';
+    let quickReplies = [
+      'Ask about custom measurements',
+      'Can I customize the color?',
+      'UK Diaspora Wedding Delivery Timeline',
+      'Connect on WhatsApp (+92 323 0723602)',
+    ];
 
-    const message =
-      selected.length > 0
-        ? `Assalam-o-Alaikum! Based on our Bahawalpur atelier collection ${occasionText} ${budgetText}, I recommend ${productNames}. Each piece features authentic hand-crafted embroidery on pure fabric with custom size tailoring available. For bespoke shade dyeing or direct master tailor consultation, our VIP WhatsApp Concierge is available at +92 323 0723602.`
-        : `Assalam-o-Alaikum! I have reviewed our Bahawalpur digital atelier inventory. For bespoke bridal and custom formal wear tailored to your exact measurements and Pantone shade, our Master Craftsman is available directly on WhatsApp at +92 323 0723602.`;
+    if (detectedCategory === 'mukesh') {
+      message = `Assalam-o-Alaikum! Our Bahawalpur Mukesh masterpieces are crafted by piercing pure flattened gold and silver wire (Badla) through translucent tissue silk and 80g crinkal chiffon into gleaming Dana & Chhalla constellations. Here are my top Mukesh recommendations (${productNames}):`;
+      quickReplies = [
+        'Show Gota Artistry',
+        'Show Fine Karahi Work',
+        'Can I customize the color?',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ];
+    } else if (detectedCategory === 'gota') {
+      message = `Assalam-o-Alaikum! Our Royal Gota Patti collection honors Bahawalpur's princely durbar heritage—each metallic gold and silver ribbon is hand-folded into scalloped floral petals and finished with traditional Kiran fringe. I have selected ${productNames} for your consideration:`;
+      quickReplies = [
+        'Mukesh masterpieces',
+        'Show Fine Karahi Work',
+        'Ask about custom measurements',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ];
+    } else if (detectedCategory === 'karahi') {
+      message = `Assalam-o-Alaikum! Our Fine Karahi & Zardozi collection features raised dimensional metallic embroidery interwoven with geometric mirror jaal and bullion threadwork. Here are our signature Karahi ensembles (${productNames}):`;
+      quickReplies = [
+        'Mukesh masterpieces',
+        'Gota Artistry',
+        'Ask about custom measurements',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ];
+    } else if (detectedOccasion) {
+      const budgetText = detectedBudget ? ` within PKR ${detectedBudget.toLocaleString()}` : '';
+      message = `Assalam-o-Alaikum! For your upcoming ${detectedOccasion} celebration${budgetText}, I have curated ${productNames} from our Bahawalpur atelier. Every ensemble can be vat-dyed to your custom Pantone shade and tailored to your exact measurements:`;
+    } else if (selected.length > 0) {
+      message = `Assalam-o-Alaikum! Welcome to Unique Boutique's Digital Atelier. Based on your inquiry, I have curated ${productNames} from our Bahawalpur studio. Would you like to explore a specific craft (Mukesh, Gota Patti, or Fine Karahi), custom Pantone dyeing, or bespoke sizing?`;
+    } else {
+      message = `Assalam-o-Alaikum! I have reviewed our Bahawalpur digital atelier inventory. For bespoke bridal and custom formal wear tailored to your exact measurements and Pantone shade, our Master Craftsman is available directly on WhatsApp at +92 323 0723602.`;
+    }
 
     return {
       message,
@@ -563,16 +620,12 @@ export class ModelRouter {
       ],
       action: 'recommend_products',
       productIds: selected.map((prod) => prod.id),
-      quickReplies: [
-        'How do I order on WhatsApp?',
-        'Tell me about custom measurements',
-        'What fabrics are available?',
-      ],
+      quickReplies,
       metadata: {
         budgetDetected: detectedBudget,
         occasionDetected: detectedOccasion,
         styleDetected: detectedCategory,
-        confidence: 0.85,
+        confidence: 0.9,
       },
     } as unknown as T;
   }

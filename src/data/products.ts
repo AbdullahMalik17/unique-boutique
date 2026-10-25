@@ -135,6 +135,28 @@ export const products: Product[] = [
     dispatchTime: '1 month',
   },
 
+  // IMAGE 7
+  {
+    id: '8',
+    name: 'Royal Ivory Karahi & Mirror Jaal Heirloom Shawl Set',
+    price: 52000,
+    category: 'karahi',
+    fabric: 'Pure Chiffon & Raw Silk',
+    description: 'Hand-embroidered Bahawalpur Karahi dimensional needlework interwoven with geometric mirror jaal and kiran fringe bordering.',
+    careInstructions: 'Professional dry clean only. Store folded in acid-free muslin.',
+    images: ['/products/image7.png'],
+    inStock: true,
+    featured: true,
+    designNumber: 'Design #007',
+    workType: 'Fine Karahi & Mirror Jaal',
+    color: 'Alabaster Ivory & Antique Gold',
+    size: '2.5 meters with 3-meter heirloom shawl',
+    occasion: 'Bridal Barat, Walima, Royal Reception',
+    collection: 'Princely Heritage',
+    madeIn: 'Bahawalpur',
+    dispatchTime: '6 weeks',
+  },
+
   // IMAGE 8
   {
     id: '6',
@@ -168,7 +190,7 @@ export const products: Product[] = [
     careInstructions: 'Dry clean only; store wrapped to preserve embellishments.',
     images: ['/products/image9.png'],
     inStock: true,
-    featured: false,
+    featured: true,
     designNumber: 'Design #009',
     workType: 'Mukesh & Dana Work',
     color: 'Deep rose with metallic highlights',
@@ -177,6 +199,28 @@ export const products: Product[] = [
     collection: 'Glamour Couture',
     madeIn: 'Bahawalpur',
     dispatchTime: '2 months',
+  },
+
+  // IMAGE 10
+  {
+    id: '13',
+    name: 'Pure Chiffon Silver Karahi & Mukesh Floral Drape',
+    price: 56000,
+    category: 'karahi',
+    fabric: 'Pure 80g Crinkal Chiffon',
+    description: 'Ethereal ivory-silver chiffon ensemble adorned with raised Karahi floral Vine borders and hand-twisted Mukesh starlight.',
+    careInstructions: 'Dry clean only. Do not iron directly on metallic embroidery.',
+    images: ['/products/image10.png'],
+    inStock: true,
+    featured: false,
+    designNumber: 'Design #010',
+    workType: 'Silver Karahi & Zardozi Floral Work',
+    color: 'Pearl White & Burnished Silver',
+    size: 'Full Ensemble / 6.5-yard Custom Drape',
+    occasion: 'Walima, Nikkah, Formal Gala',
+    collection: 'Bridal Luxe',
+    madeIn: 'Bahawalpur',
+    dispatchTime: '6 weeks',
   },
 
   // IMAGE 11

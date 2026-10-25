@@ -11,6 +11,7 @@ import {
   ShoppingBag,
   Search,
   Instagram,
+  Facebook,
   ChevronDown,
   Trash2,
   Plus,
@@ -51,11 +52,12 @@ export function NavbarAtelier() {
 
   const navLinks = [
     { href: '/', label: 'Atelier' },
-    { href: '#artisan-loom', label: 'The Loom' },
+    { href: '/#artisan-loom', label: 'The Loom' },
     { href: '/shop', label: 'Creations' },
-    { href: '#bespoke-configurator', label: 'Bespoke Studio' },
+    { href: '/#bespoke-configurator', label: 'Bespoke Studio' },
     { href: '/our-craft', label: 'Our Heritage' },
     { href: '/orders/track', label: 'Track Order' },
+    { href: '/contact', label: 'Contact' },
   ];
 
   // Helper for 1-Click WhatsApp Bag Order
@@ -125,6 +127,20 @@ export function NavbarAtelier() {
 
             <span className="text-[#D4AF37]/40">|</span>
 
+            {/* Facebook Link */}
+            <a
+              href="https://www.facebook.com/share/1HpwNo9Le5/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1 hover:text-[#D4AF37] transition-colors"
+              aria-label="Unique Boutique Facebook Page"
+            >
+              <Facebook className="w-3 h-3 text-[#D4AF37]" />
+              <span className="hidden md:inline">Facebook</span>
+            </a>
+
+            <span className="text-[#D4AF37]/40">|</span>
+
             {/* Currency Selector */}
             <div className="relative">
               <button
@@ -190,10 +206,17 @@ export function NavbarAtelier() {
               <Menu className="w-5 h-5" />
             </button>
 
-            {/* Atelier Monogram & Brand Logo */}
+            {/* Atelier Monogram & Official Brand Medallion Logo */}
             <Link href="/" className="group flex items-center gap-3">
-              <div className="w-9 h-9 border border-[#D4AF37]/60 flex items-center justify-center text-[#D4AF37] group-hover:border-[#D4AF37] transition-colors bg-[#FAFAF9]">
-                <CraftMonogram className="w-6 h-6 text-[#D4AF37]" />
+              <div className="relative w-10 h-10 rounded-full border border-[#D4AF37]/70 overflow-hidden flex items-center justify-center group-hover:border-[#D4AF37] transition-colors bg-[#1C1917] shadow-sm flex-shrink-0">
+                <Image
+                  src="/products/image3.png"
+                  alt="Unique Boutique Official Seal"
+                  fill
+                  className="object-cover"
+                  sizes="40px"
+                  priority
+                />
               </div>
               <div className="flex flex-col">
                 <span className="font-serif text-xl sm:text-2xl font-normal tracking-[0.08em] text-[#1C1917] group-hover:text-[#D4AF37] transition-colors duration-300">
@@ -588,14 +611,24 @@ export function NavbarAtelier() {
               </a>
 
               <div className="flex items-center justify-between text-xs text-[#78746E]">
-                <a
-                  href="https://www.instagram.com/uni.queboutique1/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-1 hover:text-[#D4AF37]"
-                >
-                  <Instagram className="w-3.5 h-3.5" /> @uni.queboutique1
-                </a>
+                <div className="flex items-center gap-4">
+                  <a
+                    href="https://www.instagram.com/uni.queboutique1/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 hover:text-[#D4AF37]"
+                  >
+                    <Instagram className="w-3.5 h-3.5 text-[#D4AF37]" /> @uni.queboutique1
+                  </a>
+                  <a
+                    href="https://www.facebook.com/share/1HpwNo9Le5/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-1 hover:text-[#D4AF37]"
+                  >
+                    <Facebook className="w-3.5 h-3.5 text-[#D4AF37]" /> Facebook
+                  </a>
+                </div>
                 <span>Bahawalpur, Pakistan</span>
               </div>
             </div>

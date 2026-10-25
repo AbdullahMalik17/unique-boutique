@@ -3,38 +3,52 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Heart, Share2, Check, Truck, RotateCcw, Tag, Minus, Plus, Sparkles, MessageSquare, ArrowRight } from 'lucide-react';
+import {
+  ShoppingBag,
+  Check,
+  Truck,
+  RotateCcw,
+  Minus,
+  Plus,
+  Sparkles,
+  ArrowRight,
+} from 'lucide-react';
 import { getProductById } from '@/data/products';
 import { Button } from '@/components/ui/Button';
 import { ZoomImage } from '@/components/ZoomImage';
+import { WhatsAppOrderModal } from '@/components/WhatsAppOrderModal';
 import { useCart } from '@/contexts/CartContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { useToast } from '@/components/ui/Toast';
 import { WhatsAppHairlineIcon } from '@/components/AtelierIcons';
-
-function capitalize(str: string) {
-  return str.charAt(0).toUpperCase() + str.slice(1);
-}
 
 export default function ProductPage() {
   const params = useParams();
   const productId = params.id as string;
   const product = getProductById(productId);
   const { addToCart } = useCart();
+  const { formatPrice, currency } = useCurrency();
   const { showToast } = useToast();
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [addedToCart, setAddedToCart] = useState(false);
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
 
   if (!product) {
     return (
-      <div className="min-h-screen pt-32 flex items-center justify-center bg-ivory">
+      <div className="min-h-screen pt-32 flex items-center justify-center bg-[#FAFAF9]">
         <div className="text-center space-y-4">
-          <h1 className="text-4xl font-serif text-charcoal">Outfit Not Found</h1>
-          <p className="text-sm text-muted-gray">The requested piece is no longer available in our active catalog.</p>
-          <Button href="/shop" variant="primary">Return to Collections</Button>
+          <h1 className="text-4xl font-serif text-[#1C1917]">Outfit Not Found</h1>
+          <p className="text-sm text-[#78746E]">
+            The requested piece is no longer available in our active catalog.
+          </p>
+          <Button href="/shop" variant="primary">
+            Return to Collections
+          </Button>
         </div>
       </div>
     );
@@ -48,51 +62,57 @@ export default function ProductPage() {
   };
 
   const productSchema = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": product.name,
-    "image": product.images.map(img => `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}${img}`),
-    "description": product.description,
-    "sku": product.designNumber || product.id,
-    "brand": {
-      "@type": "Brand",
-      "name": "Unique Boutique"
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: product.images.map(
+      (img) => `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}${img}`
+    ),
+    description: product.description,
+    sku: product.designNumber || product.id,
+    brand: {
+      '@type': 'Brand',
+      name: 'Unique Boutique',
     },
-    "offers": {
-      "@type": "Offer",
-      "url": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/product/${product.id}`,
-      "priceCurrency": "PKR",
-      "price": product.price,
-      "availability": product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      "itemCondition": "https://schema.org/NewCondition",
-      "seller": {
-        "@type": "Organization",
-        "name": "Unique Boutique"
-      }
+    offers: {
+      '@type': 'Offer',
+      url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/product/${product.id}`,
+      priceCurrency: 'PKR',
+      price: product.price,
+      availability: product.inStock
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
+      seller: {
+        '@type': 'Organization',
+        name: 'Unique Boutique',
+      },
     },
-    "category": product.category,
-    "material": product.fabric,
-    "color": product.color,
-    "size": product.size,
+    category: product.category,
+    material: product.fabric,
+    color: product.color,
+    size: product.size,
   };
 
   return (
-    <main className="min-h-screen pt-28 pb-24 bg-ivory">
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-        />
-      </head>
+    <main className="min-h-screen pt-14 pb-24 bg-[#FAFAF9]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+      />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Editorial Breadcrumb */}
-        <nav className="text-xs uppercase tracking-widest text-muted-gray flex items-center space-x-2 border-b border-stone/30 pb-4">
-          <a href="/" className="hover:text-gold transition-colors">Home</a>
+        <nav className="text-xs uppercase tracking-widest text-[#78746E] flex items-center space-x-2 border-b border-[#E2D9C8] pb-4">
+          <Link href="/" className="hover:text-[#D4AF37] transition-colors">
+            Home
+          </Link>
           <span>/</span>
-          <a href="/shop" className="hover:text-gold transition-colors">Shop</a>
+          <Link href="/shop" className="hover:text-[#D4AF37] transition-colors">
+            Shop
+          </Link>
           <span>/</span>
-          <span className="text-charcoal font-semibold">{product.name}</span>
+          <span className="text-[#1C1917] font-semibold line-clamp-1">{product.name}</span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -103,11 +123,14 @@ export default function ProductPage() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 space-y-4"
           >
-            <div className="relative aspect-[3/4] w-full rounded-2xl overflow-hidden bg-cream border border-stone/40 shadow-luxury">
+            <div className="relative aspect-[3/4] w-full rounded-sm overflow-hidden bg-[#F4EFEA] border border-[#E2D9C8] shadow-luxury">
               {product.images && product.images.length > 0 ? (
-                <ZoomImage src={product.images[selectedImage] || product.images[0]} alt={product.name} />
+                <ZoomImage
+                  src={product.images[selectedImage] || product.images[0]}
+                  alt={product.name}
+                />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-gold">
+                <div className="absolute inset-0 flex items-center justify-center text-[#D4AF37]">
                   <Sparkles className="w-12 h-12" />
                 </div>
               )}
@@ -119,9 +142,12 @@ export default function ProductPage() {
                 {product.images.map((image, index) => (
                   <button
                     key={index}
+                    type="button"
                     onClick={() => setSelectedImage(index)}
-                    className={`relative w-20 aspect-[3/4] rounded-lg overflow-hidden border-2 transition-all flex-shrink-0 ${
-                      selectedImage === index ? 'border-gold scale-95 shadow-sm' : 'border-stone/40 opacity-70 hover:opacity-100'
+                    className={`relative w-20 aspect-[3/4] rounded-sm overflow-hidden border-2 transition-all flex-shrink-0 ${
+                      selectedImage === index
+                        ? 'border-[#D4AF37] scale-95 shadow-sm'
+                        : 'border-[#E2D9C8] opacity-70 hover:opacity-100'
                     }`}
                   >
                     <Image
@@ -142,51 +168,72 @@ export default function ProductPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-5 space-y-8 bg-cream/30 p-8 rounded-2xl border border-stone/40"
+            className="lg:col-span-5 space-y-8 bg-white p-8 rounded-sm border border-[#E2D9C8] shadow-sm"
           >
-            <div className="space-y-2 border-b border-stone/40 pb-6">
-              <div className="flex items-center justify-between">
-                <span className="text-xs uppercase tracking-[0.25em] font-semibold text-gold">
-                  {product.category} COLLECTION • BAHARAWALPUR
+            <div className="space-y-2 border-b border-[#E2D9C8] pb-6">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs uppercase tracking-[0.25em] font-semibold text-[#D4AF37]">
+                  {product.category.toUpperCase()} COLLECTION • BAHAWALPUR
                 </span>
-                <span className="text-xs bg-gold/10 text-gold px-3 py-1 rounded-full font-bold uppercase tracking-wider">
+                <span className="text-[11px] bg-[#D4AF37]/15 text-[#1C1917] border border-[#D4AF37]/40 px-3 py-1 rounded-sm font-bold uppercase tracking-wider">
                   {product.workType || product.category}
                 </span>
               </div>
-              <h1 className="font-serif text-3xl sm:text-4xl text-charcoal font-normal">
+              <h1 className="font-serif text-3xl sm:text-4xl text-[#1C1917] font-normal">
                 {product.name}
               </h1>
-              <p className="text-2xl font-serif font-bold text-charcoal pt-2">
-                PKR {product.price.toLocaleString()}
-              </p>
+              <div className="pt-2">
+                <p className="text-2xl font-serif font-bold text-[#1C1917]">
+                  {formatPrice(product.price)}
+                </p>
+                {currency !== 'PKR' && (
+                  <span className="text-xs text-[#78746E] uppercase tracking-wider">
+                    PKR {product.price.toLocaleString()}
+                  </span>
+                )}
+              </div>
             </div>
 
             {/* Narrative Description */}
             <div className="space-y-2">
-              <h3 className="text-xs uppercase tracking-widest font-semibold text-muted-gray">Description</h3>
-              <p className="text-sm text-charcoal/80 leading-relaxed font-sans">{product.description}</p>
+              <h3 className="text-xs uppercase tracking-widest font-semibold text-[#78746E]">
+                Atelier Notes
+              </h3>
+              <p className="text-sm text-[#1C1917]/85 leading-relaxed font-sans">
+                {product.description}
+              </p>
             </div>
 
             {/* Spec Badges Grid */}
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="bg-ivory p-3 rounded-xl border border-stone/30">
-                <span className="text-muted-gray uppercase text-[10px] tracking-wider block">Base Fabric</span>
-                <strong className="text-charcoal font-medium">{product.fabric}</strong>
+              <div className="bg-[#FAFAF9] p-3 rounded-sm border border-[#E2D9C8]">
+                <span className="text-[#78746E] uppercase text-[10px] tracking-wider block">
+                  Base Fabric
+                </span>
+                <strong className="text-[#1C1917] font-medium">{product.fabric}</strong>
               </div>
-              <div className="bg-ivory p-3 rounded-xl border border-stone/30">
-                <span className="text-muted-gray uppercase text-[10px] tracking-wider block">Craftsmanship</span>
-                <strong className="text-charcoal font-medium">{product.workType || product.category}</strong>
+              <div className="bg-[#FAFAF9] p-3 rounded-sm border border-[#E2D9C8]">
+                <span className="text-[#78746E] uppercase text-[10px] tracking-wider block">
+                  Craftsmanship
+                </span>
+                <strong className="text-[#1C1917] font-medium">
+                  {product.workType || product.category}
+                </strong>
               </div>
               {product.color && (
-                <div className="bg-ivory p-3 rounded-xl border border-stone/30">
-                  <span className="text-muted-gray uppercase text-[10px] tracking-wider block">Color Palette</span>
-                  <strong className="text-charcoal font-medium">{product.color}</strong>
+                <div className="bg-[#FAFAF9] p-3 rounded-sm border border-[#E2D9C8]">
+                  <span className="text-[#78746E] uppercase text-[10px] tracking-wider block">
+                    Color Palette
+                  </span>
+                  <strong className="text-[#1C1917] font-medium">{product.color}</strong>
                 </div>
               )}
               {product.occasion && (
-                <div className="bg-ivory p-3 rounded-xl border border-stone/30">
-                  <span className="text-muted-gray uppercase text-[10px] tracking-wider block">Occasion</span>
-                  <strong className="text-charcoal font-medium">{product.occasion}</strong>
+                <div className="bg-[#FAFAF9] p-3 rounded-sm border border-[#E2D9C8]">
+                  <span className="text-[#78746E] uppercase text-[10px] tracking-wider block">
+                    Occasion
+                  </span>
+                  <strong className="text-[#1C1917] font-medium">{product.occasion}</strong>
                 </div>
               )}
             </div>
@@ -195,19 +242,23 @@ export default function ProductPage() {
             {product.inStock ? (
               <div className="space-y-4 pt-2">
                 <div className="flex items-center space-x-4">
-                  <span className="text-xs uppercase tracking-wider font-semibold text-muted-gray">Quantity:</span>
-                  <div className="flex items-center border border-stone/40 rounded-xl bg-ivory">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-[#78746E]">
+                    Quantity:
+                  </span>
+                  <div className="flex items-center border border-[#E2D9C8] rounded-sm bg-[#FAFAF9]">
                     <button
+                      type="button"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                      className="p-2.5 text-charcoal hover:bg-stone/30 transition-colors"
+                      className="p-2.5 text-[#1C1917] hover:bg-[#F4EFEA] transition-colors"
                       aria-label="Decrease quantity"
                     >
                       <Minus className="w-3.5 h-3.5" />
                     </button>
-                    <span className="px-4 font-bold text-sm text-charcoal">{quantity}</span>
+                    <span className="px-4 font-bold text-sm text-[#1C1917]">{quantity}</span>
                     <button
+                      type="button"
                       onClick={() => setQuantity(quantity + 1)}
-                      className="p-2.5 text-charcoal hover:bg-stone/30 transition-colors"
+                      className="p-2.5 text-[#1C1917] hover:bg-[#F4EFEA] transition-colors"
                       aria-label="Increase quantity"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -247,68 +298,74 @@ export default function ProductPage() {
                     </Button>
                   </div>
 
-                  {/* Secondary Concierge WhatsApp Customization */}
+                  {/* Secondary Concierge WhatsApp Customization Modal Trigger */}
                   <button
                     type="button"
-                    onClick={() => {
-                      const phone = '923230723602';
-                      const msg = `*VIP BESPOKE INQUIRY*\nPiece: ${product.name}\nSKU: ${product.designNumber || product.id}\nPrice: PKR ${product.price.toLocaleString()}\nAssalam-o-Alaikum! I would like to inquire about custom measurements or bespoke color dyeing for this piece.`;
-                      window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
-                    }}
-                    className="w-full py-3 bg-white border border-[#D4AF37] hover:bg-[#D4AF37]/10 text-[#1C1917] text-xs uppercase tracking-wider font-semibold rounded-sm transition-all flex items-center justify-center gap-2"
+                    onClick={() => setIsWhatsAppModalOpen(true)}
+                    className="w-full py-3 bg-[#FAFAF9] border border-[#D4AF37] hover:bg-[#D4AF37]/15 text-[#1C1917] text-xs uppercase tracking-wider font-semibold rounded-sm transition-all flex items-center justify-center gap-2"
                   >
                     <WhatsAppHairlineIcon className="w-4 h-4 text-[#D4AF37]" />
-                    <span>Customize via WhatsApp Concierge (+92 323 0723602)</span>
+                    <span>Customize Color &amp; Size on WhatsApp (+92 323 0723602)</span>
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="p-4 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold uppercase tracking-wider">
+              <div className="p-4 bg-red-50 border border-red-200 rounded-sm text-red-700 text-xs font-semibold uppercase tracking-wider">
                 Currently Out of Stock — Contact Atelier for Bespoke Pre-Order
               </div>
             )}
 
             {/* Integrated AI Styling Prompt Banner */}
-            <div className="bg-deep-charcoal text-ivory p-6 rounded-2xl border border-gold/30 space-y-3">
+            <div className="bg-[#1C1917] text-[#FAFAF9] p-6 rounded-sm border border-[#D4AF37]/30 space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs uppercase tracking-widest font-bold text-gold flex items-center gap-1.5">
+                <span className="text-xs uppercase tracking-widest font-bold text-[#D4AF37] flex items-center gap-1.5">
                   <Sparkles className="w-4 h-4" /> Style With AI
                 </span>
-                <span className="text-[10px] text-ivory/50">Private Consultation</span>
+                <span className="text-[10px] text-[#FAFAF9]/50">Private Consultation</span>
               </div>
-              <p className="text-xs text-ivory/80 leading-relaxed">
-                Need matching jewelry, dupatta draping advice, or footwear suggestions for <strong className="text-gold">{product.name}</strong>?
+              <p className="text-xs text-[#E2D9C8]/85 leading-relaxed">
+                Need matching jewelry, dupatta draping advice, or custom color ideas for{' '}
+                <strong className="text-[#D4AF37]">{product.name}</strong>?
               </p>
               <button
+                type="button"
                 onClick={() => {
                   if (typeof window !== 'undefined') {
                     window.dispatchEvent(
                       new CustomEvent('open-ai-stylist', {
-                        detail: { prompt: `How should I style ${product.name} (${product.fabric}, ${product.category} work) for a ceremony?` },
+                        detail: {
+                          prompt: `How should I style ${product.name} (${product.fabric}, ${product.category} work) for a ceremony?`,
+                        },
                       })
                     );
                   }
                 }}
-                className="w-full bg-gold hover:bg-gold-light text-deep-charcoal font-bold text-xs uppercase tracking-wider py-2.5 rounded-xl transition-all flex items-center justify-center gap-1"
+                className="w-full bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] font-bold text-xs uppercase tracking-wider py-2.5 rounded-sm transition-all flex items-center justify-center gap-1"
               >
                 Ask Private AI Stylist <ArrowRight className="w-4 h-4" />
               </button>
             </div>
 
             {/* Shipping & Delivery Guarantee */}
-            <div className="border-t border-stone/40 pt-4 space-y-2 text-xs text-muted-gray">
+            <div className="border-t border-[#E2D9C8] pt-4 space-y-2 text-xs text-[#78746E]">
               <div className="flex items-center gap-2">
-                <Truck className="w-4 h-4 text-gold" />
-                <span>Nationwide Shipping (3-5 Business Days across Pakistan)</span>
+                <Truck className="w-4 h-4 text-[#D4AF37]" />
+                <span>Nationwide Delivery &amp; Worldwide Tracked DHL Express</span>
               </div>
               <div className="flex items-center gap-2">
-                <RotateCcw className="w-4 h-4 text-gold" />
-                <span>Handcrafted Guarantee & 7-Day Exchange Policy</span>
+                <RotateCcw className="w-4 h-4 text-[#D4AF37]" />
+                <span>100% Bahawalpur Handcrafted Guarantee &amp; Custom Fit Support</span>
               </div>
             </div>
           </motion.div>
         </div>
       </div>
+
+      <WhatsAppOrderModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => setIsWhatsAppModalOpen(false)}
+        product={product}
+      />
     </main>
   );
 }

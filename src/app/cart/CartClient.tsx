@@ -3,24 +3,28 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, ShieldCheck, Sparkles } from 'lucide-react';
+import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { Button } from '@/components/ui/Button';
 
 export default function CartClient() {
   const { cart, removeFromCart, updateQuantity, subtotal, itemCount } = useCart();
+  const { formatPrice, currency } = useCurrency();
   const shipping = itemCount > 0 ? 250 : 0;
   const total = subtotal + shipping;
 
   if (cart.length === 0) {
     return (
-      <main className="min-h-screen pt-32 pb-24 bg-ivory flex items-center justify-center">
+      <main className="min-h-screen pt-20 pb-24 bg-[#FAFAF9] flex items-center justify-center">
         <div className="max-w-md mx-auto px-4 text-center space-y-6">
-          <div className="w-24 h-24 bg-cream rounded-full flex items-center justify-center mx-auto border border-stone/40 text-gold shadow-sm">
+          <div className="w-24 h-24 bg-[#F4EFEA] rounded-full flex items-center justify-center mx-auto border border-[#E2D9C8] text-[#D4AF37] shadow-sm">
             <ShoppingBag className="w-10 h-10" />
           </div>
-          <h1 className="text-3xl font-serif font-normal text-charcoal">Your Shopping Bag is Empty</h1>
-          <p className="text-xs text-muted-gray leading-relaxed max-w-sm mx-auto">
+          <h1 className="text-3xl font-serif font-normal text-[#1C1917]">
+            Your Shopping Bag is Empty
+          </h1>
+          <p className="text-xs text-[#78746E] leading-relaxed max-w-sm mx-auto">
             Explore our handcrafted Gota, Mukesh, and Karahi formal collections to add royal elegance to your wardrobe.
           </p>
           <Button href="/shop" variant="primary" size="lg" className="w-full justify-center">
@@ -32,17 +36,22 @@ export default function CartClient() {
   }
 
   return (
-    <main className="min-h-screen pt-28 pb-24 bg-ivory">
+    <main className="min-h-screen pt-14 pb-24 bg-[#FAFAF9]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
         {/* Page Title */}
-        <div className="border-b border-stone/30 pb-6 flex items-center justify-between">
+        <div className="border-b border-[#E2D9C8] pb-6 flex items-center justify-between">
           <div>
-            <span className="text-gold text-xs uppercase tracking-[0.25em] font-semibold">Shopping Bag</span>
-            <h1 className="font-serif text-3xl sm:text-4xl text-charcoal font-normal mt-1">
+            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.25em] font-semibold">
+              Shopping Bag
+            </span>
+            <h1 className="font-serif text-3xl sm:text-4xl text-[#1C1917] font-normal mt-1">
               Your Atelier Selection ({itemCount})
             </h1>
           </div>
-          <Link href="/shop" className="text-xs uppercase tracking-widest font-semibold text-gold hover:underline hidden sm:inline-block">
+          <Link
+            href="/shop"
+            className="text-xs uppercase tracking-widest font-semibold text-[#D4AF37] hover:underline hidden sm:inline-block"
+          >
             Continue Shopping →
           </Link>
         </div>
@@ -55,9 +64,9 @@ export default function CartClient() {
                 key={item.product.id}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-cream/40 p-4 sm:p-6 rounded-2xl border border-stone/40 shadow-sm flex flex-col sm:flex-row items-center sm:items-stretch gap-6"
+                className="bg-white p-4 sm:p-6 rounded-sm border border-[#E2D9C8] shadow-sm flex flex-col sm:flex-row items-center sm:items-stretch gap-6"
               >
-                <div className="relative w-28 aspect-[3/4] flex-shrink-0 rounded-xl overflow-hidden bg-cream border border-stone/30">
+                <div className="relative w-28 aspect-[3/4] flex-shrink-0 rounded-sm overflow-hidden bg-[#F4EFEA] border border-[#E2D9C8]">
                   <Image
                     src={item.product.images[0]}
                     alt={item.product.name}
@@ -70,49 +79,59 @@ export default function CartClient() {
                 <div className="flex-1 flex flex-col justify-between space-y-4 w-full">
                   <div className="flex justify-between items-start">
                     <div>
-                      <span className="text-[10px] uppercase tracking-widest text-gold font-bold">
+                      <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold">
                         {item.product.category} • {item.product.fabric}
                       </span>
-                      <h3 className="font-serif text-xl font-semibold text-charcoal">
+                      <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
                         {item.product.name}
                       </h3>
-                      <p className="text-xs text-muted-gray mt-1">
+                      <p className="text-xs text-[#78746E] mt-1">
                         Dispatch: {item.product.dispatchTime || '3-5 Business Days'}
                       </p>
                     </div>
                     <button
+                      type="button"
                       onClick={() => removeFromCart(item.product.id)}
-                      className="text-stone-400 hover:text-red-600 transition-colors p-1"
+                      className="text-[#78746E] hover:text-red-600 transition-colors p-1"
                       aria-label="Remove outfit"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-stone/30">
-                    <div className="flex items-center border border-stone/40 rounded-xl bg-ivory">
+                  <div className="flex items-center justify-between pt-2 border-t border-[#E2D9C8]">
+                    <div className="flex items-center border border-[#E2D9C8] rounded-sm bg-[#FAFAF9]">
                       <button
+                        type="button"
                         onClick={() => updateQuantity(item.product.id, item.quantity - 1)}
-                        className="p-2 text-charcoal hover:bg-stone/30 transition-colors"
+                        className="p-2 text-[#1C1917] hover:bg-[#F4EFEA] transition-colors"
                         aria-label="Decrease quantity"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="px-4 font-bold text-xs text-charcoal min-w-[2rem] text-center">
+                      <span className="px-4 font-bold text-xs text-[#1C1917] min-w-[2rem] text-center">
                         {item.quantity}
                       </span>
                       <button
+                        type="button"
                         onClick={() => updateQuantity(item.product.id, item.quantity + 1)}
-                        className="p-2 text-charcoal hover:bg-stone/30 transition-colors"
+                        className="p-2 text-[#1C1917] hover:bg-[#F4EFEA] transition-colors"
                         aria-label="Increase quantity"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
                     </div>
 
-                    <span className="font-serif font-bold text-lg text-charcoal">
-                      PKR {(item.product.price * item.quantity).toLocaleString()}
-                    </span>
+                    <div className="text-right">
+                      <span className="font-serif font-bold text-lg text-[#1C1917] block">
+                        {formatPrice(item.product.price * item.quantity)}
+                      </span>
+                      {currency !== 'PKR' && (
+                        <span className="text-[10px] text-[#78746E]">
+                          PKR {(item.product.price * item.quantity).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -120,32 +139,44 @@ export default function CartClient() {
           </div>
 
           {/* Order Summary Box */}
-          <div className="lg:col-span-4 bg-cream/60 p-6 sm:p-8 rounded-2xl border border-stone/40 space-y-6 shadow-sm sticky top-28">
-            <h2 className="font-serif text-2xl text-charcoal font-semibold border-b border-stone/40 pb-4">
+          <div className="lg:col-span-4 bg-white p-6 sm:p-8 rounded-sm border border-[#E2D9C8] space-y-6 shadow-sm sticky top-28">
+            <h2 className="font-serif text-2xl text-[#1C1917] font-semibold border-b border-[#E2D9C8] pb-4">
               Order Summary
             </h2>
 
-            <div className="space-y-3 text-xs text-charcoal/80 font-medium">
+            <div className="space-y-3 text-xs text-[#1C1917]/80 font-medium">
               <div className="flex justify-between">
                 <span>Subtotal ({itemCount} items)</span>
-                <span>PKR {subtotal.toLocaleString()}</span>
+                <span>{formatPrice(subtotal)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Nationwide Shipping</span>
-                <span>PKR {shipping.toLocaleString()}</span>
+                <span>{formatPrice(shipping)}</span>
               </div>
-              <div className="border-t border-stone/40 pt-4 flex justify-between text-base font-serif font-bold text-charcoal">
+              <div className="border-t border-[#E2D9C8] pt-4 flex justify-between text-base font-serif font-bold text-[#1C1917]">
                 <span>Estimated Total</span>
-                <span className="text-gold font-sans">PKR {total.toLocaleString()}</span>
+                <div className="text-right">
+                  <span className="text-[#D4AF37] font-sans block">{formatPrice(total)}</span>
+                  {currency !== 'PKR' && (
+                    <span className="text-[10px] text-[#78746E] font-sans font-normal">
+                      (PKR {total.toLocaleString()})
+                    </span>
+                  )}
+                </div>
               </div>
             </div>
 
-            <Button href="/checkout" variant="primary" size="lg" className="w-full justify-center shadow-luxury">
+            <Button
+              href="/checkout"
+              variant="primary"
+              size="lg"
+              className="w-full justify-center shadow-luxury"
+            >
               Proceed to Checkout <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
 
-            <div className="pt-2 text-[11px] text-muted-gray space-y-2 border-t border-stone/40">
-              <div className="flex items-center gap-1.5 text-gold font-semibold">
+            <div className="pt-2 text-[11px] text-[#78746E] space-y-2 border-t border-[#E2D9C8]">
+              <div className="flex items-center gap-1.5 text-[#D4AF37] font-semibold">
                 <ShieldCheck className="w-4 h-4" /> 100% Authentic Handcrafted Guarantee
               </div>
               <p>Prices include all taxes. Delivery nationwide in 3-5 business days.</p>

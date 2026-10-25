@@ -2,7 +2,20 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Mail, Phone, MapPin, Clock, Send, MessageCircle, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react';
+import {
+  Mail,
+  Phone,
+  MapPin,
+  Clock,
+  Send,
+  MessageCircle,
+  CheckCircle2,
+  AlertCircle,
+  RefreshCw,
+  Instagram,
+  Facebook,
+  ExternalLink,
+} from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 
 export default function ContactPage() {
@@ -15,40 +28,40 @@ export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [lastSubmission, setLastSubmission] = useState({ name: '', subject: '' });
 
   const localBusinessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "name": "Unique Boutique",
-    "image": `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/logo.png`,
-    "telephone": "+92-323-0723602",
-    "email": "uniqueboutique.pk@gmail.com",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "Bahawalpur",
-      "addressRegion": "Punjab",
-      "addressCountry": "PK"
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    name: 'Unique Boutique',
+    image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/products/image3.png`,
+    telephone: '+92-323-0723602',
+    email: 'uniqueboutique.pk@gmail.com',
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: 'Bahawalpur',
+      addressRegion: 'Punjab',
+      addressCountry: 'PK',
     },
-    "openingHoursSpecification": [
+    openingHoursSpecification: [
       {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
-        "opens": "10:00",
-        "closes": "19:00"
-      }
+        '@type': 'OpeningHoursSpecification',
+        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+        opens: '10:00',
+        closes: '19:00',
+      },
     ],
-    "priceRange": "PKR",
-    "url": process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk",
-    "sameAs": [
-      "https://www.instagram.com/uni.queboutique1/"
-    ]
+    priceRange: 'PKR',
+    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk',
+    sameAs: [
+      'https://www.instagram.com/uni.queboutique1/',
+      'https://www.facebook.com/share/1HpwNo9Le5/',
+    ],
   };
-
-  const [lastSubmission, setLastSubmission] = useState({ name: '', subject: '' });
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
     if (error) setError(null);
   };
 
@@ -70,21 +83,20 @@ export default function ContactPage() {
       try {
         data = await response.json();
       } catch {
-        // Non-JSON response (e.g. 504 Gateway Timeout or custom proxy error)
         data = {};
       }
 
       if (!response.ok) {
         throw new Error(
-          data.error || `Server responded with status ${response.status}. Please connect via WhatsApp or try again.`
+          data.error ||
+            `Server responded with status ${response.status}. Please connect via WhatsApp or try again.`
         );
       }
 
       setLastSubmission({ name: formData.name, subject: formData.subject });
       setSubmitted(true);
       setFormData({ name: '', email: '', subject: '', message: '' });
-      
-      // Scroll to top of form
+
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: any) {
       const raw = String(err?.message || '');
@@ -98,31 +110,33 @@ export default function ContactPage() {
   };
 
   return (
-    <main className="min-h-screen pt-20 pb-20 bg-ivory">
-      <head>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
-        />
-      </head>
+    <main className="min-h-screen pt-12 pb-20 bg-[#FAFAF9]">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessSchema) }}
+      />
+
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-cream to-ivory py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      <section className="bg-[#FAF8F5] py-16 border-b border-[#E2D9C8]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
+          <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+            Private Atelier Concierge
+          </span>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="text-5xl md:text-6xl font-serif font-bold text-charcoal mb-4"
+            className="text-4xl md:text-6xl font-serif font-normal text-[#1C1917]"
           >
             Get in Touch
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg text-gray-600 max-w-2xl mx-auto"
+            transition={{ duration: 0.6, delay: 0.15 }}
+            className="text-sm sm:text-base text-[#78746E] max-w-2xl mx-auto"
           >
-            Have questions about our products or need help with your order? We&apos;re here to help.
+            Inquire about bespoke bridal commissions, custom Pantone dyeing, or international DHL Express shipping.
           </motion.p>
         </div>
       </section>
@@ -135,9 +149,9 @@ export default function ContactPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="bg-white p-8 rounded-sm">
-              <h2 className="text-2xl font-serif font-semibold text-charcoal mb-6">
-                Send us a Message
+            <div className="bg-white p-8 rounded-sm border border-[#E2D9C8] shadow-sm">
+              <h2 className="text-2xl font-serif font-semibold text-[#1C1917] mb-6">
+                Send Us a Message
               </h2>
 
               {submitted ? (
@@ -145,48 +159,54 @@ export default function ContactPage() {
                   <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
                     <CheckCircle2 className="w-8 h-8 text-green-600" />
                   </div>
-                  <h3 className="text-xl font-serif font-semibold text-charcoal mb-2">
+                  <h3 className="text-xl font-serif font-semibold text-[#1C1917] mb-2">
                     Message Sent Successfully!
                   </h3>
-                  <p className="text-gray-600 mb-6">
-                    Thank you for reaching out. We have received your message and will get back to you within 24 hours.
+                  <p className="text-[#78746E] text-sm mb-6">
+                    Thank you for reaching out. We have received your message and will respond within 24 hours.
                   </p>
-                  
+
                   <div className="space-y-3">
                     <a
-                      href={`https://wa.me/923230723602?text=${encodeURIComponent(`Hi Unique Boutique! My name is ${lastSubmission.name}. I just sent a message via your website regarding "${lastSubmission.subject}".`)}`}
+                      href={`https://wa.me/923230723602?text=${encodeURIComponent(
+                        `Assalam-o-Alaikum Unique Boutique! My name is ${lastSubmission.name}. I just sent a message via your website regarding "${lastSubmission.subject}".`
+                      )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center w-full bg-green-500 text-white font-medium px-6 py-3 rounded-md hover:bg-green-600 transition-colors"
+                      className="flex items-center justify-center w-full bg-[#1C1917] text-[#FAFAF9] border border-[#D4AF37] font-semibold text-xs uppercase tracking-wider px-6 py-3.5 rounded-sm hover:bg-[#D4AF37] hover:text-[#1C1917] transition-all"
                     >
-                      <MessageCircle className="w-5 h-5 mr-2" />
-                      Notify us on WhatsApp
+                      <MessageCircle className="w-4 h-4 mr-2 text-[#D4AF37]" />
+                      Notify Us on WhatsApp
                     </a>
-                    
-                    <Button 
-                      variant="outline" 
+
+                    <Button
+                      variant="outline"
                       onClick={() => setSubmitted(false)}
                       className="w-full"
                     >
-                      Send another message
+                      Send Another Message
                     </Button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-5">
                   {error && (
-                    <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-md text-sm space-y-3">
+                    <div className="bg-red-50 border border-red-200 text-red-700 p-4 rounded-sm text-sm space-y-3">
                       <div className="flex items-start gap-2.5">
                         <AlertCircle className="w-5 h-5 flex-shrink-0 text-red-500 mt-0.5" />
                         <span className="leading-relaxed">{error}</span>
                       </div>
                       <div className="pt-2 border-t border-red-200/60 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs text-red-600 font-medium">Need immediate assistance?</span>
+                        <span className="text-xs text-red-600 font-medium">
+                          Need immediate assistance?
+                        </span>
                         <a
-                          href={`https://wa.me/923230723602?text=${encodeURIComponent(`Assalam-o-Alaikum! My name is ${formData.name || 'a client'}. I would like to inquire about: "${formData.subject || 'your collection'}". Message: ${formData.message || ''}`)}`}
+                          href={`https://wa.me/923230723602?text=${encodeURIComponent(
+                            `Assalam-o-Alaikum! My name is ${formData.name || 'a client'}. I would like to inquire about: "${formData.subject || 'your collection'}". Message: ${formData.message || ''}`
+                          )}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-green-800 bg-green-100 hover:bg-green-200 px-3 py-1.5 rounded transition-colors"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-green-700 hover:text-green-800 bg-green-100 hover:bg-green-200 px-3 py-1.5 rounded-sm transition-colors"
                         >
                           <MessageCircle className="w-3.5 h-3.5" />
                           Chat on WhatsApp Concierge
@@ -195,7 +215,7 @@ export default function ContactPage() {
                     </div>
                   )}
                   <div>
-                    <label className="block text-sm font-medium text-charcoal mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C1917] mb-2">
                       Your Name
                     </label>
                     <input
@@ -203,14 +223,14 @@ export default function ContactPage() {
                       name="name"
                       value={formData.name}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
-                      placeholder="Ali Khan"
+                      className="w-full px-4 py-3 border border-[#E2D9C8] rounded-sm text-sm focus:outline-none focus:border-[#D4AF37]"
+                      placeholder="Ayesha Khan"
                       required
                       disabled={isSubmitting}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-charcoal mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C1917] mb-2">
                       Email Address
                     </label>
                     <input
@@ -218,14 +238,14 @@ export default function ContactPage() {
                       name="email"
                       value={formData.email}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
-                      placeholder="ali@example.com"
+                      className="w-full px-4 py-3 border border-[#E2D9C8] rounded-sm text-sm focus:outline-none focus:border-[#D4AF37]"
+                      placeholder="ayesha@example.com"
                       required
                       disabled={isSubmitting}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-charcoal mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C1917] mb-2">
                       Subject
                     </label>
                     <input
@@ -233,14 +253,14 @@ export default function ContactPage() {
                       name="subject"
                       value={formData.subject}
                       onChange={handleInputChange}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
-                      placeholder="Order Inquiry"
+                      className="w-full px-4 py-3 border border-[#E2D9C8] rounded-sm text-sm focus:outline-none focus:border-[#D4AF37]"
+                      placeholder="Bespoke Bridal / Order Inquiry"
                       required
                       disabled={isSubmitting}
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-charcoal mb-2">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#1C1917] mb-2">
                       Message
                     </label>
                     <textarea
@@ -248,16 +268,16 @@ export default function ContactPage() {
                       value={formData.message}
                       onChange={handleInputChange}
                       rows={5}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold"
-                      placeholder="How can we help you?"
+                      className="w-full px-4 py-3 border border-[#E2D9C8] rounded-sm text-sm focus:outline-none focus:border-[#D4AF37]"
+                      placeholder="Tell us about your ceremony date, preferred craft, or custom measurements..."
                       required
                       disabled={isSubmitting}
                     />
                   </div>
-                  <Button 
-                    type="submit" 
-                    variant="primary" 
-                    size="lg" 
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="lg"
                     className="w-full"
                     disabled={isSubmitting}
                   >
@@ -278,7 +298,7 @@ export default function ContactPage() {
             </div>
           </motion.div>
 
-          {/* Contact Information */}
+          {/* Contact Information & Social Channels */}
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -286,82 +306,151 @@ export default function ContactPage() {
             className="space-y-8"
           >
             <div>
-              <h2 className="text-2xl font-serif font-semibold text-charcoal mb-6">
-                Contact Information
+              <h2 className="text-2xl font-serif font-semibold text-[#1C1917] mb-3">
+                Bahawalpur Digital Atelier
               </h2>
-              <p className="text-gray-600 mb-8">
-                Reach out to us through any of these channels. We typically respond within 
-                24 hours during business days.
+              <p className="text-sm text-[#78746E]">
+                Reach out to our master artisans and styling concierge through any of our official channels below.
               </p>
             </div>
 
-            <div className="space-y-6">
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-6 h-6 text-gold" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
+                <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Phone className="w-5 h-5 text-[#D4AF37]" />
                 </div>
                 <div>
-                  <h3 className="font-serif font-semibold text-charcoal mb-1">Email</h3>
-                  <a href="mailto:uniqueboutique.pk@gmail.com" className="text-gray-600 hover:text-gold transition-colors">
+                  <h3 className="font-serif font-semibold text-[#1C1917] text-sm">
+                    Phone / WhatsApp
+                  </h3>
+                  <a
+                    href="tel:+923230723602"
+                    className="text-xs text-[#1C1917] hover:text-[#D4AF37] transition-colors font-semibold block mt-0.5"
+                  >
+                    +92 323 0723602
+                  </a>
+                  <p className="text-[11px] text-[#78746E] mt-0.5">Mon – Sat, 10 AM – 7 PM PKT</p>
+                </div>
+              </div>
+
+              <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
+                <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Mail className="w-5 h-5 text-[#D4AF37]" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-serif font-semibold text-[#1C1917] text-sm">Email</h3>
+                  <a
+                    href="mailto:uniqueboutique.pk@gmail.com"
+                    className="text-xs text-[#1C1917] hover:text-[#D4AF37] transition-colors font-medium truncate block mt-0.5"
+                  >
                     uniqueboutique.pk@gmail.com
                   </a>
-                  <p className="text-sm text-gray-500 mt-1">For general inquiries</p>
+                  <p className="text-[11px] text-[#78746E] mt-0.5">24-hour concierge reply</p>
                 </div>
               </div>
 
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-6 h-6 text-gold" />
+              <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
+                <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
+                  <MapPin className="w-5 h-5 text-[#D4AF37]" />
                 </div>
                 <div>
-                  <h3 className="font-serif font-semibold text-charcoal mb-1">Phone / WhatsApp</h3>
-                  <a href="tel:03230723602" className="text-gray-600 hover:text-gold transition-colors">
-                    0323 0723602
-                  </a>
-                  <p className="text-sm text-gray-500 mt-1">Mon - Sat, 10 AM - 7 PM PKT</p>
+                  <h3 className="font-serif font-semibold text-[#1C1917] text-sm">Location</h3>
+                  <p className="text-xs text-[#1C1917] mt-0.5">Bahawalpur, Punjab, Pakistan</p>
+                  <p className="text-[11px] text-[#78746E] mt-0.5">Studio visits by appointment</p>
                 </div>
               </div>
 
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-6 h-6 text-gold" />
+              <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
+                <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
+                  <Clock className="w-5 h-5 text-[#D4AF37]" />
                 </div>
                 <div>
-                  <h3 className="font-serif font-semibold text-charcoal mb-1">Location</h3>
-                  <p className="text-gray-600">Bahawalpur, Punjab, Pakistan</p>
-                  <p className="text-sm text-gray-500 mt-1">Visit by appointment only</p>
-                </div>
-              </div>
-
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 bg-gold/20 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Clock className="w-6 h-6 text-gold" />
-                </div>
-                <div>
-                  <h3 className="font-serif font-semibold text-charcoal mb-1">Business Hours</h3>
-                  <p className="text-gray-600">Monday - Saturday: 10:00 AM - 7:00 PM</p>
-                  <p className="text-gray-600">Sunday: Closed</p>
+                  <h3 className="font-serif font-semibold text-[#1C1917] text-sm">Atelier Hours</h3>
+                  <p className="text-xs text-[#1C1917] mt-0.5">Mon – Sat: 10:00 AM – 7:00 PM</p>
+                  <p className="text-[11px] text-[#78746E] mt-0.5">Worldwide online support</p>
                 </div>
               </div>
             </div>
 
-            {/* WhatsApp CTA */}
-            <div className="bg-gradient-to-br from-green-500 to-green-600 p-6 rounded-sm text-ivory">
-              <div className="flex items-center space-x-3 mb-4">
-                <MessageCircle className="w-8 h-8" />
-                <h3 className="font-serif font-semibold text-lg">Chat on WhatsApp</h3>
+            {/* Official Social Channels (Instagram & Facebook) */}
+            <div className="p-6 bg-white border border-[#E2D9C8] rounded-sm space-y-4 shadow-sm">
+              <div className="space-y-1">
+                <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold">
+                  Official Social Presence
+                </span>
+                <h3 className="font-serif text-xl text-[#1C1917] font-semibold">
+                  Follow Unique Boutique Online
+                </h3>
+                <p className="text-xs text-[#78746E]">
+                  View daily reels of our Mukesh, Gota Patti, and Karahi creations or message us on Instagram and Facebook.
+                </p>
               </div>
-              <p className="text-green-50 mb-4">
-                Get quick responses to your queries on WhatsApp. We usually reply within an hour 
-                during business hours.
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href="https://www.instagram.com/uni.queboutique1/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3.5 bg-[#FAFAF9] border border-[#E2D9C8] hover:border-[#D4AF37] rounded-sm flex items-center justify-between group transition-all"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Instagram className="w-5 h-5 text-[#D4AF37]" />
+                    <div>
+                      <span className="text-xs font-bold text-[#1C1917] block group-hover:text-[#D4AF37] transition-colors">
+                        Instagram
+                      </span>
+                      <span className="text-[11px] text-[#78746E]">@uni.queboutique1</span>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-[#78746E] group-hover:text-[#D4AF37]" />
+                </a>
+
+                <a
+                  href="https://www.facebook.com/share/1HpwNo9Le5/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="p-3.5 bg-[#FAFAF9] border border-[#E2D9C8] hover:border-[#D4AF37] rounded-sm flex items-center justify-between group transition-all"
+                >
+                  <div className="flex items-center gap-2.5">
+                    <Facebook className="w-5 h-5 text-[#D4AF37]" />
+                    <div>
+                      <span className="text-xs font-bold text-[#1C1917] block group-hover:text-[#D4AF37] transition-colors">
+                        Facebook Page
+                      </span>
+                      <span className="text-[11px] text-[#78746E]">Unique Boutique Official</span>
+                    </div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-[#78746E] group-hover:text-[#D4AF37]" />
+                </a>
+              </div>
+            </div>
+
+            {/* Luxury WhatsApp Concierge Card */}
+            <div className="bg-[#1C1917] p-7 rounded-sm text-[#FAFAF9] border border-[#D4AF37]/40 shadow-luxury space-y-4">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center text-[#D4AF37]">
+                  <MessageCircle className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="font-serif font-semibold text-lg text-[#FAFAF9]">
+                    Direct WhatsApp VIP Desk
+                  </h3>
+                  <span className="text-[10px] uppercase tracking-widest text-[#D4AF37]">
+                    Instant 1-on-1 Master Tailor Consultation
+                  </span>
+                </div>
+              </div>
+              <p className="text-xs text-[#E2D9C8]/80 leading-relaxed">
+                Get immediate responses on custom measurements, Pantone fabric dyeing, and bridal dispatch timelines.
               </p>
               <a
-                href="https://wa.me/923230723602"
+                href="https://wa.me/923230723602?text=Assalam-o-Alaikum%20Unique%20Boutique!%20I%20would%20like%20to%20inquire%20about%20your%20handcrafted%20collections."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-block bg-white text-green-600 font-medium px-6 py-3 rounded-md hover:bg-green-50 transition-colors"
+                className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#1C1917] font-bold text-xs uppercase tracking-[0.18em] px-6 py-3.5 rounded-sm hover:bg-[#F3E5AB] transition-all"
               >
-                Start WhatsApp Chat
+                <MessageCircle className="w-4 h-4" />
+                <span>Start WhatsApp Consultation</span>
               </a>
             </div>
           </motion.div>

@@ -181,8 +181,134 @@ function parseBudgetFromPrompt(text: string): number | null {
 function tryDirectToolExecution(prompt: string): ShopperResponse | null {
   const p = prompt.toLowerCase();
 
-  // Search trigger
-  const maxPrice = parseBudgetFromPrompt(prompt);
+  // 1. International / Diaspora Shipping & Delivery Timeline Queries
+  if (
+    p.includes('delivery') ||
+    p.includes('shipping') ||
+    p.includes('timeline') ||
+    p.includes('diaspora') ||
+    p.includes('uk ') ||
+    p.includes('usa') ||
+    p.includes('uae') ||
+    p.includes('dubai') ||
+    p.includes('london') ||
+    p.includes('international') ||
+    p.includes('dhl')
+  ) {
+    const featuredBridal = products.filter(item => item.inStock && item.featured).slice(0, 2);
+    return {
+      message:
+        'Assalam-o-Alaikum! For our UK, USA, UAE, and Canada diaspora patrons, we ship globally via tracked DHL Express & FedEx International Priority (5–7 business days transit with full insurance). Ready-to-ship pieces dispatch within 3–5 days, while bespoke hand-embroidered Gota (3–4 weeks) and heavy Mukesh bridal ensembles (6–8 weeks) are crafted to order in Bahawalpur. Have an urgent ceremony date? Our Master Tailor can prioritize rush bridal commissions via WhatsApp (+92 323 0723602).',
+      action: 'general_query',
+      productIds: featuredBridal.map(item => item.id),
+      quickReplies: [
+        'Show Bridal Barat outfits',
+        'Show Walima Tissue Silk suits',
+        'Ask about custom measurements',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ],
+      products: featuredBridal,
+      metadata: {
+        budgetDetected: null,
+        occasionDetected: 'Wedding',
+        styleDetected: null,
+        confidence: 0.98,
+      },
+    };
+  }
+
+  // 2. Custom Measurements & Sizing Queries
+  if (
+    p.includes('measurement') ||
+    p.includes('sizing') ||
+    p.includes('size') ||
+    p.includes('stitch') ||
+    p.includes('fitting') ||
+    p.includes('tailor')
+  ) {
+    return {
+      message:
+        'Every Unique Boutique ensemble can be ordered in three ways: (1) Unstitched 3-Piece Fabric Set, (2) Standard Stitched Sizes (XS 34" to XL 44"), or (3) Bespoke Made-to-Measure Tailoring. For custom bridal sizing, our Bahawalpur Master Tailor conducts a 1-on-1 measurement verification on WhatsApp (+92 323 0723602) covering bust, waist, hips, shoulder width, shirt length, and sleeve drape.',
+      action: 'general_query',
+      productIds: [],
+      quickReplies: [
+        'Can I customize the color?',
+        'What fabrics are available?',
+        'Browse Bridal Collection',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ],
+      products: [],
+      metadata: {
+        budgetDetected: null,
+        occasionDetected: null,
+        styleDetected: null,
+        confidence: 0.98,
+      },
+    };
+  }
+
+  // 3. Custom Color Dyeing & Pantone Swatch Queries
+  if (
+    p.includes('color') ||
+    p.includes('colour') ||
+    p.includes('dye') ||
+    p.includes('pantone') ||
+    p.includes('shade') ||
+    p.includes('swatch')
+  ) {
+    const colorMatched = products.filter(item => item.inStock).slice(0, 2);
+    return {
+      message:
+        'Yes! We dye every base fabric in small artisanal vats in Bahawalpur. You can select from our Royal Court palette—Imperial Gold, Bahawalpur Crimson, Durbar Emerald, Dusty Rose, Terracotta Rust, Obsidian Midnight, or Alabaster Ivory—or share any custom Pantone code or reference photo. Our master dyers share physical swatch strike-offs on WhatsApp before needlework begins.',
+      action: 'recommend_products',
+      productIds: colorMatched.map(item => item.id),
+      quickReplies: [
+        'Walima Peshwas with Custom Colorway',
+        'Ask about custom measurements',
+        'Show Gota Artistry',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ],
+      products: colorMatched,
+      metadata: {
+        budgetDetected: null,
+        occasionDetected: null,
+        styleDetected: null,
+        confidence: 0.96,
+      },
+    };
+  }
+
+  // 4. Fabric Foundation Inquiries
+  if (p.includes('what fabric') || p.includes('which fabric') || p.includes('fabrics are available')) {
+    const silkAndChiffon = products.filter(item => item.inStock).slice(0, 3);
+    return {
+      message:
+        'We craft exclusively on four pure, heirloom-grade foundations engineered to support heavy metallic embroidery without sagging: (1) Pure 80g Crinkal Chiffon for fluid drape, (2) Lame Metallic Tissue Silk for luminous Walima & Bridal sheen, (3) Pure Kathan Raw Silk for structured regal silhouettes, and (4) Lavish Gaggi Silk for festive heritage wear.',
+      action: 'recommend_products',
+      productIds: silkAndChiffon.map(item => item.id),
+      quickReplies: [
+        'Silver Mukesh on Tissue Silk',
+        'Browse Gota Collection',
+        'Browse Karahi Collection',
+        'Connect on WhatsApp (+92 323 0723602)',
+      ],
+      products: silkAndChiffon,
+      metadata: {
+        budgetDetected: null,
+        occasionDetected: null,
+        styleDetected: null,
+        confidence: 0.96,
+      },
+    };
+  }
+
+  // 5. "Luxury on a Budget" or Affordable Luxury Chip
+  const maxPrice =
+    parseBudgetFromPrompt(prompt) ??
+    (p.includes('luxury on a budget') || p.includes('affordable') || p.includes('budget friendly')
+      ? 40000
+      : null);
+
   if (maxPrice !== null) {
     let category: 'gota' | 'mukesh' | 'karahi' | undefined;
     if (p.includes('gota')) category = 'gota';
@@ -197,19 +323,21 @@ function tryDirectToolExecution(prompt: string): ShopperResponse | null {
     else if (p.includes('wedding') || p.includes('bridal') || p.includes('shadi')) occasion = 'Wedding';
 
     const res = aiTools.search_products.execute({ maxPrice, category, occasion });
-    const finalProducts = res.data.length > 0 ? res.data : aiTools.search_products.execute({ maxPrice }).data;
+    const fallbackPool = res.data.length > 0 ? res.data : aiTools.search_products.execute({ maxPrice }).data;
+    const finalProducts = fallbackPool.slice(0, 3);
 
-    const occasionDesc = occasion ? `for your ${occasion} ceremony` : 'for your celebration';
+    const occasionDesc = occasion ? `for your ${occasion} ceremony` : 'from our Bahawalpur atelier';
     const categoryDesc = category ? `${category.toUpperCase()} work` : 'handcrafted';
 
     return {
-      message: `Assalam-o-Alaikum! I found ${finalProducts.length} ${categoryDesc} outfit(s) ${occasionDesc} within your budget of PKR ${maxPrice.toLocaleString()}:`,
+      message: `Assalam-o-Alaikum! I have curated the top ${finalProducts.length} ${categoryDesc} ensemble(s) ${occasionDesc} within PKR ${maxPrice.toLocaleString()}. Each piece is 100% hand-stitched in Bahawalpur and can be customized to your exact size and preferred shade:`,
       action: 'recommend_products',
       productIds: finalProducts.map(item => item.id),
       quickReplies: [
         'Ask about custom measurements',
-        'Book VIP WhatsApp consultation',
         'Can I customize the color?',
+        'UK Diaspora Wedding Delivery Timeline',
+        'Connect on WhatsApp (+92 323 0723602)',
       ],
       products: finalProducts,
       metadata: {
@@ -221,13 +349,14 @@ function tryDirectToolExecution(prompt: string): ShopperResponse | null {
     };
   }
 
-  // Cart trigger
+  // 6. Cart trigger
   if (p.includes('cart') || p.includes('my bag') || p.includes('items in cart')) {
     return {
-      message: "You can view your current cart and proceed to checkout at any time. Would you like me to recommend matching accessories or dupattas?",
+      message:
+        'You can open your Atelier Bag from the top-right header at any time to complete instant on-site checkout (COD, JazzCash, Easypaisa, or Card) or launch a 1-Click VIP WhatsApp order. Would you like me to recommend a matching heirloom dupatta or ensemble?',
       action: 'check_cart',
       productIds: [],
-      quickReplies: ['Proceed to Checkout', 'Keep Shopping', 'Ask about custom fitting'],
+      quickReplies: ['Show Heirloom Dupattas', 'Browse Gota Collection', 'Ask about custom fitting'],
       products: [],
       metadata: { budgetDetected: null, occasionDetected: null, styleDetected: null, confidence: 1.0 },
     };

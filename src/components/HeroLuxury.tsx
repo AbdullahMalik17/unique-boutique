@@ -35,24 +35,24 @@ export function HeroLuxury({ onOpenConsultation }: HeroLuxuryProps) {
 
   return (
     <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden bg-[#1C1917] text-[#FAFAF9] pt-8 pb-20">
-      {/* Editorial Full-Bleed Background Images with Dual Panes */}
-      <div className="absolute inset-0 z-0 opacity-25 mix-blend-luminosity pointer-events-none">
+      {/* Editorial Full-Bleed Background Images with Dual Panes (Rich Metallic Color) */}
+      <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
         <div className="grid grid-cols-1 md:grid-cols-2 h-full w-full">
           <div className="relative h-full w-full hidden md:block">
             <Image
               src="/products/image1.png"
               alt="Bahawalpur Tissue Silk Mukesh Craftsmanship"
               fill
-              className="object-cover object-center filter grayscale contrast-125"
+              className="object-cover object-center contrast-105 brightness-95"
               priority
             />
           </div>
           <div className="relative h-full w-full">
             <Image
               src="/products/image10.png"
-              alt="Bahawalpur Gota Patti Royal Embroidery"
+              alt="Bahawalpur Gota Patti & Karahi Royal Embroidery"
               fill
-              className="object-cover object-center filter grayscale contrast-125"
+              className="object-cover object-center contrast-105 brightness-95"
               priority
             />
           </div>
@@ -60,7 +60,7 @@ export function HeroLuxury({ onOpenConsultation }: HeroLuxuryProps) {
       </div>
 
       {/* Atmospheric Liquid Metallic Gradient & Radial Vignette */}
-      <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1C1917]/70 via-[#1C1917]/95 to-[#141211] pointer-events-none" />
+      <div className="absolute inset-0 z-[1] bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-[#1C1917]/65 via-[#1C1917]/88 to-[#141211] pointer-events-none" />
 
       {/* Subtle Metallic Gold Dust Ambient Glows */}
       <div className="absolute -top-32 left-1/4 w-96 h-96 bg-[#D4AF37]/15 rounded-full blur-[140px] pointer-events-none animate-pulse-subtle" />
@@ -75,8 +75,16 @@ export function HeroLuxury({ onOpenConsultation }: HeroLuxuryProps) {
           className="space-y-6 sm:space-y-8"
         >
           {/* Atelier Heritage Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 border border-[#D4AF37]/40 rounded-full bg-[#1C1917]/80 backdrop-blur-md shadow-gold-subtle">
-            <CraftMonogram className="w-4 h-4 text-[#D4AF37]" />
+          <div className="inline-flex items-center gap-2.5 px-4 py-1.5 border border-[#D4AF37]/40 rounded-full bg-[#1C1917]/85 backdrop-blur-md shadow-gold-subtle">
+            <div className="relative w-5 h-5 rounded-full overflow-hidden border border-[#D4AF37]/60">
+              <Image
+                src="/products/image3.png"
+                alt="Unique Boutique Seal"
+                fill
+                className="object-cover"
+                sizes="20px"
+              />
+            </div>
             <span className="text-[10px] sm:text-xs uppercase tracking-[0.35em] text-[#F3E5AB] font-medium font-montserrat">
               Digital Atelier Bahawalpur • Est. 1998
             </span>

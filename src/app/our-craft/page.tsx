@@ -1,30 +1,40 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart, MapPin, Award, Users, Sparkles, Clock, ArrowRight } from 'lucide-react';
-import { products } from '@/data/products';
-import { ProductCard } from '@/components/ProductCard';
+import { Heart, MapPin, Users } from 'lucide-react';
+import { products, Product } from '@/data/products';
+import { ProductCardLuxury } from '@/components/ProductCardLuxury';
+import { WhatsAppOrderModal } from '@/components/WhatsAppOrderModal';
 
 export default function OurCraftPage() {
+  const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
+  const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
+
+  const handleOpenConsultation = (prod?: Product) => {
+    setSelectedProductForModal(prod || null);
+    setIsWhatsAppModalOpen(true);
+  };
+
   return (
-    <main className="min-h-screen pt-28 pb-24 bg-ivory">
+    <main className="min-h-screen pt-12 pb-24 bg-[#FAFAF9]">
       {/* Editorial Hero */}
-      <section className="relative bg-cream/70 py-24 border-b border-stone/30">
+      <section className="relative bg-[#FAF8F5] py-20 border-b border-[#E2D9C8]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
+            initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
+            transition={{ duration: 0.7 }}
             className="space-y-4"
           >
-            <span className="text-gold text-xs uppercase tracking-[0.3em] font-semibold border border-gold/30 px-4 py-1.5 rounded-full bg-ivory">
+            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold border border-[#D4AF37]/40 px-4 py-1.5 rounded-full bg-white">
               The House of Heritage • Bahawalpur
             </span>
-            <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-normal text-charcoal leading-tight">
+            <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-normal text-[#1C1917] leading-tight">
               Handcrafted with Soul, <br />
-              <span className="italic font-light text-gold">Cherished Across Generations</span>
+              <span className="italic font-light text-[#D4AF37]">Cherished Across Generations</span>
             </h1>
-            <p className="text-base text-muted-gray max-w-2xl mx-auto leading-relaxed font-sans">
+            <p className="text-base text-[#78746E] max-w-2xl mx-auto leading-relaxed font-sans">
               Every stitch carries the quiet mastery of Bahawalpur&apos;s royal artisan lineage. We preserve centuries-old Gota, Mukesh, and Karahi techniques.
             </p>
           </motion.div>
@@ -32,7 +42,7 @@ export default function OurCraftPage() {
       </section>
 
       {/* Asymmetric Storytelling Section */}
-      <section className="py-24 bg-ivory">
+      <section className="py-24 bg-[#FAFAF9]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             <motion.div
@@ -40,16 +50,18 @@ export default function OurCraftPage() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
-              className="lg:col-span-6 bg-cream/50 p-8 sm:p-12 rounded-2xl border border-stone/40 space-y-6 shadow-sm"
+              className="lg:col-span-6 bg-white p-8 sm:p-12 rounded-sm border border-[#E2D9C8] space-y-6 shadow-sm"
             >
-              <span className="text-xs font-bold uppercase tracking-widest text-gold">Origin & Legacy</span>
-              <h2 className="text-3xl sm:text-4xl font-serif font-normal text-charcoal leading-tight">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                Origin &amp; Legacy
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-serif font-normal text-[#1C1917] leading-tight">
                 From Bahawalpur&apos;s Artisan Bazaars to Your Royal Wardrobe
               </h2>
-              <p className="text-sm text-charcoal/70 leading-relaxed font-sans">
+              <p className="text-sm text-[#1C1917]/75 leading-relaxed font-sans">
                 Our story begins in the historic bazaars of Bahawalpur, where generations of embroidery families have honed micro-wire pressing and hand-cut ribbon appliqué.
               </p>
-              <p className="text-sm text-charcoal/70 leading-relaxed font-sans">
+              <p className="text-sm text-[#1C1917]/75 leading-relaxed font-sans">
                 We personally inspect every unstitched bolt of pure tissue silk and crinkal chiffon, ensuring the ground fabric is strong enough to bear heavy metallic handwork without losing drape.
               </p>
             </motion.div>
@@ -78,13 +90,16 @@ export default function OurCraftPage() {
                   desc: 'Prior to dispatch, each suit undergoes a 3-stage inspection for thread tension, metal shine, and hem finish.',
                 },
               ].map((item) => (
-                <div key={item.title} className="flex items-start gap-4 p-5 bg-cream/30 rounded-xl border border-stone/30">
-                  <div className="w-10 h-10 bg-gold/15 rounded-full flex items-center justify-center text-gold flex-shrink-0 mt-0.5">
+                <div
+                  key={item.title}
+                  className="flex items-start gap-4 p-5 bg-white rounded-sm border border-[#E2D9C8] shadow-sm"
+                >
+                  <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center text-[#D4AF37] flex-shrink-0 mt-0.5">
                     <item.icon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="font-serif text-lg font-semibold text-charcoal">{item.title}</h3>
-                    <p className="text-xs text-muted-gray leading-relaxed mt-1">{item.desc}</p>
+                    <h3 className="font-serif text-lg font-semibold text-[#1C1917]">{item.title}</h3>
+                    <p className="text-xs text-[#78746E] leading-relaxed mt-1">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -94,11 +109,13 @@ export default function OurCraftPage() {
       </section>
 
       {/* Craft Techniques Detail */}
-      <section className="py-24 bg-cream/40 border-y border-stone/30">
+      <section className="py-24 bg-[#FAF8F5] border-y border-[#E2D9C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-gold text-xs uppercase tracking-[0.3em] font-semibold">Artisanal Specifications</span>
-            <h2 className="text-3xl md:text-5xl font-serif text-charcoal font-normal">
+            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+              Artisanal Specifications
+            </span>
+            <h2 className="text-3xl md:text-5xl font-serif text-[#1C1917] font-normal">
               The Three Traditional Crafts
             </h2>
           </div>
@@ -124,21 +141,26 @@ export default function OurCraftPage() {
                 difficulty: 'Senior Master Level',
               },
             ].map((craft, idx) => (
-              <div key={craft.name} className="bg-ivory p-8 rounded-2xl border border-stone/40 shadow-sm space-y-6 flex flex-col justify-between">
+              <div
+                key={craft.name}
+                className="bg-white p-8 rounded-sm border border-[#E2D9C8] shadow-sm space-y-6 flex flex-col justify-between"
+              >
                 <div className="space-y-4">
-                  <span className="text-xs font-bold uppercase tracking-widest text-gold">Craft 0{idx + 1}</span>
-                  <h3 className="font-serif text-2xl font-semibold text-charcoal">{craft.name}</h3>
-                  <p className="text-xs text-charcoal/70 leading-relaxed font-sans">{craft.desc}</p>
+                  <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                    Craft 0{idx + 1}
+                  </span>
+                  <h3 className="font-serif text-2xl font-semibold text-[#1C1917]">{craft.name}</h3>
+                  <p className="text-xs text-[#78746E] leading-relaxed font-sans">{craft.desc}</p>
                 </div>
 
-                <div className="pt-4 border-t border-stone/30 space-y-2 text-xs text-muted-gray font-medium">
+                <div className="pt-4 border-t border-[#E2D9C8] space-y-2 text-xs text-[#78746E] font-medium">
                   <div className="flex justify-between">
                     <span>Stitching Time:</span>
-                    <strong className="text-charcoal">{craft.time}</strong>
+                    <strong className="text-[#1C1917]">{craft.time}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Expertise Required:</span>
-                    <strong className="text-gold">{craft.difficulty}</strong>
+                    <strong className="text-[#D4AF37]">{craft.difficulty}</strong>
                   </div>
                 </div>
               </div>
@@ -148,22 +170,34 @@ export default function OurCraftPage() {
       </section>
 
       {/* Craft Showcase Grid */}
-      <section className="py-24 bg-ivory">
+      <section className="py-24 bg-[#FAFAF9]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-gold text-xs uppercase tracking-[0.3em] font-semibold">Artisan Catalog</span>
-            <h2 className="text-3xl md:text-5xl font-serif text-charcoal font-normal">
+            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+              Artisan Catalog
+            </span>
+            <h2 className="text-3xl md:text-5xl font-serif text-[#1C1917] font-normal">
               Featured Handcrafted Suits
             </h2>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
             {products.slice(0, 6).map((product) => (
-              <ProductCard key={product.id} product={product} />
+              <ProductCardLuxury
+                key={product.id}
+                product={product}
+                onOpenWhatsAppModal={handleOpenConsultation}
+              />
             ))}
           </div>
         </div>
       </section>
+
+      <WhatsAppOrderModal
+        isOpen={isWhatsAppModalOpen}
+        onClose={() => setIsWhatsAppModalOpen(false)}
+        product={selectedProductForModal}
+      />
     </main>
   );
 }

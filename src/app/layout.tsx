@@ -108,9 +108,10 @@ export default function RootLayout({
       "email": "uniqueboutique.pk@gmail.com"
     },
     "sameAs": [
-      "https://www.instagram.com/uni.queboutique1/"
+      "https://www.instagram.com/uni.queboutique1/",
+      "https://www.facebook.com/share/1HpwNo9Le5/"
     ],
-    "logo": `${SITE_URL}/logo.png`
+    "logo": `${SITE_URL}/products/image3.png`
   };
 
   const websiteSchema = {

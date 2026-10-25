@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, MessageSquare, ShoppingBag } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, MessageSquare, ShoppingBag, Instagram, Facebook, ExternalLink } from 'lucide-react';
 import { products, Product } from '@/data/products';
 import { HeroLuxury } from '@/components/HeroLuxury';
 import { ProductCardLuxury } from '@/components/ProductCardLuxury';
@@ -16,7 +17,7 @@ import {
 } from '@/components/AtelierIcons';
 
 export default function HomePage() {
-  const [selectedCategory, setSelectedCategory] = useState<'all' | 'mukesh' | 'gota' | 'karahi'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<'all' | 'mukesh' | 'gota' | 'karahi' | 'mixed'>('all');
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
   const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
 
@@ -88,12 +89,13 @@ export default function HomePage() {
 
           {/* Craft Filter Tabs */}
           <div className="flex justify-center">
-            <div className="inline-flex p-1 bg-[#F4EFEA] border border-[#E2D9C8] rounded-sm gap-1">
+            <div className="inline-flex flex-wrap justify-center p-1 bg-[#F4EFEA] border border-[#E2D9C8] rounded-sm gap-1">
               {[
                 { id: 'all', label: 'All Ensembles' },
                 { id: 'mukesh', label: 'Mukesh Wirework' },
                 { id: 'gota', label: 'Royal Gota' },
                 { id: 'karahi', label: 'Fine Karahi' },
+                { id: 'mixed', label: 'Mixed Heritage' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -346,7 +348,108 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. Bespoke Consultation & Shipping FAQ */}
+      {/* 9. 2026 Social Atelier Lookbook & Digital Community (Instagram & Facebook) */}
+      <section className="py-20 bg-[#1C1917] text-[#FAFAF9] border-t border-[#D4AF37]/30">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-[#D4AF37]/25 pb-6">
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+                <GoldBurstIcon className="w-3.5 h-3.5" />
+                <span>Live From Our Bahawalpur Studio</span>
+              </div>
+              <h2 className="font-serif text-3xl sm:text-5xl text-[#FAFAF9] font-normal">
+                Follow Our Digital Atelier Lookbook
+              </h2>
+              <p className="text-xs sm:text-sm text-[#E2D9C8]/75 max-w-xl">
+                Experience close-up videos of shimmering Mukesh wirework, Gota Patti bridal fittings, and behind-the-scenes artisan stories on Instagram and Facebook.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href="https://www.instagram.com/uni.queboutique1/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-3 bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] text-xs font-bold uppercase tracking-[0.18em] rounded-sm transition-all flex items-center gap-2 shadow-gold-subtle"
+              >
+                <Instagram className="w-4 h-4" />
+                <span>@uni.queboutique1</span>
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+              <a
+                href="https://www.facebook.com/share/1HpwNo9Le5/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-5 py-3 bg-[#24201D] border border-[#D4AF37]/40 hover:border-[#D4AF37] text-[#FAFAF9] text-xs font-semibold uppercase tracking-[0.18em] rounded-sm transition-all flex items-center gap-2"
+              >
+                <Facebook className="w-4 h-4 text-[#D4AF37]" />
+                <span>Official Facebook Page</span>
+                <ExternalLink className="w-3.5 h-3.5 text-[#D4AF37]" />
+              </a>
+            </div>
+          </div>
+
+          {/* 4-Card Visual Lookbook Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[
+              {
+                img: '/products/image1.png',
+                caption: 'Silver-Gold Mukesh on Pure Tissue Silk',
+                tag: 'Bridal Luxe',
+                href: 'https://www.instagram.com/uni.queboutique1/',
+              },
+              {
+                img: '/products/image7.png',
+                caption: 'Royal Ivory Karahi & Mirror Jaal Shawl',
+                tag: 'Fine Karahi',
+                href: 'https://www.facebook.com/share/1HpwNo9Le5/',
+              },
+              {
+                img: '/products/image9.png',
+                caption: 'Deep Rose Mukesh & Dana Starlight',
+                tag: 'Reception Couture',
+                href: 'https://www.instagram.com/uni.queboutique1/',
+              },
+              {
+                img: '/products/image13.png',
+                caption: 'Sangria Gaggi Silk Gota Patti Ensemble',
+                tag: 'Royal Durbar',
+                href: 'https://www.facebook.com/share/1HpwNo9Le5/',
+              },
+            ].map((post, idx) => (
+              <a
+                key={idx}
+                href={post.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative aspect-[4/5] rounded-sm overflow-hidden border border-[#D4AF37]/25 bg-[#24201D] block"
+              >
+                <Image
+                  src={post.img}
+                  alt={post.caption}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#141210] via-transparent to-transparent opacity-80 group-hover:opacity-95 transition-opacity" />
+                <div className="absolute top-3 right-3 p-2 rounded-full bg-[#1C1917]/80 border border-[#D4AF37]/40 text-[#D4AF37]">
+                  {idx % 2 === 0 ? <Instagram className="w-3.5 h-3.5" /> : <Facebook className="w-3.5 h-3.5" />}
+                </div>
+                <div className="absolute bottom-3 left-3 right-3 space-y-1">
+                  <span className="text-[9px] uppercase tracking-[0.22em] text-[#D4AF37] font-bold block">
+                    {post.tag}
+                  </span>
+                  <p className="font-serif text-xs sm:text-sm text-[#FAFAF9] line-clamp-2 leading-snug">
+                    {post.caption}
+                  </p>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 10. Bespoke Consultation & Shipping FAQ */}
       <section className="py-24 bg-[#FAFAF9] border-t border-[#E2D9C8]/80">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center space-y-3">

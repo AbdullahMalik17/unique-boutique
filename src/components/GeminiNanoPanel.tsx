@@ -1,18 +1,30 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Sparkles, Send, X, MessageSquare, Bot, ShoppingBag, Clock, MapPin, ChevronRight, RefreshCw } from 'lucide-react';
-import { useGeminiNano, AIResponse } from '@/hooks/useGeminiNano';
-import { useCart } from '@/contexts/CartContext';
-import { useToast } from '@/components/ui/Toast';
+import Image from 'next/image';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  Sparkles,
+  Send,
+  X,
+  Bot,
+  ShoppingBag,
+  ChevronRight,
+  RefreshCw,
+} from 'lucide-react';
+import { useGeminiNano } from '@/hooks/useGeminiNano';
+import { useCart } from '@/contexts/CartContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
+import { useToast } from '@/components/ui/Toast';
+import { CraftMonogram, WhatsAppHairlineIcon } from '@/components/AtelierIcons';
 
 export default function GeminiNanoPanel() {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const { askGemini, loading, chatHistory, clearHistory, currentContext } = useGeminiNano();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { askGemini, loading, chatHistory, clearHistory } = useGeminiNano();
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -20,7 +32,24 @@ export default function GeminiNanoPanel() {
 
   useEffect(() => {
     scrollToBottom();
-  }, [chatHistory]);
+  }, [chatHistory, loading]);
+
+  // Focus input when opened & support Escape key to close
+  useEffect(() => {
+    if (!isOpen) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 150);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     const handleOpenStylist = (e: any) => {
@@ -52,7 +81,9 @@ export default function GeminiNanoPanel() {
   const handleQuickReply = async (reply: string) => {
     if (reply.toLowerCase().includes('whatsapp')) {
       const phone = '923230723602';
-      const text = encodeURIComponent('Assalam-o-Alaikum! I would like to consult with Unique Boutique about your handcrafted collections.');
+      const text = encodeURIComponent(
+        'Assalam-o-Alaikum! I would like to consult with Unique Boutique about your handcrafted collections.'
+      );
       window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
       return;
     }
@@ -68,109 +99,109 @@ export default function GeminiNanoPanel() {
 
   return (
     <>
-      {/* Floating Toggle Button */}
-      <motion.div
-        className="fixed bottom-6 left-6 z-50"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
-      >
-        <button
-          onClick={() => setIsOpen(true)}
-          className="bg-charcoal hover:bg-deep-charcoal text-gold p-3 sm:p-4 rounded-full shadow-2xl flex items-center gap-2 group transition-all border-2 border-gold/20"
-        >
-          <Sparkles className="w-5 h-5 sm:w-6 sm:h-6" />
-          <span className="max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap font-serif font-bold text-[10px] sm:text-xs uppercase tracking-widest">
-            Atelier AI Stylist
-          </span>
-        </button>
-        
-        {/* Pulse animation */}
-        <motion.div
-          className="absolute inset-0 rounded-full bg-gold"
-          animate={{ scale: [1, 1.5, 1], opacity: [0.3, 0, 0.3] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          style={{ zIndex: -1 }}
-        />
-      </motion.div>
-
       <AnimatePresence>
         {isOpen && (
           <>
-            {/* Backdrop for mobile/tablet focus */}
-            <motion.div 
+            {/* Backdrop for mobile/tablet light-dismiss */}
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsOpen(false)}
-              className="fixed inset-0 bg-black/40 backdrop-blur-[2px] z-40 sm:hidden"
+              className="fixed inset-0 bg-black/45 backdrop-blur-[2px] z-40 sm:hidden"
             />
-            
+
             <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.95 }}
+              role="dialog"
+              aria-label="Atelier AI Stylist Concierge"
+              initial={{ opacity: 0, y: 18, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 20, scale: 0.95 }}
-              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="fixed bottom-24 left-6 z-50 w-[calc(100vw-3rem)] sm:w-[400px] h-[calc(100vh-10rem)] sm:h-[600px] max-h-[750px] bg-deep-charcoal rounded-2xl shadow-[0_0_50px_rgba(212,175,55,0.15)] border border-gold/30 flex flex-col overflow-hidden"
+              exit={{ opacity: 0, y: 18, scale: 0.96 }}
+              transition={{ type: 'spring', damping: 26, stiffness: 320 }}
+              className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(560px,calc(100dvh-7.5rem))] bg-[#141210] rounded-sm shadow-[0_20px_60px_rgba(0,0,0,0.65)] border border-[#D4AF37]/40 flex flex-col overflow-hidden"
             >
               {/* Header */}
-              <div className="bg-charcoal p-4 text-gold flex items-center justify-between flex-shrink-0 border-b border-gold/50">
+              <div className="bg-[#1C1917] px-4 py-3.5 text-[#D4AF37] flex items-center justify-between flex-shrink-0 border-b border-[#D4AF37]/30">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 bg-gold/5 backdrop-blur-sm rounded-xl border border-gold/20 flex items-center justify-center">
-                    <Bot className="w-6 h-6" />
+                  <div className="w-10 h-10 bg-[#D4AF37]/10 rounded-sm border border-[#D4AF37]/35 flex items-center justify-center">
+                    <Bot className="w-5 h-5 text-[#D4AF37]" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-sm uppercase tracking-wide">Atelier AI Stylist</h3>
-                    <p className="text-[10px] text-gold/60 flex items-center gap-1.5 font-bold uppercase tracking-tighter">
-                      <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                      Active | Digital Atelier Expert
+                    <h3 className="font-serif font-bold text-sm text-[#FAFAF9] uppercase tracking-wider">
+                      Atelier AI Stylist
+                    </h3>
+                    <p className="text-[10px] text-[#E2D9C8]/70 flex items-center gap-1.5 font-medium uppercase tracking-widest">
+                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                      Bahawalpur Live Concierge
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={handleReset}
-                    className="hover:bg-gold/10 p-2 rounded-lg transition-colors border border-gold/5 text-gold/60 hover:text-gold"
+                    className="hover:bg-[#D4AF37]/15 p-2 rounded-sm transition-colors border border-transparent hover:border-[#D4AF37]/30 text-[#E2D9C8]/70 hover:text-[#D4AF37]"
                     title="Reset conversation"
+                    aria-label="Reset conversation"
                   >
-                    <RefreshCw className="w-4 h-4" />
+                    <RefreshCw className="w-3.5 h-3.5" />
                   </button>
                   <button
+                    type="button"
                     onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-1.5 px-3 py-1.5 bg-gold/5 hover:bg-gold/10 text-[10px] font-bold uppercase tracking-widest text-gold border border-gold/20 rounded-lg transition-all"
-                    title="End Consultation"
+                    className="flex items-center gap-1 px-2.5 py-1.5 bg-[#D4AF37]/10 hover:bg-[#D4AF37] text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#1C1917] border border-[#D4AF37]/30 rounded-sm transition-all"
+                    title="Close AI Stylist"
+                    aria-label="Close AI Stylist"
                   >
                     <X className="w-3.5 h-3.5" />
-                    End
+                    <span>Close</span>
                   </button>
                 </div>
               </div>
 
               {/* Chat Area */}
-              <div className="flex-1 overflow-y-auto p-5 space-y-5 bg-deep-charcoal scrollbar-thin scrollbar-thumb-gold/20">
+              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#141210] scrollbar-thin">
                 {chatHistory.length === 0 && (
                   <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    className="text-center py-10"
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="text-center py-6 px-2 space-y-4"
                   >
-                    <div className="w-20 h-20 bg-charcoal border border-gold/20 rounded-full mx-auto mb-6 flex items-center justify-center shadow-lg">
-                      <MessageSquare className="w-8 h-8 text-gold" />
+                    <div className="relative w-14 h-14 bg-[#1C1917] border border-[#D4AF37]/40 rounded-full mx-auto flex items-center justify-center shadow-gold-subtle overflow-hidden">
+                      <Image
+                        src="/products/image3.png"
+                        alt="Unique Boutique Seal"
+                        fill
+                        className="object-cover"
+                        sizes="56px"
+                      />
                     </div>
-                    <p className="text-ivory text-base font-serif italic mb-3">
-                      Welcome to our Royal Collection
+                    <div className="space-y-1">
+                      <p className="text-[#FAFAF9] text-lg font-serif italic">
+                        Assalam-o-Alaikum &amp; Welcome
+                      </p>
+                      <p className="text-[#E2D9C8]/60 text-[11px] uppercase tracking-[0.2em]">
+                        Bahawalpur Haute Couture Styling Desk
+                      </p>
+                    </div>
+                    <p className="text-xs text-[#E2D9C8]/80 leading-relaxed max-w-xs mx-auto">
+                      Ask me for outfit recommendations by ceremony, budget, fabric, custom Pantone dyeing, or international DHL shipping.
                     </p>
-                    <p className="text-ivory/40 text-xs mb-6 uppercase tracking-widest font-bold">
-                      Discover hand-stitched perfection from Bahawalpur
-                    </p>
-                    <div className="flex flex-wrap gap-2 justify-center">
-                      {['Wedding collection', 'Gota Artistry', 'Mukesh masterpieces', 'Luxury on a Budget'].map(chip => (
+                    <div className="flex flex-wrap gap-1.5 justify-center pt-1">
+                      {[
+                        'Bridal Barat under 60k PKR',
+                        'Mukesh masterpieces',
+                        'Gota Artistry',
+                        'Show Fine Karahi Work',
+                        'Luxury on a Budget',
+                        'UK Diaspora Wedding Delivery Timeline',
+                      ].map((chip) => (
                         <button
                           key={chip}
+                          type="button"
                           onClick={() => handleQuickReply(chip)}
                           disabled={loading}
-                          className="text-[10px] font-bold uppercase tracking-wider bg-gold/5 border border-gold/20 text-gold px-4 py-2 rounded-full hover:bg-gold/10 transition-all disabled:opacity-50"
+                          className="text-[10px] font-semibold uppercase tracking-wider bg-[#1C1917] border border-[#D4AF37]/25 text-[#F3E5AB] px-3 py-1.5 rounded-sm hover:border-[#D4AF37] hover:bg-[#D4AF37]/15 transition-all disabled:opacity-50"
                         >
                           {chip}
                         </button>
@@ -183,33 +214,36 @@ export default function GeminiNanoPanel() {
                   {chatHistory.map((chat, idx) => (
                     <motion.div
                       key={idx}
-                      initial={{ opacity: 0, y: 10 }}
+                      initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: idx * 0.05 }}
+                      transition={{ duration: 0.2 }}
                       className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                       {chat.role === 'user' ? (
-                        <div className="max-w-[85%] bg-gold text-deep-charcoal p-4 rounded-2xl rounded-tr-none shadow-lg text-sm font-semibold border border-gold/50">
+                        <div className="max-w-[85%] bg-[#D4AF37] text-[#1C1917] px-3.5 py-2.5 rounded-sm rounded-tr-none shadow-md text-xs font-semibold leading-relaxed">
                           {chat.content}
                         </div>
                       ) : (
-                        <div className="max-w-[90%] space-y-4">
-                          {/* Message */}
-                          <div className="bg-charcoal text-ivory p-4 rounded-2xl rounded-tl-none shadow-lg border border-gold/10 text-sm leading-relaxed">
+                        <div className="max-w-[92%] space-y-3">
+                          {/* Assistant Message */}
+                          <div className="bg-[#1C1917] text-[#FAFAF9] p-3.5 rounded-sm rounded-tl-none shadow-md border border-[#D4AF37]/20 text-xs leading-relaxed">
                             {chat.content}
                           </div>
 
-                          {/* Product Cards */}
+                          {/* Visual Product Cards */}
                           {chat.products && chat.products.length > 0 && (
-                            <div className="space-y-3">
-                              {chat.products.map((product: any, pIdx: number) => (
+                            <div className="space-y-2.5">
+                              {chat.products.slice(0, 3).map((product: any, pIdx: number) => (
                                 <motion.div
                                   key={product.id || pIdx}
-                                  initial={{ opacity: 0, x: -10 }}
+                                  initial={{ opacity: 0, x: -8 }}
                                   animate={{ opacity: 1, x: 0 }}
-                                  transition={{ delay: pIdx * 0.1 }}
+                                  transition={{ delay: pIdx * 0.08 }}
                                 >
-                                  <ProductCard product={product} />
+                                  <ChatProductCard
+                                    product={product}
+                                    onNavigate={() => setIsOpen(false)}
+                                  />
                                 </motion.div>
                               ))}
                             </div>
@@ -217,15 +251,16 @@ export default function GeminiNanoPanel() {
 
                           {/* Quick Replies */}
                           {chat.quickReplies && chat.quickReplies.length > 0 && (
-                            <div className="flex flex-wrap gap-2 pt-2">
+                            <div className="flex flex-wrap gap-1.5 pt-1">
                               {chat.quickReplies.map((reply: string, rIdx: number) => (
                                 <button
                                   key={rIdx}
+                                  type="button"
                                   onClick={() => handleQuickReply(reply)}
                                   disabled={loading}
-                                  className="text-[10px] font-bold uppercase tracking-wider bg-gold/5 border border-gold/10 text-gold px-3 py-2 rounded-full hover:bg-gold/20 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                                  className="text-[10px] font-semibold uppercase tracking-wider bg-[#1C1917] border border-[#D4AF37]/25 text-[#D4AF37] px-2.5 py-1.5 rounded-sm hover:bg-[#D4AF37] hover:text-[#1C1917] transition-all flex items-center gap-1 disabled:opacity-50"
                                 >
-                                  {reply}
+                                  <span>{reply}</span>
                                   <ChevronRight className="w-3 h-3" />
                                 </button>
                               ))}
@@ -243,13 +278,15 @@ export default function GeminiNanoPanel() {
                     animate={{ opacity: 1 }}
                     className="flex justify-start"
                   >
-                    <div className="bg-charcoal p-4 rounded-2xl rounded-tl-none border border-gold/10 flex items-center gap-3 shadow-lg">
-                      <div className="flex gap-1.5">
-                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-bounce"></span>
-                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-bounce [animation-delay:0.2s]"></span>
-                        <span className="w-1.5 h-1.5 bg-gold rounded-full animate-bounce [animation-delay:0.4s]"></span>
+                    <div className="bg-[#1C1917] px-4 py-3 rounded-sm border border-[#D4AF37]/20 flex items-center gap-3 shadow-md">
+                      <div className="flex gap-1">
+                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce" />
+                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce [animation-delay:0.2s]" />
+                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce [animation-delay:0.4s]" />
                       </div>
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-gold/60">Consulting...</span>
+                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
+                        Curating Atelier Pieces...
+                      </span>
                     </div>
                   </motion.div>
                 )}
@@ -258,100 +295,182 @@ export default function GeminiNanoPanel() {
               </div>
 
               {/* Input Area */}
-              <div className="p-5 bg-charcoal border-t border-gold/20 flex-shrink-0">
-                <div className="relative flex items-center gap-3">
+              <div className="p-3.5 bg-[#1C1917] border-t border-[#D4AF37]/25 flex-shrink-0 space-y-2">
+                <div className="relative flex items-center gap-2">
                   <input
+                    ref={inputRef}
                     type="text"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-                    placeholder="Inquire about our artistry..."
-                    className="flex-1 bg-deep-charcoal border border-gold/20 rounded-xl px-5 py-3.5 text-ivory placeholder-ivory/20 focus:outline-none focus:border-gold/50 focus:ring-1 focus:ring-gold/50 text-sm transition-all"
+                    placeholder="Ask about outfits, budget, fabric, or sizing..."
+                    className="flex-1 bg-[#141210] border border-[#D4AF37]/25 rounded-sm px-3.5 py-2.5 text-[#FAFAF9] placeholder-[#E2D9C8]/35 focus:outline-none focus:border-[#D4AF37] text-xs transition-all"
                     disabled={loading}
                   />
                   <button
+                    type="button"
                     onClick={handleSend}
                     disabled={!message.trim() || loading}
-                    className="bg-gold hover:bg-gold/90 text-deep-charcoal disabled:opacity-30 disabled:cursor-not-allowed p-3.5 rounded-xl transition-all flex-shrink-0 shadow-lg active:scale-95 border border-gold/50"
+                    aria-label="Send message"
+                    className="bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] disabled:opacity-30 disabled:cursor-not-allowed p-2.5 rounded-sm transition-all flex-shrink-0 shadow-md active:scale-95"
                   >
-                    <Send className="w-5 h-5" />
+                    <Send className="w-4 h-4" />
                   </button>
+                </div>
+                <div className="flex items-center justify-between text-[10px] text-[#E2D9C8]/50 px-0.5">
+                  <span>100% Bahawalpur Handcrafted</span>
+                  <a
+                    href="https://wa.me/923230723602?text=Assalam-o-Alaikum%20Unique%20Boutique!%20I%20would%20like%20to%20consult%20with%20your%20Master%20Tailor."
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#D4AF37] hover:underline flex items-center gap-1 font-medium"
+                  >
+                    <WhatsAppHairlineIcon className="w-3 h-3 text-[#D4AF37]" />
+                    <span>WhatsApp Master Tailor</span>
+                  </a>
                 </div>
               </div>
             </motion.div>
           </>
         )}
       </AnimatePresence>
+
+      {/* Floating Toggle Button (Bottom-Right Standard Placement — Click to Open OR Close) */}
+      <motion.div
+        className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50"
+        initial={{ scale: 0 }}
+        animate={{ scale: 1 }}
+        whileHover={{ scale: 1.04 }}
+        whileTap={{ scale: 0.96 }}
+      >
+        <button
+          type="button"
+          onClick={() => setIsOpen((prev) => !prev)}
+          aria-expanded={isOpen}
+          aria-label={isOpen ? 'Close Atelier AI Stylist' : 'Open Atelier AI Stylist'}
+          className={`px-4 py-3 sm:px-5 sm:py-3.5 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.45)] flex items-center gap-2.5 transition-all border ${
+            isOpen
+              ? 'bg-[#D4AF37] text-[#1C1917] border-[#FAFAF9]/40'
+              : 'bg-[#1C1917] hover:bg-[#28231F] text-[#D4AF37] border-[#D4AF37]/50'
+          }`}
+        >
+          {isOpen ? (
+            <>
+              <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
+              <span className="font-serif font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em]">
+                Close Stylist
+              </span>
+            </>
+          ) : (
+            <>
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37]" />
+              <span className="font-serif font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#FAFAF9]">
+                AI Stylist
+              </span>
+            </>
+          )}
+        </button>
+
+        {/* Subtle Pulse Ring only when closed */}
+        {!isOpen && (
+          <motion.div
+            className="absolute inset-0 rounded-full bg-[#D4AF37] pointer-events-none"
+            animate={{ scale: [1, 1.35, 1], opacity: [0.25, 0, 0.25] }}
+            transition={{ duration: 2.5, repeat: Infinity }}
+            style={{ zIndex: -1 }}
+          />
+        )}
+      </motion.div>
     </>
   );
 }
 
 /**
- * Product Card Component
+ * Rich Visual Product Card inside Chatbot with Thumbnail & Multi-Currency Support
  */
-function ProductCard({ product }: { product: any }) {
+function ChatProductCard({
+  product,
+  onNavigate,
+}: {
+  product: any;
+  onNavigate?: () => void;
+}) {
   const { addToCart } = useCart();
+  const { formatPrice } = useCurrency();
   const { showToast } = useToast();
 
   const handleAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
-    showToast('Added to Cart', `${product.name} has been added to your shopping bag.`);
+    showToast('Added to Bag', `${product.name} has been reserved in your atelier bag.`);
   };
 
+  const thumb = product.images && product.images.length > 0 ? product.images[0] : null;
+
   return (
-    <motion.div
-      whileHover={{ scale: 1.02, y: -2 }}
-      className="bg-deep-charcoal border border-gold/20 rounded-xl p-4 hover:border-gold/50 transition-all shadow-md"
-    >
-      <div className="flex items-start justify-between mb-2">
-        <Link href={`/product/${product.id}`} className="hover:text-gold transition-colors">
-          <h4 className="font-serif font-bold text-sm text-ivory line-clamp-1 uppercase tracking-wide">
-            {product.name}
-          </h4>
-        </Link>
-        <span className="text-[10px] font-bold bg-gold/10 px-2 py-0.5 rounded text-gold border border-gold/20 flex-shrink-0 ml-2">
-          PKR {product.price?.toLocaleString()}
-        </span>
-      </div>
-      
-      <p className="text-xs text-ivory/60 mb-3 line-clamp-2 leading-relaxed">
-        {product.description}
-      </p>
+    <div className="bg-[#1C1917] border border-[#D4AF37]/25 rounded-sm p-3 hover:border-[#D4AF37]/60 transition-all shadow-md flex gap-3">
+      {/* Thumbnail */}
+      <Link
+        href={`/product/${product.id}`}
+        onClick={onNavigate}
+        className="relative w-16 h-20 flex-shrink-0 bg-[#24201D] rounded-sm overflow-hidden border border-[#D4AF37]/20"
+      >
+        {thumb ? (
+          <Image src={thumb} alt={product.name} fill className="object-cover" sizes="64px" />
+        ) : (
+          <div className="w-full h-full flex items-center justify-center text-[#D4AF37]">
+            <CraftMonogram className="w-5 h-5" />
+          </div>
+        )}
+      </Link>
 
-      <div className="flex flex-wrap gap-2 mb-3">
-        {product.fabric && (
-          <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
+      {/* Details & Actions */}
+      <div className="flex-1 min-w-0 flex flex-col justify-between">
+        <div>
+          <div className="flex items-start justify-between gap-1.5">
+            <Link
+              href={`/product/${product.id}`}
+              onClick={onNavigate}
+              className="hover:text-[#D4AF37] transition-colors"
+            >
+              <h4 className="font-serif font-semibold text-xs text-[#FAFAF9] line-clamp-1">
+                {product.name}
+              </h4>
+            </Link>
+          </div>
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="text-[11px] font-bold text-[#D4AF37]">
+              {product.price ? formatPrice(product.price) : ''}
+            </span>
+            {product.fabric && (
+              <span className="text-[9px] uppercase tracking-wider text-[#E2D9C8]/60 truncate">
+                • {product.fabric}
+              </span>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-2 mt-1.5 border-t border-[#D4AF37]/15 gap-2">
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="text-[10px] font-bold uppercase tracking-wider bg-[#D4AF37] text-[#1C1917] px-2.5 py-1 rounded-sm hover:bg-[#F3E5AB] transition-all flex items-center gap-1"
+          >
             <ShoppingBag className="w-3 h-3" />
-            {product.fabric}
-          </span>
-        )}
-        {product.occasion && (
-          <span className="text-[10px] font-bold bg-charcoal text-gold/80 px-2 py-1 rounded flex items-center gap-1.5 border border-gold/10">
-            <Sparkles className="w-3 h-3" />
-            {product.occasion}
-          </span>
-        )}
-      </div>
+            <span>Add to Bag</span>
+          </button>
 
-      <div className="flex items-center justify-between pt-2 border-t border-gold/10 gap-2">
-        <button
-          onClick={handleAdd}
-          className="text-[10px] font-bold uppercase tracking-wider bg-gold text-deep-charcoal px-3 py-1.5 rounded-lg hover:bg-gold/90 transition-all flex items-center gap-1 shadow-sm"
-        >
-          <ShoppingBag className="w-3 h-3" />
-          Add to Bag
-        </button>
-
-        <Link
-          href={`/product/${product.id}`}
-          className="text-[10px] font-bold uppercase tracking-wider text-gold hover:underline flex items-center gap-1 ml-auto"
-        >
-          Details
-          <ChevronRight className="w-3 h-3" />
-        </Link>
+          <Link
+            href={`/product/${product.id}`}
+            onClick={onNavigate}
+            className="text-[10px] font-semibold uppercase tracking-wider text-[#E2D9C8] hover:text-[#D4AF37] flex items-center gap-0.5"
+          >
+            <span>Inspect</span>
+            <ChevronRight className="w-3 h-3" />
+          </Link>
+        </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
