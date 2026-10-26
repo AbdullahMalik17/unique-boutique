@@ -1,0 +1,26 @@
+{
+  "name": "Unique Boutique | Bahawalpur Digital Atelier",
+  "short_name": "Unique Boutique",
+  "description": "Exquisite hand-embroidered Gota, Mukesh & Karahi traditional Pakistani clothing from Bahawalpur.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1C1917",
+  "theme_color": "#D4AF37",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

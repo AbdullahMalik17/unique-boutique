@@ -210,7 +210,7 @@ export function NavbarAtelier() {
             <Link href="/" className="group flex items-center gap-3">
               <div className="relative w-10 h-10 rounded-full border border-[#D4AF37]/70 overflow-hidden flex items-center justify-center group-hover:border-[#D4AF37] transition-colors bg-[#1C1917] shadow-sm flex-shrink-0">
                 <Image
-                  src="/products/image3.png"
+                  src="/icon.png"
                   alt="Unique Boutique Official Seal"
                   fill
                   className="object-cover"

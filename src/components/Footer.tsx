@@ -82,7 +82,7 @@ export function Footer() {
             <Link href="/" className="flex items-center gap-3 group">
               <div className="relative w-12 h-12 rounded-full overflow-hidden border border-gold/50 flex-shrink-0 shadow-gold-subtle">
                 <Image
-                  src="/products/image3.png"
+                  src="/icon.png"
                   alt="Unique Boutique Official Emblem"
                   fill
                   className="object-cover"

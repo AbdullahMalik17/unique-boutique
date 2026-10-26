@@ -77,9 +77,17 @@ export const metadata: Metadata = {
     // yandex: 'your-yandex-verification-code',
   },
   icons: {
-    icon: '/favicon.ico',
-    apple: '/apple-icon.png',
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-192.png', type: 'image/png', sizes: '192x192' },
+      { url: '/icon.png', type: 'image/png', sizes: '512x512' },
+    ],
+    shortcut: ['/favicon.ico'],
+    apple: [
+      { url: '/apple-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
   },
+  manifest: '/site.webmanifest',
   category: "Shopping & Retail",
 };
 
@@ -111,7 +119,7 @@ export default function RootLayout({
       "https://www.instagram.com/uni.queboutique1/",
       "https://www.facebook.com/share/1HpwNo9Le5/"
     ],
-    "logo": `${SITE_URL}/products/image3.png`
+    "logo": `${SITE_URL}/icon.png`
   };
 
   const websiteSchema = {
