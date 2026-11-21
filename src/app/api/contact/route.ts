@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase, supabaseAdmin, isServiceRoleConfigured } from '@/lib/supabase';
 import { sendContactNotificationEmail } from '@/lib/notifications/email';
+import { rateLimiter } from '@/lib/security/rateLimiter';
 
 /*
   SQL Schema & RLS Policies for Supabase:
@@ -50,13 +51,26 @@ const MAX_FALLBACK_STORE = 200;
 
 export async function POST(request: Request) {
   try {
+    const clientIp =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip') ||
+      'anonymous';
+
+    const rateCheck = rateLimiter.check(`contact_${clientIp}`, 10, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        { error: 'Too many inquiries sent recently. Please try again in a minute or message us on WhatsApp.' },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json().catch(() => ({}));
     const { name, email, subject, message } = body;
 
-    const trimmedName = String(name || '').trim();
-    const trimmedEmail = String(email || '').trim();
-    const trimmedSubject = String(subject || '').trim();
-    const trimmedMessage = String(message || '').trim();
+    const trimmedName = String(name || '').trim().slice(0, 120);
+    const trimmedEmail = String(email || '').trim().slice(0, 160);
+    const trimmedSubject = String(subject || '').trim().slice(0, 200);
+    const trimmedMessage = String(message || '').trim().slice(0, 4000);
 
     // Basic validation
     if (!trimmedName || !trimmedEmail || !trimmedSubject || !trimmedMessage) {
@@ -74,11 +88,6 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-
-    const clientIp =
-      request.headers.get('x-forwarded-for') ||
-      request.headers.get('x-real-ip') ||
-      'anonymous';
 
     const messageRecord: ContactMessageRecord = {
       id: typeof crypto !== 'undefined' && crypto.randomUUID

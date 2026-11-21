@@ -7,9 +7,15 @@ import { runStylistAgent } from '@/agents/stylist';
 import { rankProducts } from '@/agents/recommendation/engine';
 import { rateLimiter } from '@/lib/security/rateLimiter';
 
+export const maxDuration = 30;
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: NextRequest) {
   try {
-    const clientIp = request.headers.get('x-forwarded-for') || 'stylist-client';
+    const clientIp =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip') ||
+      'stylist-client';
     const rateCheck = rateLimiter.check(`stylist_${clientIp}`, 20, 60 * 1000);
 
     if (!rateCheck.allowed) {
@@ -49,9 +55,9 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Invalid request type' }, { status: 400 });
     }
   } catch (error: any) {
-    console.error('AI Stylist Error:', error);
+    console.error('AI Stylist Error:', error instanceof Error ? error.message : 'Unknown error');
     return NextResponse.json(
-      { error: error?.message || 'Internal server error' },
+      { error: 'Unable to process styling request right now. Please try again.' },
       { status: 500 }
     );
   }

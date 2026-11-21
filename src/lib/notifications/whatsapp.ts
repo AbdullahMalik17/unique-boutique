@@ -78,7 +78,7 @@ export function formatOrderWhatsAppMessage(order: OrderNotificationPayload): str
     `• *Remaining on Delivery:* PKR ${order.balanceAmount.toLocaleString()}`,
     `----------------------------------------`,
     `*TRACK & MANAGE ORDER:*`,
-    `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique1.vercel.app'}/orders/track?id=${order.orderId}`,
+    `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'}/orders/track?id=${order.orderId}`,
     `----------------------------------------`,
     `_Sent automatically from Unique Boutique Digital Atelier Checkout._`,
   ].filter(Boolean);

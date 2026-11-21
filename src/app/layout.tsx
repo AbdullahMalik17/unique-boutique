@@ -6,7 +6,7 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import GeminiNanoPanel from "@/components/GeminiNanoPanel";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.tech";
 
 export const metadata: Metadata = {
   title: {

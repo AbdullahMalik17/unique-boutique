@@ -24,7 +24,13 @@ export default function GeminiNanoPanel() {
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const { askGemini, loading, chatHistory, clearHistory } = useGeminiNano();
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const { askGemini, retryMessage, loading, chatHistory, clearHistory } = useGeminiNano();
+
+  const closePanel = () => {
+    setIsOpen(false);
+    setTimeout(() => toggleButtonRef.current?.focus(), 60);
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -34,7 +40,7 @@ export default function GeminiNanoPanel() {
     scrollToBottom();
   }, [chatHistory, loading]);
 
-  // Focus input when opened & support Escape key to close
+  // Focus input when opened & support Escape key to close with focus restoration
   useEffect(() => {
     if (!isOpen) return;
     const timer = setTimeout(() => inputRef.current?.focus(), 150);
@@ -42,6 +48,7 @@ export default function GeminiNanoPanel() {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setIsOpen(false);
+        setTimeout(() => toggleButtonRef.current?.focus(), 60);
       }
     };
     window.addEventListener('keydown', handleKeyDown);
@@ -79,12 +86,13 @@ export default function GeminiNanoPanel() {
   };
 
   const handleQuickReply = async (reply: string) => {
+    if (loading) return;
     if (reply.toLowerCase().includes('whatsapp')) {
       const phone = '923230723602';
       const text = encodeURIComponent(
         'Assalam-o-Alaikum! I would like to consult with Unique Boutique about your handcrafted collections.'
       );
-      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank', 'noopener,noreferrer');
       return;
     }
     await askGemini(reply, {
@@ -107,31 +115,33 @@ export default function GeminiNanoPanel() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              onClick={() => setIsOpen(false)}
+              onClick={closePanel}
+              aria-hidden="true"
               className="fixed inset-0 bg-black/45 backdrop-blur-[2px] z-40 sm:hidden"
             />
 
             <motion.div
               role="dialog"
+              aria-modal="true"
               aria-label="Atelier AI Stylist Concierge"
               initial={{ opacity: 0, y: 18, scale: 0.96 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 18, scale: 0.96 }}
               transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-              className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] h-[min(560px,calc(100dvh-7.5rem))] bg-[#141210] rounded-sm shadow-[0_20px_60px_rgba(0,0,0,0.65)] border border-[#D4AF37]/40 flex flex-col overflow-hidden"
+              className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] max-w-[400px] h-[min(560px,calc(100dvh-7.5rem))] bg-[#141210] rounded-sm shadow-[0_20px_60px_rgba(0,0,0,0.65)] border border-[#D4AF37]/40 flex flex-col overflow-hidden"
             >
               {/* Header */}
               <div className="bg-[#1C1917] px-4 py-3.5 text-[#D4AF37] flex items-center justify-between flex-shrink-0 border-b border-[#D4AF37]/30">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 bg-[#D4AF37]/10 rounded-sm border border-[#D4AF37]/35 flex items-center justify-center">
-                    <Bot className="w-5 h-5 text-[#D4AF37]" />
+                    <Bot className="w-5 h-5 text-[#D4AF37]" aria-hidden="true" />
                   </div>
                   <div>
                     <h3 className="font-serif font-bold text-sm text-[#FAFAF9] uppercase tracking-wider">
                       Atelier AI Stylist
                     </h3>
-                    <p className="text-[10px] text-[#E2D9C8]/70 flex items-center gap-1.5 font-medium uppercase tracking-widest">
-                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
+                    <p className="text-[10px] text-[#E2D9C8]/80 flex items-center gap-1.5 font-medium uppercase tracking-widest">
+                      <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" aria-hidden="true" />
                       Bahawalpur Live Concierge
                     </p>
                   </div>
@@ -140,27 +150,32 @@ export default function GeminiNanoPanel() {
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="hover:bg-[#D4AF37]/15 p-2 rounded-sm transition-colors border border-transparent hover:border-[#D4AF37]/30 text-[#E2D9C8]/70 hover:text-[#D4AF37]"
+                    className="hover:bg-[#D4AF37]/15 p-2 rounded-sm transition-colors border border-transparent hover:border-[#D4AF37]/30 text-[#E2D9C8]/80 hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
                     title="Reset conversation"
                     aria-label="Reset conversation"
                   >
-                    <RefreshCw className="w-3.5 h-3.5" />
+                    <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setIsOpen(false)}
-                    className="flex items-center gap-1 px-2.5 py-1.5 bg-[#D4AF37]/10 hover:bg-[#D4AF37] text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#1C1917] border border-[#D4AF37]/30 rounded-sm transition-all"
+                    onClick={closePanel}
+                    className="flex items-center gap-1 px-2.5 py-1.5 bg-[#D4AF37]/10 hover:bg-[#D4AF37] text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#1C1917] border border-[#D4AF37]/30 rounded-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
                     title="Close AI Stylist"
                     aria-label="Close AI Stylist"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Close</span>
                   </button>
                 </div>
               </div>
 
               {/* Chat Area */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#141210] scrollbar-thin">
+              <div
+                role="log"
+                aria-live="polite"
+                aria-label="Conversation with Atelier AI Stylist"
+                className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#141210] scrollbar-thin"
+              >
                 {chatHistory.length === 0 && (
                   <motion.div
                     initial={{ opacity: 0, y: 6 }}
@@ -211,23 +226,42 @@ export default function GeminiNanoPanel() {
                 )}
 
                 <AnimatePresence>
-                  {chatHistory.map((chat, idx) => (
+                  {chatHistory.map((chat) => (
                     <motion.div
-                      key={idx}
+                      key={chat.id}
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.2 }}
                       className={`flex ${chat.role === 'user' ? 'justify-end' : 'justify-start'}`}
                     >
                       {chat.role === 'user' ? (
-                        <div className="max-w-[85%] bg-[#D4AF37] text-[#1C1917] px-3.5 py-2.5 rounded-sm rounded-tr-none shadow-md text-xs font-semibold leading-relaxed">
+                        <div className="max-w-[85%] bg-[#D4AF37] text-[#1C1917] px-3.5 py-2.5 rounded-sm rounded-tr-none shadow-md text-xs font-semibold leading-relaxed break-words">
                           {chat.content}
                         </div>
                       ) : (
                         <div className="max-w-[92%] space-y-3">
                           {/* Assistant Message */}
-                          <div className="bg-[#1C1917] text-[#FAFAF9] p-3.5 rounded-sm rounded-tl-none shadow-md border border-[#D4AF37]/20 text-xs leading-relaxed">
-                            {chat.content}
+                          <div
+                            className={`bg-[#1C1917] text-[#FAFAF9] p-3.5 rounded-sm rounded-tl-none shadow-md border text-xs leading-relaxed break-words ${
+                              chat.failed ? 'border-amber-400/50' : 'border-[#D4AF37]/20'
+                            }`}
+                          >
+                            <p>{chat.content}</p>
+                            {chat.failed && chat.retryPrompt && (
+                              <div className="mt-2.5 pt-2.5 border-t border-[#D4AF37]/15 flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={loading}
+                                  onClick={() =>
+                                    retryMessage(chat.id, chat.retryPrompt!, chat.retryContext)
+                                  }
+                                  className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-[#D4AF37] text-[#1C1917] px-3 py-1.5 rounded-sm hover:bg-[#F3E5AB] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAF9]"
+                                >
+                                  <RefreshCw className="w-3 h-3" aria-hidden="true" />
+                                  <span>Retry Question</span>
+                                </button>
+                              </div>
+                            )}
                           </div>
 
                           {/* Visual Product Cards */}
@@ -300,11 +334,13 @@ export default function GeminiNanoPanel() {
                   <input
                     ref={inputRef}
                     type="text"
+                    enterKeyHint="send"
+                    aria-label="Message the Atelier AI Stylist"
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="Ask about outfits, budget, fabric, or sizing..."
-                    className="flex-1 bg-[#141210] border border-[#D4AF37]/25 rounded-sm px-3.5 py-2.5 text-[#FAFAF9] placeholder-[#E2D9C8]/35 focus:outline-none focus:border-[#D4AF37] text-xs transition-all"
+                    className="flex-1 min-h-[40px] bg-[#141210] border border-[#D4AF37]/25 rounded-sm px-3.5 py-2.5 text-[#FAFAF9] placeholder-[#E2D9C8]/50 focus:outline-none focus:border-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 text-xs transition-all"
                     disabled={loading}
                   />
                   <button
@@ -312,9 +348,9 @@ export default function GeminiNanoPanel() {
                     onClick={handleSend}
                     disabled={!message.trim() || loading}
                     aria-label="Send message"
-                    className="bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] disabled:opacity-30 disabled:cursor-not-allowed p-2.5 rounded-sm transition-all flex-shrink-0 shadow-md active:scale-95"
+                    className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] disabled:opacity-30 disabled:cursor-not-allowed p-2.5 rounded-sm transition-all flex-shrink-0 shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAF9]"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
                 <div className="flex items-center justify-between text-[10px] text-[#E2D9C8]/50 px-0.5">
@@ -344,11 +380,12 @@ export default function GeminiNanoPanel() {
         whileTap={{ scale: 0.96 }}
       >
         <button
+          ref={toggleButtonRef}
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
           aria-label={isOpen ? 'Close Atelier AI Stylist' : 'Open Atelier AI Stylist'}
-          className={`px-4 py-3 sm:px-5 sm:py-3.5 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.45)] flex items-center gap-2.5 transition-all border ${
+          className={`px-4 py-3 sm:px-5 sm:py-3.5 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.45)] flex items-center gap-2.5 transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF9] ${
             isOpen
               ? 'bg-[#D4AF37] text-[#1C1917] border-[#FAFAF9]/40'
               : 'bg-[#1C1917] hover:bg-[#28231F] text-[#D4AF37] border-[#D4AF37]/50'

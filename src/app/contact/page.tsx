@@ -30,11 +30,12 @@ export default function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastSubmission, setLastSubmission] = useState({ name: '', subject: '' });
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'Unique Boutique',
-    image: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/products/image3.png`,
+    image: `${siteUrl}/products/image3.png`,
     telephone: '+92-323-0723602',
     email: 'uniqueboutique.pk@gmail.com',
     address: {
@@ -52,7 +53,7 @@ export default function ContactPage() {
       },
     ],
     priceRange: 'PKR',
-    url: process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk',
+    url: siteUrl,
     sameAs: [
       'https://www.instagram.com/uni.queboutique1/',
       'https://www.facebook.com/share/1HpwNo9Le5/',
