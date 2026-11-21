@@ -29,11 +29,26 @@ const STORE_OWNER_EMAIL =
 
 const STORE_NAME = 'Unique Boutique Atelier';
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 /**
  * Build elegant luxury HTML email template for contact form inquiries
  */
 function buildContactEmailHtml(payload: ContactNotificationPayload): string {
-  const timestamp = payload.submittedAt || new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' });
+  const timestamp = escapeHtml(
+    payload.submittedAt || new Date().toLocaleString('en-PK', { timeZone: 'Asia/Karachi' })
+  );
+  const safeName = escapeHtml(payload.name);
+  const safeEmail = escapeHtml(payload.email);
+  const safeSubject = escapeHtml(payload.subject);
+  const safeMessage = escapeHtml(payload.message);
 
   return `
 <!DOCTYPE html>
@@ -69,30 +84,30 @@ function buildContactEmailHtml(payload: ContactNotificationPayload): string {
       <table style="width: 100%; border-collapse: collapse; margin-bottom: 24px;">
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; width: 120px; font-size: 13px; font-weight: 600; color: #777777;">Client Name:</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 14px; font-weight: 600; color: #1a1a1a;">${payload.name}</td>
+          <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 14px; font-weight: 600; color: #1a1a1a;">${safeName}</td>
         </tr>
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 13px; font-weight: 600; color: #777777;">Client Email:</td>
           <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 14px; color: #1a1a1a;">
-            <a href="mailto:${payload.email}" style="color: #8a7024; text-decoration: none; font-weight: 500;">${payload.email}</a>
+            <a href="mailto:${encodeURIComponent(payload.email)}" style="color: #8a7024; text-decoration: none; font-weight: 500;">${safeEmail}</a>
           </td>
         </tr>
         <tr>
           <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 13px; font-weight: 600; color: #777777;">Subject:</td>
-          <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 14px; font-weight: 600; color: #1a1a1a;">${payload.subject}</td>
+          <td style="padding: 10px 0; border-bottom: 1px solid #f0ebe1; font-size: 14px; font-weight: 600; color: #1a1a1a;">${safeSubject}</td>
         </tr>
       </table>
 
       <div style="margin-bottom: 28px;">
         <h3 style="margin: 0 0 10px 0; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #777777;">Message:</h3>
-        <div style="background-color: #f7f5f0; border-radius: 6px; padding: 18px; font-size: 14px; line-height: 1.6; color: #222222; white-space: pre-wrap;">${payload.message}</div>
+        <div style="background-color: #f7f5f0; border-radius: 6px; padding: 18px; font-size: 14px; line-height: 1.6; color: #222222; white-space: pre-wrap;">${safeMessage}</div>
       </div>
 
       <!-- Action Button -->
       <div style="text-align: center; margin-top: 32px; padding-top: 24px; border-top: 1px solid #eee8db;">
-        <a href="mailto:${payload.email}?subject=Re:%20${encodeURIComponent(payload.subject)}%20-%20Unique%20Boutique" 
+        <a href="mailto:${encodeURIComponent(payload.email)}?subject=Re:%20${encodeURIComponent(payload.subject)}%20-%20Unique%20Boutique" 
            style="display: inline-block; background-color: #121212; color: #d4af37; padding: 12px 28px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.5px; text-decoration: none; border-radius: 4px; border: 1px solid #d4af37;">
-          Reply to ${payload.name}
+          Reply to ${safeName}
         </a>
       </div>
     </div>
@@ -100,7 +115,7 @@ function buildContactEmailHtml(payload: ContactNotificationPayload): string {
     <!-- Footer -->
     <div style="background-color: #1a1a1a; padding: 20px; text-align: center; color: #888888; font-size: 11px;">
       <p style="margin: 0;">Unique Boutique • Handcrafted Bahawalpur Bridal & Festive Haute Couture</p>
-      <p style="margin: 4px 0 0 0; color: #666666;">WhatsApp Concierge: +92 323 0723602 • https://uniqueboutique1.vercel.app</p>
+      <p style="margin: 4px 0 0 0; color: #666666;">WhatsApp Concierge: +92 323 0723602 • ${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'}</p>
     </div>
   </div>
 </body>

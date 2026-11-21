@@ -95,7 +95,9 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
       `*Base Fabric:* ${fabric}`,
       `*Craft Technique:* ${craft}`,
       `*Listed Price:* ${priceFormatted} ${product ? `(PKR ${product.price.toLocaleString()})` : ''}`,
-      product?.images?.[0] ? `*Reference Image:* https://unique-boutique17.vercel.app${product.images[0]}` : null,
+      product?.images?.[0]
+        ? `*Reference Image:* ${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'}${product.images[0]}`
+        : null,
       '----------------------------------------',
       `*Occasion:* ${selectedOccasion}`,
       `*Colorway / Dye:* ${chosenColor}`,

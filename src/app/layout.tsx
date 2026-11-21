@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { NavbarAtelier } from "@/components/NavbarAtelier";
 import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
@@ -6,7 +7,7 @@ import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import GeminiNanoPanel from "@/components/GeminiNanoPanel";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.pk";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.tech";
 
 export const metadata: Metadata = {
   title: {
@@ -159,6 +160,7 @@ export default function RootLayout({
             </CartProvider>
           </CurrencyProvider>
         </ToastProvider>
+        <Analytics />
       </body>
     </html>
   );

@@ -68,10 +68,11 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
     }
 
     const phone = '923230723602';
-    const imageRef = primaryImage ? `\n*Reference Image:* https://unique-boutique17.vercel.app${primaryImage}` : '';
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+    const imageRef = primaryImage ? `\n*Reference Image:* ${siteUrl}${primaryImage}` : '';
     const message = `*VIP BESPOKE ATELIER INQUIRY*\nUnique Boutique Bahawalpur\n--------------------------------\n*Piece:* ${product.name}\n*SKU / Design:* ${product.designNumber || product.id}\n*Fabric:* ${product.fabric}\n*Craft:* ${product.workType || product.category.toUpperCase()}\n*Price:* ${formatPrice(product.price)} (PKR ${product.price.toLocaleString()})${imageRef}\n--------------------------------\nAssalam-o-Alaikum! I would like to inquire about availability, custom color dyeing, and size measurements for this piece.`;
 
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -250,11 +251,11 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
             {/* Price Row with Multi-Currency & WhatsApp Trigger */}
             <div className="pt-2 border-t border-[#E2D9C8]/70 flex items-center justify-between">
               <div>
-                <span className="font-serif text-base font-bold text-[#1C1917] block leading-none">
+                <span className="font-serif text-base font-bold text-[#1C1917] block leading-none tabular-nums">
                   {formatPrice(product.price)}
                 </span>
                 {currency !== 'PKR' && (
-                  <span className="text-[9px] uppercase tracking-wider text-[#78746E]">
+                  <span className="text-[9px] uppercase tracking-wider text-[#78746E] tabular-nums">
                     PKR {product.price.toLocaleString()}
                   </span>
                 )}
@@ -297,10 +298,12 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                   </div>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setIsMacroZoomOpen(false)}
-                  className="p-1.5 text-[#78746E] hover:text-[#1C1917] transition-colors"
+                  aria-label="Close macro craft inspection"
+                  className="p-1.5 text-[#78746E] hover:text-[#1C1917] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-sm"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5" aria-hidden="true" />
                 </button>
               </div>
 
@@ -322,7 +325,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                     <span>Inspection Notes: {product.workType || product.category}</span>
                   </div>
                   <p className="text-[11px] text-[#E2D9C8]/90 leading-relaxed font-sans">
-                    Hand-hammered pure metallic wire twisted into Dana points. Scalloped edges tucked with gold thread on 80g pure chiffon base.
+                    {product.description} Handcrafted on {product.fabric} in {product.madeIn || 'Bahawalpur'}.
                   </p>
                 </div>
               </div>

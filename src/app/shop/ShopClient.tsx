@@ -10,8 +10,13 @@ import { WhatsAppOrderModal } from '@/components/WhatsAppOrderModal';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { Button } from '@/components/ui/Button';
 
-type CategoryFilter = 'all' | 'gota' | 'mukesh' | 'karahi' | 'mixed';
+type CategoryFilter = 'all' | Product['category'];
 type SortOption = 'featured' | 'price-low' | 'price-high';
+
+const MAX_CATALOG_PRICE = Math.max(
+  100000,
+  Math.ceil(Math.max(...products.map((p) => p.price), 0) / 5000) * 5000
+);
 
 function ShopContent() {
   const searchParams = useSearchParams();
@@ -21,7 +26,7 @@ function ShopContent() {
   const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('featured');
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 85000]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, MAX_CATALOG_PRICE]);
   const [showFilters, setShowFilters] = useState(false);
   const [selectedProductForModal, setSelectedProductForModal] = useState<Product | null>(null);
   const [isWhatsAppModalOpen, setIsWhatsAppModalOpen] = useState(false);
@@ -30,8 +35,9 @@ function ShopContent() {
   useEffect(() => {
     const categoryParam = searchParams.get('category');
     const queryParam = searchParams.get('q');
+    const validCategories = ['all', ...categories.map((c) => c.id)];
 
-    if (categoryParam && ['all', 'gota', 'mukesh', 'karahi', 'mixed'].includes(categoryParam)) {
+    if (categoryParam && validCategories.includes(categoryParam)) {
       setSelectedCategory(categoryParam as CategoryFilter);
     } else if (!categoryParam) {
       setSelectedCategory('all');
@@ -92,7 +98,7 @@ function ShopContent() {
   const handleResetAll = () => {
     setSelectedCategory('all');
     setSearchQuery('');
-    setPriceRange([0, 85000]);
+    setPriceRange([0, MAX_CATALOG_PRICE]);
     setSortBy('featured');
     router.replace('/shop');
   };
@@ -203,18 +209,29 @@ function ShopContent() {
                 Embroidery Craft
               </h3>
               <div className="space-y-1.5">
-                {(['all', 'gota', 'mukesh', 'karahi', 'mixed'] as CategoryFilter[]).map((c) => (
+                <button
+                  type="button"
+                  onClick={() => setSelectedCategory('all')}
+                  className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                    selectedCategory === 'all'
+                      ? 'bg-[#1C1917] text-[#D4AF37] font-bold'
+                      : 'text-[#1C1917]/75 hover:bg-[#F4EFEA]'
+                  }`}
+                >
+                  All Masterworks
+                </button>
+                {categories.map((cat) => (
                   <button
-                    key={c}
+                    key={cat.id}
                     type="button"
-                    onClick={() => setSelectedCategory(c)}
-                    className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-all ${
-                      selectedCategory === c
+                    onClick={() => setSelectedCategory(cat.id as CategoryFilter)}
+                    className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                      selectedCategory === cat.id
                         ? 'bg-[#1C1917] text-[#D4AF37] font-bold'
                         : 'text-[#1C1917]/75 hover:bg-[#F4EFEA]'
                     }`}
                   >
-                    {c === 'all' ? 'All Masterworks' : `${c} Work`}
+                    {cat.name}
                   </button>
                 ))}
               </div>
@@ -228,14 +245,15 @@ function ShopContent() {
               <div className="space-y-3">
                 <input
                   type="range"
+                  aria-label="Maximum budget filter"
                   min="0"
-                  max="85000"
+                  max={MAX_CATALOG_PRICE}
                   step="2500"
                   value={priceRange[1]}
                   onChange={(e) => setPriceRange([0, parseInt(e.target.value, 10)])}
                   className="w-full accent-[#D4AF37]"
                 />
-                <div className="flex justify-between text-xs text-[#78746E] font-medium">
+                <div className="flex justify-between text-xs text-[#78746E] font-medium tabular-nums">
                   <span>{formatPrice(0)}</span>
                   <span className="text-[#1C1917] font-bold">Up to {formatPrice(priceRange[1])}</span>
                 </div>

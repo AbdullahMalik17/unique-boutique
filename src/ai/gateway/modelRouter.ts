@@ -56,7 +56,209 @@ export function extractAndParseJson<T>(rawText: string, fallback?: T): T {
   }
 }
 
+const PROVIDER_TIMEOUT_MS = 8000;
+const HEALTH_PING_TIMEOUT_MS = 6000;
+const CANONICAL_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+
+/**
+ * Cleanly validate an environment key without exposing its value.
+ * Rejects empty strings and template placeholders from .env.example.
+ */
+function readCleanKey(raw: string | undefined | null): string | null {
+  if (!raw) return null;
+  const cleaned = raw.trim().replace(/^["']|["']$/g, '');
+  if (cleaned.length < 12) return null;
+  const lower = cleaned.toLowerCase();
+  if (
+    lower.includes('your_') ||
+    lower.includes('your-') ||
+    cleaned.endsWith('...') ||
+    cleaned === 'AIzaSy...' ||
+    cleaned === 'sk-or-v1-...' ||
+    cleaned === 'sk-ant-...' ||
+    cleaned === 'sk-...'
+  ) {
+    return null;
+  }
+  return cleaned;
+}
+
+/**
+ * Strip anything that looks like an API key or bearer token from error logs.
+ */
+function sanitizeErrorReason(err: unknown): string {
+  const raw = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+  return raw
+    .replace(/AIza[0-9A-Za-z\-_]{10,}/g, '[REDACTED_GEMINI_KEY]')
+    .replace(/sk-[a-zA-Z0-9\-_]{10,}/g, '[REDACTED_API_KEY]')
+    .replace(/Bearer\s+[a-zA-Z0-9\-_.]+/gi, 'Bearer [REDACTED]')
+    .slice(0, 300);
+}
+
+export interface ProviderHealthReport {
+  status: 'ok' | 'degraded';
+  providers: {
+    google: boolean;
+    openrouter: boolean;
+    anthropic: boolean;
+    openai: boolean;
+  };
+  activeProvider: ModelProviderName | null;
+  livePing: {
+    ok: boolean;
+    provider: ModelProviderName | null;
+    model: string | null;
+    latencyMs: number;
+    error?: string;
+  };
+  timestamp: string;
+}
+
 export class ModelRouter {
+  /**
+   * Inspect which AI providers have valid non-placeholder keys configured.
+   * Never returns key material.
+   */
+  getConfiguredProviders() {
+    const googleKey =
+      readCleanKey(apiKeyRotation.getCurrentKey()) ||
+      readCleanKey(process.env.GOOGLE_GENERATIVE_AI_API_KEY) ||
+      readCleanKey(process.env.GEMINI_API_KEY);
+    const openrouterKey = readCleanKey(process.env.OPENROUTER_API_KEY);
+    const anthropicKey = readCleanKey(process.env.ANTHROPIC_API_KEY);
+    const openaiKey = readCleanKey(process.env.OPENAI_API_KEY);
+
+    return {
+      google: Boolean(googleKey),
+      openrouter: Boolean(openrouterKey),
+      anthropic: Boolean(anthropicKey),
+      openai: Boolean(openaiKey),
+    };
+  }
+
+  /**
+   * Lightweight live connectivity ping for GET /api/ai/health (no secrets exposed)
+   */
+  async checkHealth(): Promise<ProviderHealthReport> {
+    const configured = this.getConfiguredProviders();
+    const startTime = Date.now();
+    const timestamp = new Date().toISOString();
+
+    // Pick highest-priority configured provider (Google Gemini first if configured, then OpenRouter, Anthropic, OpenAI)
+    if (configured.google) {
+      const apiKey =
+        readCleanKey(apiKeyRotation.getCurrentKey()) ||
+        readCleanKey(process.env.GOOGLE_GENERATIVE_AI_API_KEY) ||
+        readCleanKey(process.env.GEMINI_API_KEY);
+      const modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+      try {
+        const google = createGoogleGenerativeAI({ apiKey: apiKey! });
+        const result = await generateText({
+          model: google(modelName),
+          prompt: 'Reply with OK.',
+          maxOutputTokens: 8,
+          maxRetries: 0,
+          abortSignal: AbortSignal.timeout(HEALTH_PING_TIMEOUT_MS),
+          providerOptions: {
+            google: {
+              thinkingConfig: { thinkingBudget: 0 },
+            },
+          },
+        });
+        return {
+          status: 'ok',
+          providers: configured,
+          activeProvider: 'google',
+          livePing: {
+            ok: Boolean(result.text),
+            provider: 'google',
+            model: modelName,
+            latencyMs: Date.now() - startTime,
+          },
+          timestamp,
+        };
+      } catch (err) {
+        return {
+          status: 'degraded',
+          providers: configured,
+          activeProvider: 'google',
+          livePing: {
+            ok: false,
+            provider: 'google',
+            model: modelName,
+            latencyMs: Date.now() - startTime,
+            error: sanitizeErrorReason(err),
+          },
+          timestamp,
+        };
+      }
+    }
+
+    if (configured.openrouter) {
+      const apiKey = readCleanKey(process.env.OPENROUTER_API_KEY)!;
+      const modelName = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
+      try {
+        const openai = new OpenAI({
+          apiKey,
+          baseURL: 'https://openrouter.ai/api/v1',
+          maxRetries: 0,
+          defaultHeaders: {
+            'HTTP-Referer': CANONICAL_SITE_URL,
+            'X-Title': 'Unique Boutique AI Atelier',
+          },
+        });
+        const completion = await openai.chat.completions.create(
+          {
+            model: modelName,
+            messages: [{ role: 'user', content: 'Reply with OK.' }],
+            max_tokens: 8,
+          },
+          { signal: AbortSignal.timeout(HEALTH_PING_TIMEOUT_MS) }
+        );
+        return {
+          status: 'ok',
+          providers: configured,
+          activeProvider: 'openrouter',
+          livePing: {
+            ok: Boolean(completion.choices[0]?.message?.content),
+            provider: 'openrouter',
+            model: modelName,
+            latencyMs: Date.now() - startTime,
+          },
+          timestamp,
+        };
+      } catch (err) {
+        return {
+          status: 'degraded',
+          providers: configured,
+          activeProvider: 'openrouter',
+          livePing: {
+            ok: false,
+            provider: 'openrouter',
+            model: modelName,
+            latencyMs: Date.now() - startTime,
+            error: sanitizeErrorReason(err),
+          },
+          timestamp,
+        };
+      }
+    }
+
+    return {
+      status: 'degraded',
+      providers: configured,
+      activeProvider: null,
+      livePing: {
+        ok: false,
+        provider: null,
+        model: null,
+        latencyMs: Date.now() - startTime,
+        error: 'No AI provider API keys configured in environment.',
+      },
+      timestamp,
+    };
+  }
+
   /**
    * Primary entry point to generate structured AI response with multi-provider fallback
    */
@@ -70,27 +272,33 @@ export class ModelRouter {
     let attemptsCount = 0;
     let fallbackOccurred = false;
 
-    // Determine Provider Execution Order
+    const configured = this.getConfiguredProviders();
+
+    // Determine Provider Execution Order — only include providers with valid configured keys
     const providersToTry: ModelProviderName[] = [];
     if (options.preferredProvider) {
-      providersToTry.push(options.preferredProvider);
+      const pref = options.preferredProvider;
+      if (
+        (pref === 'google' && configured.google) ||
+        (pref === 'openrouter' && configured.openrouter) ||
+        (pref === 'anthropic' && configured.anthropic) ||
+        (pref === 'openai' && configured.openai)
+      ) {
+        providersToTry.push(pref);
+      }
     }
 
-    // Provider priority order:
-    // 1. OpenRouter (if OPENROUTER_API_KEY set)
-    // 2. Google Gemini (if GEMINI_API_KEY or GOOGLE_GENERATIVE_AI_API_KEY set)
-    // 3. Anthropic Claude (if ANTHROPIC_API_KEY set)
-    // 4. OpenAI (if OPENAI_API_KEY set)
-    if (process.env.OPENROUTER_API_KEY && !providersToTry.includes('openrouter')) {
-      providersToTry.push('openrouter');
-    }
-    if (!providersToTry.includes('google')) {
+    // Prioritize configured providers: Google Gemini -> OpenRouter -> Anthropic -> OpenAI
+    if (configured.google && !providersToTry.includes('google')) {
       providersToTry.push('google');
     }
-    if (process.env.ANTHROPIC_API_KEY && !providersToTry.includes('anthropic')) {
+    if (configured.openrouter && !providersToTry.includes('openrouter')) {
+      providersToTry.push('openrouter');
+    }
+    if (configured.anthropic && !providersToTry.includes('anthropic')) {
       providersToTry.push('anthropic');
     }
-    if (process.env.OPENAI_API_KEY && !providersToTry.includes('openai')) {
+    if (configured.openai && !providersToTry.includes('openai')) {
       providersToTry.push('openai');
     }
 
@@ -98,14 +306,13 @@ export class ModelRouter {
       attemptsCount++;
       try {
         if (providerName === 'google') {
-          const res = await this.executeGeminiStructured<T>(prompt, schema, options);
+          const { object: res, modelUsed } = await this.executeGeminiStructured<T>(prompt, schema, options);
           const latencyMs = Date.now() - startTime;
-          const modelName = options.modelName || process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 
           aiLogger.logEvent({
             agentName,
             provider: 'google',
-            model: modelName,
+            model: modelUsed,
             latencyMs,
             success: true,
             fallbackTriggered: fallbackOccurred,
@@ -115,7 +322,7 @@ export class ModelRouter {
             object: res,
             metrics: {
               providerUsed: 'google',
-              modelName,
+              modelName: modelUsed,
               latencyMs,
               fallbackOccurred,
               attemptsCount,
@@ -123,15 +330,14 @@ export class ModelRouter {
           };
         }
 
-        if (providerName === 'openrouter' && process.env.OPENROUTER_API_KEY) {
-          const res = await this.executeOpenRouterStructured<T>(prompt, schema, options);
+        if (providerName === 'openrouter') {
+          const { object: res, modelUsed } = await this.executeOpenRouterStructured<T>(prompt, schema, options);
           const latencyMs = Date.now() - startTime;
-          const modelName = options.modelName || process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
 
           aiLogger.logEvent({
             agentName,
             provider: 'openrouter',
-            model: modelName,
+            model: modelUsed,
             latencyMs,
             success: true,
             fallbackTriggered: fallbackOccurred,
@@ -141,7 +347,7 @@ export class ModelRouter {
             object: res,
             metrics: {
               providerUsed: 'openrouter',
-              modelName,
+              modelName: modelUsed,
               latencyMs,
               fallbackOccurred,
               attemptsCount,
@@ -149,10 +355,10 @@ export class ModelRouter {
           };
         }
 
-        if (providerName === 'anthropic' && process.env.ANTHROPIC_API_KEY) {
+        if (providerName === 'anthropic') {
+          const modelName = options.modelName || process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514';
           const res = await this.executeAnthropicStructured<T>(prompt, schema, options);
           const latencyMs = Date.now() - startTime;
-          const modelName = options.modelName || process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
 
           aiLogger.logEvent({
             agentName,
@@ -175,41 +381,51 @@ export class ModelRouter {
           };
         }
 
-        if (providerName === 'openai' && process.env.OPENAI_API_KEY) {
-          fallbackOccurred = true;
+        if (providerName === 'openai') {
+          const modelName = options.modelName || 'gpt-4o-mini';
           const res = await this.executeOpenAIStructured<T>(prompt, schema, options);
           const latencyMs = Date.now() - startTime;
 
           aiLogger.logEvent({
             agentName,
             provider: 'openai',
-            model: options.modelName || 'gpt-4o-mini',
+            model: modelName,
             latencyMs,
             success: true,
-            fallbackTriggered: true,
+            fallbackTriggered: fallbackOccurred,
           });
 
           return {
             object: res,
             metrics: {
               providerUsed: 'openai',
-              modelName: options.modelName || 'gpt-4o-mini',
+              modelName,
               latencyMs,
-              fallbackOccurred: true,
+              fallbackOccurred,
               attemptsCount,
             },
           };
         }
-      } catch (err: any) {
+      } catch (err: unknown) {
         fallbackOccurred = true;
-        console.warn(`[AI Router] Provider '${providerName}' failed:`, err?.message || err);
+        const safeReason = sanitizeErrorReason(err);
+        console.warn(
+          JSON.stringify({
+            event: 'ai_provider_failure',
+            agentName,
+            provider: providerName,
+            attempt: attemptsCount,
+            elapsedMs: Date.now() - startTime,
+            reason: safeReason,
+          })
+        );
         aiLogger.logEvent({
           agentName,
           provider: providerName,
           model: 'unknown',
           latencyMs: Date.now() - startTime,
           success: false,
-          error: err?.message || String(err),
+          error: safeReason,
         });
       }
     }
@@ -229,39 +445,37 @@ export class ModelRouter {
   }
 
   /**
-   * Execute Google Gemini model via Vercel AI SDK with dynamic key injection and text fallback
+   * Execute Google Gemini model via Vercel AI SDK v6 with per-call 8s AbortSignal timeout
    */
   private async executeGeminiStructured<T>(
     prompt: string,
     schema: any,
     options: GenerationOptions
-  ): Promise<T> {
-    const rawKey =
-      apiKeyRotation.getCurrentKey() ||
-      process.env.GOOGLE_GENERATIVE_AI_API_KEY ||
-      process.env.GEMINI_API_KEY ||
-      '';
-
-    const apiKey = rawKey.trim().replace(/^["']|["']$/g, '');
+  ): Promise<{ object: T; modelUsed: string }> {
+    const apiKey =
+      readCleanKey(apiKeyRotation.getCurrentKey()) ||
+      readCleanKey(process.env.GOOGLE_GENERATIVE_AI_API_KEY) ||
+      readCleanKey(process.env.GEMINI_API_KEY);
 
     if (!apiKey) {
       throw new Error('No Google Gemini API key available in environment');
     }
 
     const google = createGoogleGenerativeAI({ apiKey });
-    
-    // Modern Gemini model candidate sequence: prioritize 2.5-flash -> 1.5-flash
+
+    // Current supported Gemini Flash models (deprecated gemini-1.5-flash removed)
     const candidateModels = Array.from(
-      new Set([
-        options.modelName,
-        process.env.GEMINI_MODEL,
-        'gemini-2.5-flash',
-        'gemini-1.5-flash',
-        'gemini-2.0-flash',
-      ].filter(Boolean) as string[])
+      new Set(
+        [
+          options.modelName,
+          process.env.GEMINI_MODEL,
+          'gemini-2.5-flash',
+          'gemini-2.0-flash',
+        ].filter(Boolean) as string[]
+      )
     );
 
-    let lastError: any = null;
+    let lastError: unknown = null;
 
     for (const modelName of candidateModels) {
       try {
@@ -274,35 +488,67 @@ export class ModelRouter {
             system: options.systemPrompt,
             prompt,
             temperature: options.temperature ?? 0.7,
-            maxOutputTokens: options.maxTokens ?? 2000,
+            maxOutputTokens: options.maxTokens ?? 1400,
+            maxRetries: 0,
+            abortSignal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+            providerOptions: {
+              google: {
+                thinkingConfig: { thinkingBudget: 0 },
+              },
+            },
           });
 
           apiKeyRotation.reportSuccess();
-          return result.object as T;
+          return { object: result.object as T, modelUsed: modelName };
         } catch (schemaErr: any) {
-          // Schema enforcement issue or structured output unsupported on specific endpoint;
-          // fall back to generateText with extractAndParseJson
+          const errName = String(schemaErr?.name || '');
+          const errMsg = String(schemaErr?.message || '');
+          // Do not retry with generateText if the call timed out or failed auth/quota
+          if (
+            errName === 'TimeoutError' ||
+            errName === 'AbortError' ||
+            errMsg.includes('401') ||
+            errMsg.includes('403') ||
+            errMsg.includes('429') ||
+            errMsg.includes('404') ||
+            errMsg.includes('API_KEY_INVALID')
+          ) {
+            throw schemaErr;
+          }
+
+          // Schema enforcement issue: fall back to generateText with extractAndParseJson
           const textResult = await generateText({
             model,
             system: `${options.systemPrompt || ''}\n\nIMPORTANT: Return ONLY a valid, raw JSON object conforming strictly to the requested schema. Do not include markdown ticks (\`\`\`).`,
             prompt,
             temperature: options.temperature ?? 0.7,
-            maxOutputTokens: options.maxTokens ?? 2000,
+            maxOutputTokens: options.maxTokens ?? 1400,
+            maxRetries: 0,
+            abortSignal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+            providerOptions: {
+              google: {
+                thinkingConfig: { thinkingBudget: 0 },
+              },
+            },
           });
 
           const parsed = extractAndParseJson<T>(textResult.text);
           apiKeyRotation.reportSuccess();
-          return parsed;
+          return { object: parsed, modelUsed: modelName };
         }
       } catch (err: any) {
         lastError = err;
         const msg = String(err?.message || err);
-        // If it's a 404 (model not found), proceed to try the next model candidate
         if (msg.includes('404') || msg.includes('not found') || msg.includes('unsupported')) {
-          console.warn(`[Gemini Model] Model '${modelName}' not available, trying next candidate...`);
+          console.warn(
+            JSON.stringify({
+              event: 'gemini_model_unavailable',
+              model: modelName,
+              reason: sanitizeErrorReason(err),
+            })
+          );
           continue;
         }
-        // If auth error or rate limit, report and rethrow
         apiKeyRotation.reportFailure(err);
         throw err;
       }
@@ -313,17 +559,17 @@ export class ModelRouter {
   }
 
   /**
-   * Execute Anthropic Claude model via Anthropic Messages API
+   * Execute Anthropic Claude model via Anthropic Messages API with 8s timeout
    */
   private async executeAnthropicStructured<T>(
     prompt: string,
     schema: any,
     options: GenerationOptions
   ): Promise<T> {
-    const apiKey = process.env.ANTHROPIC_API_KEY;
+    const apiKey = readCleanKey(process.env.ANTHROPIC_API_KEY);
     if (!apiKey) throw new Error('ANTHROPIC_API_KEY missing');
 
-    const modelName = options.modelName || process.env.ANTHROPIC_MODEL || 'claude-3-5-sonnet-20241022';
+    const modelName = options.modelName || process.env.ANTHROPIC_MODEL || 'claude-sonnet-4-20250514';
     const system = `${options.systemPrompt || ''}\n\nCRITICAL: Return ONLY a valid JSON object matching the requested schema. No conversational filler, no code blocks.`;
 
     const res = await fetch('https://api.anthropic.com/v1/messages', {
@@ -339,31 +585,31 @@ export class ModelRouter {
         system,
         messages: [{ role: 'user', content: prompt }],
       }),
+      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
 
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`Anthropic API error ${res.status}: ${errText}`);
+      throw new Error(`Anthropic API error ${res.status}: ${errText.slice(0, 200)}`);
     }
 
     const data = await res.json();
     const rawText = data.content?.[0]?.text || '{}';
-    const cleanJson = rawText.replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
-    return JSON.parse(cleanJson) as T;
+    return extractAndParseJson<T>(rawText);
   }
 
   /**
-   * Execute OpenAI model via OpenAI SDK
+   * Execute OpenAI model via OpenAI SDK with 8s timeout
    */
   private async executeOpenAIStructured<T>(
     prompt: string,
     schema: any,
     options: GenerationOptions
   ): Promise<T> {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const apiKey = readCleanKey(process.env.OPENAI_API_KEY);
     if (!apiKey) throw new Error('OPENAI_API_KEY missing');
 
-    const openai = new OpenAI({ apiKey });
+    const openai = new OpenAI({ apiKey, maxRetries: 0 });
     const modelName = options.modelName || 'gpt-4o-mini';
 
     const messages: any[] = [];
@@ -372,83 +618,89 @@ export class ModelRouter {
     }
     messages.push({ role: 'user', content: prompt });
 
-    const completion = await openai.chat.completions.create({
-      model: modelName,
-      messages,
-      temperature: options.temperature ?? 0.7,
-      max_tokens: options.maxTokens ?? 2000,
-      response_format: { type: 'json_object' },
-    });
+    const completion = await openai.chat.completions.create(
+      {
+        model: modelName,
+        messages,
+        temperature: options.temperature ?? 0.7,
+        max_tokens: options.maxTokens ?? 2000,
+        response_format: { type: 'json_object' },
+      },
+      { signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) }
+    );
 
     const content = completion.choices[0]?.message?.content || '{}';
     return extractAndParseJson<T>(content);
   }
 
   /**
-   * Execute OpenRouter model via OpenAI SDK (OpenAI-compatible)
-   * Supports auto-fallback between primary and free tier models, and handles response_format rejections.
+   * Execute OpenRouter model via OpenAI SDK (OpenAI-compatible) with 8s timeout
    */
   private async executeOpenRouterStructured<T>(
     prompt: string,
     schema: any,
     options: GenerationOptions
-  ): Promise<T> {
-    const rawKey = process.env.OPENROUTER_API_KEY || '';
-    const apiKey = rawKey.trim().replace(/^["']|["']$/g, '');
+  ): Promise<{ object: T; modelUsed: string }> {
+    const apiKey = readCleanKey(process.env.OPENROUTER_API_KEY);
     if (!apiKey) throw new Error('OPENROUTER_API_KEY missing');
 
     const openai = new OpenAI({
       apiKey,
       baseURL: 'https://openrouter.ai/api/v1',
+      maxRetries: 0,
       defaultHeaders: {
-        'HTTP-Referer': process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique1.vercel.app',
+        'HTTP-Referer': CANONICAL_SITE_URL,
         'X-Title': 'Unique Boutique AI Atelier',
       },
     });
 
-    // Priority sequence of models: User preference -> Gemini 2.5 Flash -> Flash Lite -> Free models
     const modelCandidates = Array.from(
-      new Set([
-        options.modelName,
-        process.env.OPENROUTER_MODEL,
-        'google/gemini-2.5-flash',
-        'google/gemini-2.5-flash-lite',
-        'google/gemma-4-31b-it:free',
-        'meta-llama/llama-3.3-70b-instruct:free',
-      ].filter(Boolean) as string[])
+      new Set(
+        [
+          options.modelName,
+          process.env.OPENROUTER_MODEL,
+          'google/gemini-2.5-flash',
+          'google/gemini-2.5-flash-lite',
+          'meta-llama/llama-3.3-70b-instruct:free',
+        ].filter(Boolean) as string[]
+      )
     );
 
     const systemPrompt = `${options.systemPrompt || ''}\n\nCRITICAL: You must return ONLY a single valid raw JSON object matching the requested schema. Do not include markdown ticks (\`\`\`), code fences, or explanatory text.`;
 
-    const messages: any[] = [];
-    messages.push({ role: 'system', content: systemPrompt });
-    messages.push({ role: 'user', content: prompt });
+    const messages: any[] = [
+      { role: 'system', content: systemPrompt },
+      { role: 'user', content: prompt },
+    ];
 
-    let lastError: any = null;
+    let lastError: unknown = null;
 
     for (const modelName of modelCandidates) {
       try {
         let completion;
         try {
-          // Attempt with json_object response_format
-          completion = await openai.chat.completions.create({
-            model: modelName,
-            messages,
-            temperature: options.temperature ?? 0.7,
-            max_tokens: options.maxTokens ?? 2000,
-            response_format: { type: 'json_object' },
-          });
-        } catch (formatErr: any) {
-          const errMsg = String(formatErr?.message || formatErr).toLowerCase();
-          // If the model rejects response_format (common on OpenRouter), retry in standard mode
-          if (errMsg.includes('response_format') || errMsg.includes('400') || errMsg.includes('not supported')) {
-            console.warn(`[OpenRouter] Model ${modelName} does not support json_object mode, retrying with raw prompt instruction...`);
-            completion = await openai.chat.completions.create({
+          completion = await openai.chat.completions.create(
+            {
               model: modelName,
               messages,
               temperature: options.temperature ?? 0.7,
               max_tokens: options.maxTokens ?? 2000,
-            });
+              response_format: { type: 'json_object' },
+            },
+            { signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) }
+          );
+        } catch (formatErr: any) {
+          const errMsg = String(formatErr?.message || formatErr).toLowerCase();
+          if (errMsg.includes('response_format') || errMsg.includes('400') || errMsg.includes('not supported')) {
+            completion = await openai.chat.completions.create(
+              {
+                model: modelName,
+                messages,
+                temperature: options.temperature ?? 0.7,
+                max_tokens: options.maxTokens ?? 2000,
+              },
+              { signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS) }
+            );
           } else {
             throw formatErr;
           }
@@ -456,11 +708,16 @@ export class ModelRouter {
 
         const rawContent = completion.choices[0]?.message?.content || '';
         const parsed = extractAndParseJson<T>(rawContent);
-        return parsed;
-      } catch (modelErr: any) {
+        return { object: parsed, modelUsed: modelName };
+      } catch (modelErr: unknown) {
         lastError = modelErr;
-        const msg = String(modelErr?.message || modelErr);
-        console.warn(`[OpenRouter] Model candidate '${modelName}' failed: ${msg}. Attempting next candidate...`);
+        console.warn(
+          JSON.stringify({
+            event: 'openrouter_model_failure',
+            model: modelName,
+            reason: sanitizeErrorReason(modelErr),
+          })
+        );
         continue;
       }
     }

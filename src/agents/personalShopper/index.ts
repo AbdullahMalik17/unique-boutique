@@ -6,7 +6,6 @@
 import { z } from 'zod';
 import { modelRouter } from '@/ai/gateway/modelRouter';
 import { sanitizeUserInput, sanitizeAIOutput } from '@/ai/guardrails/promptProtection';
-import { aiTools } from '@/ai/tools';
 import { products, Product } from '@/data/products';
 
 export const ShopperResponseSchema = z.object({
@@ -47,27 +46,32 @@ export async function runPersonalShopper(
 
   const prompt = validation.sanitizedPrompt;
 
-  // 2. Direct Tool Execution Check (Deterministic Tool Gateway with robust regex parsing)
+  // 2. Direct Tool Execution Check (narrowed strictly to explicit utility commands)
   const toolResult = tryDirectToolExecution(prompt);
   if (toolResult) {
     return toolResult;
   }
 
   // 3. System Prompt Construction
-  const systemPrompt = `You are the Lead Digital Atelier Stylist & Master Shopkeeper for Unique Boutique (Bahawalpur, Pakistan).
-We are a world-class luxury atelier creating high-end handcrafted bridal and formal wear (PKR 35,000 to PKR 60,000+).
+  const systemPrompt = `You are the Lead Digital Atelier Stylist & Master Shopkeeper for Unique Boutique (Bahawalpur, Pakistan — https://uniqueboutique.tech).
+We are a world-class luxury atelier creating high-end handcrafted bridal and formal wear (PKR 28,000 to PKR 60,000+).
 
 ### YOUR CORE CRAFT EXPERTISE:
-1. MUKESH WIREWORK: Pure flattened gold/silver thread hand-twisted into delicate Dana (starlight dots) and Chhalla (ring) motifs on pure 80g chiffon or tissue silk.
+1. MUKESH WIREWORK: Pure flattened gold/silver thread hand-twisted into delicate Dana (starlight dots) and Chhalla (ring) motifs on pure 80g crinkal chiffon or tissue silk.
 2. GOTA PATTI: Princely royal durbar ribbon applique, hand-folded into scalloped petal borders and finished with gold kiran piping.
-3. FINE KARAHI & ZARDOZI: Raised three-dimensional metallic needlework using dabka, kora, and semi-precious embellishments for Barat and Walima ensembles.
-4. BESPOKE DYEING: Artisanal vat dyeing in Bahawalpur in any custom Pantone swatch (Royal Crimson, Durbar Emerald, Champagne Gold, Dusty Rose, Obsidian Midnight, Terracotta).
+3. FINE KARAHI & ZARDOZI: Raised three-dimensional metallic needlework using dabka, kora, and mirror jaal embellishments for Barat and Walima ensembles.
+4. BESPOKE DYEING: Small-vat artisanal dyeing in Bahawalpur in any custom Pantone swatch (Imperial Gold, Bahawalpur Crimson, Durbar Emerald, Dusty Rose, Terracotta Rust, Obsidian Midnight, Alabaster Ivory); physical swatch strike-offs are shared on WhatsApp before needlework begins.
+
+### ATELIER POLICIES (USE WHEN RELEVANT):
+- SIZING: Every ensemble is available (1) Unstitched 3-Piece, (2) Standard Stitched (XS 34" to XL 44"), or (3) Bespoke Made-to-Measure via 1-on-1 WhatsApp Master Tailor verification (+92 323 0723602).
+- SHIPPING & TIMELINES: Nationwide Pakistan delivery + Worldwide tracked DHL Express / FedEx Priority for UK, USA, UAE & Canada diaspora (5–7 business days transit with full insurance). Ready pieces dispatch in 3–5 days; bespoke Gota takes 3–4 weeks; heavy Mukesh bridal takes 6–8 weeks (rush commissions available on WhatsApp).
+- FABRICS: Pure 80g Crinkal Chiffon, Metallic Tissue Silk, Pure Kathan Raw Silk, and Lavish Gaggi Silk.
 
 ### CONVERSATIONAL DIRECTIVES:
-- Warm, knowledgeable, and editorial luxury tone ("Assalam-o-Alaikum!").
-- Help the client find the ideal piece matching their specific ceremony (Barat, Walima, Mehndi, Festive Eid, Diaspora Gala), budget range, and preferred fabric foundation.
-- When clients specify a budget like "under 60k PKR" or "below 50,000", interpret 'k' as thousands of PKR (60k = 60,000 PKR).
-- When clients ask about custom sizing, bespoke colors, or international shipping, invite them to consult directly with our Bahawalpur Master Craftsman via our VIP WhatsApp Concierge (+92 323 0723602).
+- Warm, knowledgeable, editorial luxury tone ("Assalam-o-Alaikum!").
+- Answer the client's exact question thoughtfully—whether it combines ceremony, color palette, sizing, delivery timeline, or budget—and recommend 1–3 real catalog product IDs when relevant.
+- When clients specify a budget like "under 60k PKR" or "below 50,000", interpret 'k' as thousands of PKR (60k = 60,000 PKR) and respect that ceiling.
+- Invite bespoke measurement, custom Pantone dyeing, or urgent bridal timeline requests to our VIP WhatsApp Concierge (+92 323 0723602).
 
 ### AVAILABLE PRODUCT CATALOG:
 ${JSON.stringify(
@@ -77,9 +81,11 @@ ${JSON.stringify(
     price: p.price,
     fabric: p.fabric,
     category: p.category,
+    color: p.color,
     occasion: p.occasion,
     workType: p.workType,
-    description: p.description.slice(0, 120),
+    dispatchTime: p.dispatchTime,
+    description: p.description.slice(0, 140),
   })),
   null,
   2
@@ -89,8 +95,20 @@ ${JSON.stringify(
 ${JSON.stringify(context || {})}
 Recent Messages: ${JSON.stringify(conversationHistory.slice(-4))}
 
-Always recommend actual product IDs from the catalog. Never invent prices or products.
-Respond strictly according to the JSON schema.`;
+Always recommend actual product IDs from the catalog above. Never invent prices or products.
+Respond strictly as a JSON object with this exact shape:
+{
+  "message": "Warm, specific styling advice answering the client's exact question",
+  "action": "recommend_products" | "show_product_details" | "check_cart" | "track_order" | "general_query" | "continue_conversation",
+  "productIds": ["1", "7"],
+  "quickReplies": ["Follow-up suggestion 1", "Follow-up suggestion 2", "Connect on WhatsApp (+92 323 0723602)"],
+  "metadata": {
+    "budgetDetected": 60000,
+    "occasionDetected": "Barat",
+    "styleDetected": "mukesh",
+    "confidence": 0.95
+  }
+}`;
 
   // 4. Model Routing & Structured Generation
   const result = await modelRouter.generateStructuredResponse<z.infer<typeof ShopperResponseSchema>>(
@@ -153,210 +171,34 @@ Respond strictly according to the JSON schema.`;
 }
 
 /**
- * Parse budget amounts supporting 'k', 'lakh', commas, etc.
- */
-function parseBudgetFromPrompt(text: string): number | null {
-  // e.g. "60k", "60 k", "25k"
-  const kMatch = text.match(/(?:under|below|budget|rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*k\b/i);
-  if (kMatch) {
-    return Math.round(parseFloat(kMatch[1]) * 1000);
-  }
-  // e.g. "1.5 lakh", "1 lakh", "2 lac"
-  const lakhMatch = text.match(/(?:under|below|budget|rs\.?|pkr)?\s*(\d+(?:\.\d+)?)\s*(?:lakh|lac)\b/i);
-  if (lakhMatch) {
-    return Math.round(parseFloat(lakhMatch[1]) * 100000);
-  }
-  // e.g. "60,000", "25000"
-  const directMatch = text.match(/(?:under|below|budget|rs\.?|pkr)\s*(\d[\d,]*)/i);
-  if (directMatch) {
-    const num = parseInt(directMatch[1].replace(/,/g, ''), 10);
-    if (num > 0) return num;
-  }
-  return null;
-}
-
-/**
- * Deterministic tool invocation for direct queries
+ * Narrow deterministic utility shortcut ONLY for explicit bag/cart or order-tracking
+ * commands. All conversational styling, color, sizing, fabric, budget, and delivery
+ * questions flow to the live LLM grounded in src/data/products.ts.
  */
 function tryDirectToolExecution(prompt: string): ShopperResponse | null {
-  const p = prompt.toLowerCase();
+  const p = prompt.trim().toLowerCase();
 
-  // 1. International / Diaspora Shipping & Delivery Timeline Queries
-  if (
-    p.includes('delivery') ||
-    p.includes('shipping') ||
-    p.includes('timeline') ||
-    p.includes('diaspora') ||
-    p.includes('uk ') ||
-    p.includes('usa') ||
-    p.includes('uae') ||
-    p.includes('dubai') ||
-    p.includes('london') ||
-    p.includes('international') ||
-    p.includes('dhl')
-  ) {
-    const featuredBridal = products.filter(item => item.inStock && item.featured).slice(0, 2);
-    return {
-      message:
-        'Assalam-o-Alaikum! For our UK, USA, UAE, and Canada diaspora patrons, we ship globally via tracked DHL Express & FedEx International Priority (5–7 business days transit with full insurance). Ready-to-ship pieces dispatch within 3–5 days, while bespoke hand-embroidered Gota (3–4 weeks) and heavy Mukesh bridal ensembles (6–8 weeks) are crafted to order in Bahawalpur. Have an urgent ceremony date? Our Master Tailor can prioritize rush bridal commissions via WhatsApp (+92 323 0723602).',
-      action: 'general_query',
-      productIds: featuredBridal.map(item => item.id),
-      quickReplies: [
-        'Show Bridal Barat outfits',
-        'Show Walima Tissue Silk suits',
-        'Ask about custom measurements',
-        'Connect on WhatsApp (+92 323 0723602)',
-      ],
-      products: featuredBridal,
-      metadata: {
-        budgetDetected: null,
-        occasionDetected: 'Wedding',
-        styleDetected: null,
-        confidence: 0.98,
-      },
-    };
-  }
-
-  // 2. Custom Measurements & Sizing Queries
-  if (
-    p.includes('measurement') ||
-    p.includes('sizing') ||
-    p.includes('size') ||
-    p.includes('stitch') ||
-    p.includes('fitting') ||
-    p.includes('tailor')
-  ) {
-    return {
-      message:
-        'Every Unique Boutique ensemble can be ordered in three ways: (1) Unstitched 3-Piece Fabric Set, (2) Standard Stitched Sizes (XS 34" to XL 44"), or (3) Bespoke Made-to-Measure Tailoring. For custom bridal sizing, our Bahawalpur Master Tailor conducts a 1-on-1 measurement verification on WhatsApp (+92 323 0723602) covering bust, waist, hips, shoulder width, shirt length, and sleeve drape.',
-      action: 'general_query',
-      productIds: [],
-      quickReplies: [
-        'Can I customize the color?',
-        'What fabrics are available?',
-        'Browse Bridal Collection',
-        'Connect on WhatsApp (+92 323 0723602)',
-      ],
-      products: [],
-      metadata: {
-        budgetDetected: null,
-        occasionDetected: null,
-        styleDetected: null,
-        confidence: 0.98,
-      },
-    };
-  }
-
-  // 3. Custom Color Dyeing & Pantone Swatch Queries
-  if (
-    p.includes('color') ||
-    p.includes('colour') ||
-    p.includes('dye') ||
-    p.includes('pantone') ||
-    p.includes('shade') ||
-    p.includes('swatch')
-  ) {
-    const colorMatched = products.filter(item => item.inStock).slice(0, 2);
-    return {
-      message:
-        'Yes! We dye every base fabric in small artisanal vats in Bahawalpur. You can select from our Royal Court palette—Imperial Gold, Bahawalpur Crimson, Durbar Emerald, Dusty Rose, Terracotta Rust, Obsidian Midnight, or Alabaster Ivory—or share any custom Pantone code or reference photo. Our master dyers share physical swatch strike-offs on WhatsApp before needlework begins.',
-      action: 'recommend_products',
-      productIds: colorMatched.map(item => item.id),
-      quickReplies: [
-        'Walima Peshwas with Custom Colorway',
-        'Ask about custom measurements',
-        'Show Gota Artistry',
-        'Connect on WhatsApp (+92 323 0723602)',
-      ],
-      products: colorMatched,
-      metadata: {
-        budgetDetected: null,
-        occasionDetected: null,
-        styleDetected: null,
-        confidence: 0.96,
-      },
-    };
-  }
-
-  // 4. Fabric Foundation Inquiries
-  if (p.includes('what fabric') || p.includes('which fabric') || p.includes('fabrics are available')) {
-    const silkAndChiffon = products.filter(item => item.inStock).slice(0, 3);
-    return {
-      message:
-        'We craft exclusively on four pure, heirloom-grade foundations engineered to support heavy metallic embroidery without sagging: (1) Pure 80g Crinkal Chiffon for fluid drape, (2) Lame Metallic Tissue Silk for luminous Walima & Bridal sheen, (3) Pure Kathan Raw Silk for structured regal silhouettes, and (4) Lavish Gaggi Silk for festive heritage wear.',
-      action: 'recommend_products',
-      productIds: silkAndChiffon.map(item => item.id),
-      quickReplies: [
-        'Silver Mukesh on Tissue Silk',
-        'Browse Gota Collection',
-        'Browse Karahi Collection',
-        'Connect on WhatsApp (+92 323 0723602)',
-      ],
-      products: silkAndChiffon,
-      metadata: {
-        budgetDetected: null,
-        occasionDetected: null,
-        styleDetected: null,
-        confidence: 0.96,
-      },
-    };
-  }
-
-  // 5. "Luxury on a Budget" or Affordable Luxury Chip
-  const maxPrice =
-    parseBudgetFromPrompt(prompt) ??
-    (p.includes('luxury on a budget') || p.includes('affordable') || p.includes('budget friendly')
-      ? 40000
-      : null);
-
-  if (maxPrice !== null) {
-    let category: 'gota' | 'mukesh' | 'karahi' | undefined;
-    if (p.includes('gota')) category = 'gota';
-    else if (p.includes('mukesh') || p.includes('badla')) category = 'mukesh';
-    else if (p.includes('karahi') || p.includes('zardozi')) category = 'karahi';
-
-    let occasion: string | undefined;
-    if (p.includes('barat')) occasion = 'Barat';
-    else if (p.includes('walima')) occasion = 'Walima';
-    else if (p.includes('mehndi') || p.includes('mayun')) occasion = 'Mehndi';
-    else if (p.includes('eid')) occasion = 'Eid';
-    else if (p.includes('wedding') || p.includes('bridal') || p.includes('shadi')) occasion = 'Wedding';
-
-    const res = aiTools.search_products.execute({ maxPrice, category, occasion });
-    const fallbackPool = res.data.length > 0 ? res.data : aiTools.search_products.execute({ maxPrice }).data;
-    const finalProducts = fallbackPool.slice(0, 3);
-
-    const occasionDesc = occasion ? `for your ${occasion} ceremony` : 'from our Bahawalpur atelier';
-    const categoryDesc = category ? `${category.toUpperCase()} work` : 'handcrafted';
-
-    return {
-      message: `Assalam-o-Alaikum! I have curated the top ${finalProducts.length} ${categoryDesc} ensemble(s) ${occasionDesc} within PKR ${maxPrice.toLocaleString()}. Each piece is 100% hand-stitched in Bahawalpur and can be customized to your exact size and preferred shade:`,
-      action: 'recommend_products',
-      productIds: finalProducts.map(item => item.id),
-      quickReplies: [
-        'Ask about custom measurements',
-        'Can I customize the color?',
-        'UK Diaspora Wedding Delivery Timeline',
-        'Connect on WhatsApp (+92 323 0723602)',
-      ],
-      products: finalProducts,
-      metadata: {
-        budgetDetected: maxPrice,
-        occasionDetected: occasion || null,
-        styleDetected: category || null,
-        confidence: 0.95,
-      },
-    };
-  }
-
-  // 6. Cart trigger
-  if (p.includes('cart') || p.includes('my bag') || p.includes('items in cart')) {
+  // Only intercept short, unambiguous cart/bag commands (not styling queries)
+  if (/^(check |view |open |show )?(my )?(cart|shopping bag|atelier bag|items in cart)\??$/i.test(p)) {
     return {
       message:
         'You can open your Atelier Bag from the top-right header at any time to complete instant on-site checkout (COD, JazzCash, Easypaisa, or Card) or launch a 1-Click VIP WhatsApp order. Would you like me to recommend a matching heirloom dupatta or ensemble?',
       action: 'check_cart',
       productIds: [],
       quickReplies: ['Show Heirloom Dupattas', 'Browse Gota Collection', 'Ask about custom fitting'],
+      products: [],
+      metadata: { budgetDetected: null, occasionDetected: null, styleDetected: null, confidence: 1.0 },
+    };
+  }
+
+  // Only intercept explicit order tracking commands
+  if (/^(track |check )?(my )?order( status)?\??$/i.test(p)) {
+    return {
+      message:
+        'You can track your handcrafted ensemble in real time on our Order Tracking page (/orders/track) using your Order ID, or message our Bahawalpur studio directly on WhatsApp (+92 323 0723602) for a live craft progress photo.',
+      action: 'track_order',
+      productIds: [],
+      quickReplies: ['Connect on WhatsApp (+92 323 0723602)', 'Browse Bridal Collection'],
       products: [],
       metadata: { budgetDetected: null, occasionDetected: null, styleDetected: null, confidence: 1.0 },
     };

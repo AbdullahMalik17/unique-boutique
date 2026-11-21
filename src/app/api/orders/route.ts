@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase, supabaseAdmin, isServiceRoleConfigured } from '@/lib/supabase';
 import { notifyStoreOwnerOfOrder, OrderNotificationPayload } from '@/lib/notifications/whatsapp';
+import { rateLimiter } from '@/lib/security/rateLimiter';
 
 // Server-side in-memory cache for fallback order persistence
 // Ensures orders can be tracked even if the external Supabase table is missing/initializing
@@ -9,9 +10,18 @@ const memoryOrderStore = new Map<string, any>();
 // Handle POST: Saving new orders and dispatching automated WhatsApp store notification
 export async function POST(request: Request) {
   try {
-    const order = await request.json();
+    const clientIp =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip') ||
+      'order-client';
+    const rateCheck = rateLimiter.check(`order_post_${clientIp}`, 15, 60 * 1000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json({ error: 'Too many order submissions. Please wait a moment.' }, { status: 429 });
+    }
 
-    if (!order || !order.id) {
+    const order = await request.json().catch(() => null);
+
+    if (!order || typeof order.id !== 'string' || !order.id.trim()) {
       return NextResponse.json({ error: 'Invalid order payload' }, { status: 400 });
     }
 
@@ -107,8 +117,17 @@ export async function POST(request: Request) {
 
 // Handle GET: Tracking order by ID
 export async function GET(request: Request) {
+  const clientIp =
+    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+    request.headers.get('x-real-ip') ||
+    'order-track-client';
+  const rateCheck = rateLimiter.check(`order_get_${clientIp}`, 30, 60 * 1000);
+  if (!rateCheck.allowed) {
+    return NextResponse.json({ error: 'Too many tracking requests. Please wait a moment.' }, { status: 429 });
+  }
+
   const { searchParams } = new URL(request.url);
-  const id = searchParams.get('id');
+  const id = searchParams.get('id')?.trim();
 
   if (!id) {
     return NextResponse.json({ error: 'ID is required' }, { status: 400 });

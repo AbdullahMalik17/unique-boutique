@@ -7,26 +7,33 @@ import { NextRequest, NextResponse } from 'next/server';
 import { runTrendAnalystAgent } from '@/agents/trendAnalyst';
 import { rateLimiter } from '@/lib/security/rateLimiter';
 
+export const maxDuration = 30;
+export const dynamic = 'force-dynamic';
+
 export async function POST(request: NextRequest) {
   try {
     // 1. Rate Limiting Check
-    const clientIp = request.headers.get('x-forwarded-for') || 'admin-client';
+    const clientIp =
+      request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+      request.headers.get('x-real-ip') ||
+      'admin-client';
     const rateCheck = rateLimiter.check(`admin_${clientIp}`, 10, 60 * 1000); // 10 requests per minute
 
     if (!rateCheck.allowed) {
       return NextResponse.json({ error: 'Too many analysis requests' }, { status: 429 });
     }
 
-    // 2. Admin Security Authorization Check
+    // 2. Admin Security Authorization Check (fail-closed in production)
     const authHeader = request.headers.get('authorization');
     const secretHeader = request.headers.get('x-admin-secret');
     const expectedSecret = process.env.ADMIN_SECRET_KEY;
+    const isAuthorized = Boolean(
+      expectedSecret &&
+        (secretHeader === expectedSecret || authHeader === `Bearer ${expectedSecret}`)
+    );
 
-    if (expectedSecret && secretHeader !== expectedSecret && authHeader !== `Bearer ${expectedSecret}`) {
-      // In production mode with ADMIN_SECRET_KEY configured, enforce secret key
-      if (process.env.NODE_ENV === 'production') {
-        return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
-      }
+    if (process.env.NODE_ENV === 'production' && !isAuthorized) {
+      return NextResponse.json({ error: 'Unauthorized admin access' }, { status: 401 });
     }
 
     // 3. Request Body Parsing
@@ -51,9 +58,9 @@ export async function POST(request: NextRequest) {
       report,
     });
   } catch (error: any) {
-    console.error('Trend Analysis Error:', error);
+    console.error('Trend Analysis Error:', error instanceof Error ? error.message : 'Unknown error');
     return NextResponse.json(
-      { error: 'Failed to generate market analysis', details: error?.message },
+      { error: 'Failed to generate market analysis' },
       { status: 500 }
     );
   }

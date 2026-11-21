@@ -61,13 +61,12 @@ export default function ProductPage() {
     setTimeout(() => setAddedToCart(false), 2000);
   };
 
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    image: product.images.map(
-      (img) => `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}${img}`
-    ),
+    image: product.images.map((img) => `${siteUrl}${img}`),
     description: product.description,
     sku: product.designNumber || product.id,
     brand: {
@@ -76,7 +75,7 @@ export default function ProductPage() {
     },
     offers: {
       '@type': 'Offer',
-      url: `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.pk'}/product/${product.id}`,
+      url: `${siteUrl}/product/${product.id}`,
       priceCurrency: 'PKR',
       price: product.price,
       availability: product.inStock

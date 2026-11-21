@@ -29,7 +29,6 @@ class APIKeyRotation {
       'GEMINI_API_KEY_1',
       'GEMINI_API_KEY_2',
       'GEMINI_API_KEY_3',
-      'NEXT_PUBLIC_GEMINI_API_KEY',
       'GEMINI_KEY',
     ];
 
