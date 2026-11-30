@@ -1,3 +1,5 @@
+import { SITE_URL } from '@/lib/site';
+
 /**
  * Unique Boutique — Automated Order Notification Service
  * Sends automated real-time order alerts to store owner WhatsApp (+92 323 0723602)
@@ -78,7 +80,7 @@ export function formatOrderWhatsAppMessage(order: OrderNotificationPayload): str
     `• *Remaining on Delivery:* PKR ${order.balanceAmount.toLocaleString()}`,
     `----------------------------------------`,
     `*TRACK & MANAGE ORDER:*`,
-    `${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'}/orders/track?id=${order.orderId}`,
+    `${SITE_URL}/orders/track?id=${order.orderId}`,
     `----------------------------------------`,
     `_Sent automatically from Unique Boutique Digital Atelier Checkout._`,
   ].filter(Boolean);

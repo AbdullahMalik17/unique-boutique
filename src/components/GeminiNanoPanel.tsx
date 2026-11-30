@@ -1,9 +1,10 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import * as Dialog from '@radix-ui/react-dialog';
 import {
   Sparkles,
   Send,
@@ -24,38 +25,24 @@ export default function GeminiNanoPanel() {
   const [message, setMessage] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  const shouldReduceMotion = useReducedMotion();
   const { askGemini, retryMessage, loading, chatHistory, clearHistory } = useGeminiNano();
 
-  const closePanel = () => {
-    setIsOpen(false);
-    setTimeout(() => toggleButtonRef.current?.focus(), 60);
-  };
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const scrollToBottom = useCallback(() => {
+    messagesEndRef.current?.scrollIntoView({
+      behavior: shouldReduceMotion ? 'auto' : 'smooth',
+    });
+  }, [shouldReduceMotion]);
 
   useEffect(() => {
     scrollToBottom();
-  }, [chatHistory, loading]);
+  }, [chatHistory, loading, scrollToBottom]);
 
-  // Focus input when opened & support Escape key to close with focus restoration
+  // Focus the composer when the dialog opens.
   useEffect(() => {
     if (!isOpen) return;
-    const timer = setTimeout(() => inputRef.current?.focus(), 150);
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-        setTimeout(() => toggleButtonRef.current?.focus(), 60);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    const timer = setTimeout(() => inputRef.current?.focus(), 0);
+    return () => clearTimeout(timer);
   }, [isOpen]);
 
   useEffect(() => {
@@ -106,30 +93,18 @@ export default function GeminiNanoPanel() {
   };
 
   return (
-    <>
-      <AnimatePresence>
+    <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
+      <>
         {isOpen && (
-          <>
-            {/* Backdrop for mobile/tablet light-dismiss */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closePanel}
-              aria-hidden="true"
-              className="fixed inset-0 bg-black/45 backdrop-blur-[2px] z-40 sm:hidden"
-            />
-
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Atelier AI Stylist Concierge"
-              initial={{ opacity: 0, y: 18, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 18, scale: 0.96 }}
-              transition={{ type: 'spring', damping: 26, stiffness: 320 }}
-              className="fixed bottom-20 right-4 sm:bottom-24 sm:right-6 z-50 w-[calc(100vw-2rem)] sm:w-[400px] max-w-[400px] h-[min(560px,calc(100dvh-7.5rem))] bg-[#141210] rounded-sm shadow-[0_20px_60px_rgba(0,0,0,0.65)] border border-[#D4AF37]/40 flex flex-col overflow-hidden"
-            >
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] sm:hidden" />
+            <Dialog.Content asChild>
+              <motion.div
+                initial={{ opacity: 0, y: 18, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+                className="fixed bottom-20 right-4 z-50 flex h-[min(560px,calc(100dvh-7.5rem))] w-[calc(100vw-2rem)] max-w-[400px] flex-col overflow-hidden rounded-sm border border-[#D4AF37]/40 bg-[#141210] shadow-[0_20px_60px_rgba(0,0,0,0.65)] sm:bottom-24 sm:right-6"
+              >
               {/* Header */}
               <div className="bg-[#1C1917] px-4 py-3.5 text-[#D4AF37] flex items-center justify-between flex-shrink-0 border-b border-[#D4AF37]/30">
                 <div className="flex items-center gap-3">
@@ -137,35 +112,36 @@ export default function GeminiNanoPanel() {
                     <Bot className="w-5 h-5 text-[#D4AF37]" aria-hidden="true" />
                   </div>
                   <div>
-                    <h3 className="font-serif font-bold text-sm text-[#FAFAF9] uppercase tracking-wider">
+                    <Dialog.Title className="font-serif font-bold text-sm text-[#FAFAF9] uppercase tracking-wider">
                       Atelier AI Stylist
-                    </h3>
-                    <p className="text-[10px] text-[#E2D9C8]/80 flex items-center gap-1.5 font-medium uppercase tracking-widest">
+                    </Dialog.Title>
+                    <Dialog.Description className="text-[10px] text-[#E2D9C8]/80 flex items-center gap-1.5 font-medium uppercase tracking-widest">
                       <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" aria-hidden="true" />
                       Bahawalpur Live Concierge
-                    </p>
+                    </Dialog.Description>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={handleReset}
-                    className="hover:bg-[#D4AF37]/15 p-2 rounded-sm transition-colors border border-transparent hover:border-[#D4AF37]/30 text-[#E2D9C8]/80 hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                    className="flex min-h-11 min-w-11 items-center justify-center rounded-sm border border-transparent p-2 text-[#E2D9C8]/80 transition-colors hover:border-[#D4AF37]/30 hover:bg-[#D4AF37]/15 hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
                     title="Reset conversation"
                     aria-label="Reset conversation"
                   >
                     <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={closePanel}
-                    className="flex items-center gap-1 px-2.5 py-1.5 bg-[#D4AF37]/10 hover:bg-[#D4AF37] text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] hover:text-[#1C1917] border border-[#D4AF37]/30 rounded-sm transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
-                    title="Close AI Stylist"
-                    aria-label="Close AI Stylist"
-                  >
-                    <X className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Close</span>
-                  </button>
+                  <Dialog.Close asChild>
+                    <button
+                      type="button"
+                      className="flex min-h-11 items-center gap-1 px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-widest text-[#D4AF37] transition-[background-color,color] hover:bg-[#D4AF37] hover:text-[#1C1917] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                      title="Close AI Stylist"
+                      aria-label="Close AI Stylist"
+                    >
+                      <X className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>Close</span>
+                    </button>
+                  </Dialog.Close>
                 </div>
               </div>
 
@@ -184,7 +160,7 @@ export default function GeminiNanoPanel() {
                   >
                     <div className="relative w-14 h-14 bg-[#1C1917] border border-[#D4AF37]/40 rounded-full mx-auto flex items-center justify-center shadow-gold-subtle overflow-hidden">
                       <Image
-                        src="/products/image3.png"
+                        src="/icon-192.png"
                         alt="Unique Boutique Seal"
                         fill
                         className="object-cover"
@@ -216,7 +192,7 @@ export default function GeminiNanoPanel() {
                           type="button"
                           onClick={() => handleQuickReply(chip)}
                           disabled={loading}
-                          className="text-[10px] font-semibold uppercase tracking-wider bg-[#1C1917] border border-[#D4AF37]/25 text-[#F3E5AB] px-3 py-1.5 rounded-sm hover:border-[#D4AF37] hover:bg-[#D4AF37]/15 transition-all disabled:opacity-50"
+                          className="min-h-11 border border-[#D4AF37]/25 bg-[#1C1917] px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#F3E5AB] transition-[background-color,border-color] hover:border-[#D4AF37] hover:bg-[#D4AF37]/15 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB]"
                         >
                           {chip}
                         </button>
@@ -255,7 +231,7 @@ export default function GeminiNanoPanel() {
                                   onClick={() =>
                                     retryMessage(chat.id, chat.retryPrompt!, chat.retryContext)
                                   }
-                                  className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider bg-[#D4AF37] text-[#1C1917] px-3 py-1.5 rounded-sm hover:bg-[#F3E5AB] transition-colors disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAF9]"
+                                  className="inline-flex min-h-11 items-center gap-1.5 rounded-sm bg-[#D4AF37] px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1C1917] transition-colors hover:bg-[#F3E5AB] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAF9]"
                                 >
                                   <RefreshCw className="w-3 h-3" aria-hidden="true" />
                                   <span>Retry Question</span>
@@ -292,7 +268,7 @@ export default function GeminiNanoPanel() {
                                   type="button"
                                   onClick={() => handleQuickReply(reply)}
                                   disabled={loading}
-                                  className="text-[10px] font-semibold uppercase tracking-wider bg-[#1C1917] border border-[#D4AF37]/25 text-[#D4AF37] px-2.5 py-1.5 rounded-sm hover:bg-[#D4AF37] hover:text-[#1C1917] transition-all flex items-center gap-1 disabled:opacity-50"
+                                  className="flex min-h-11 items-center gap-1 border border-[#D4AF37]/25 bg-[#1C1917] px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-wider text-[#D4AF37] transition-[background-color,color] hover:bg-[#D4AF37] hover:text-[#1C1917] disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB]"
                                 >
                                   <span>{reply}</span>
                                   <ChevronRight className="w-3 h-3" />
@@ -314,9 +290,9 @@ export default function GeminiNanoPanel() {
                   >
                     <div className="bg-[#1C1917] px-4 py-3 rounded-sm border border-[#D4AF37]/20 flex items-center gap-3 shadow-md">
                       <div className="flex gap-1">
-                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce" />
-                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce [animation-delay:0.2s]" />
-                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-bounce [animation-delay:0.4s]" />
+                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-pulse-subtle" />
+                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-pulse-subtle [animation-delay:0.15s]" />
+                        <span className="w-1.5 h-1.5 bg-[#D4AF37] rounded-full animate-pulse-subtle [animation-delay:0.3s]" />
                       </div>
                       <span className="text-[10px] font-bold uppercase tracking-widest text-[#D4AF37]">
                         Curating Atelier Pieces...
@@ -340,7 +316,7 @@ export default function GeminiNanoPanel() {
                     onChange={(e) => setMessage(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSend()}
                     placeholder="Ask about outfits, budget, fabric, or sizing..."
-                    className="flex-1 min-h-[40px] bg-[#141210] border border-[#D4AF37]/25 rounded-sm px-3.5 py-2.5 text-[#FAFAF9] placeholder-[#E2D9C8]/50 focus:outline-none focus:border-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 text-xs transition-all"
+                    className="min-h-11 flex-1 rounded-sm border border-[#D4AF37]/25 bg-[#141210] px-3.5 py-2.5 text-base text-[#FAFAF9] placeholder-[#E2D9C8]/50 transition-[border-color] focus:border-[#D4AF37] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]/60 sm:text-xs"
                     disabled={loading}
                   />
                   <button
@@ -348,7 +324,7 @@ export default function GeminiNanoPanel() {
                     onClick={handleSend}
                     disabled={!message.trim() || loading}
                     aria-label="Send message"
-                    className="min-h-[40px] min-w-[40px] flex items-center justify-center bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] disabled:opacity-30 disabled:cursor-not-allowed p-2.5 rounded-sm transition-all flex-shrink-0 shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAF9]"
+                    className="flex min-h-11 min-w-11 flex-shrink-0 items-center justify-center rounded-sm bg-[#D4AF37] p-2.5 text-[#1C1917] shadow-md transition-[background-color,transform] hover:bg-[#F3E5AB] disabled:scale-100 disabled:cursor-not-allowed disabled:opacity-30 enabled:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAFAF9]"
                   >
                     <Send className="w-4 h-4" aria-hidden="true" />
                   </button>
@@ -359,57 +335,42 @@ export default function GeminiNanoPanel() {
                     href="https://wa.me/923230723602?text=Assalam-o-Alaikum%20Unique%20Boutique!%20I%20would%20like%20to%20consult%20with%20your%20Master%20Tailor."
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#D4AF37] hover:underline flex items-center gap-1 font-medium"
+                    className="inline-flex min-h-11 items-center gap-1 font-medium text-[#D4AF37] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB]"
                   >
                     <WhatsAppHairlineIcon className="w-3 h-3 text-[#D4AF37]" />
                     <span>WhatsApp Master Tailor</span>
                   </a>
                 </div>
               </div>
-            </motion.div>
-          </>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
         )}
-      </AnimatePresence>
 
       {/* Floating Toggle Button (Bottom-Right Standard Placement — Click to Open OR Close) */}
       <motion.div
         className="fixed bottom-5 right-5 sm:bottom-6 sm:right-6 z-50"
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
         whileHover={{ scale: 1.04 }}
         whileTap={{ scale: 0.96 }}
+        transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
       >
-        <button
-          ref={toggleButtonRef}
-          type="button"
-          onClick={() => setIsOpen((prev) => !prev)}
-          aria-expanded={isOpen}
-          aria-label={isOpen ? 'Close Atelier AI Stylist' : 'Open Atelier AI Stylist'}
-          className={`px-4 py-3 sm:px-5 sm:py-3.5 rounded-full shadow-[0_10px_35px_rgba(0,0,0,0.45)] flex items-center gap-2.5 transition-all border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF9] ${
-            isOpen
-              ? 'bg-[#D4AF37] text-[#1C1917] border-[#FAFAF9]/40'
-              : 'bg-[#1C1917] hover:bg-[#28231F] text-[#D4AF37] border-[#D4AF37]/50'
-          }`}
-        >
-          {isOpen ? (
-            <>
-              <X className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.2]" />
-              <span className="font-serif font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em]">
-                Close Stylist
-              </span>
-            </>
-          ) : (
-            <>
-              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37]" />
-              <span className="font-serif font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#FAFAF9]">
-                AI Stylist
-              </span>
-            </>
-          )}
-        </button>
+        <Dialog.Trigger asChild>
+          <button
+            type="button"
+            aria-label="Open Atelier AI Stylist"
+            className="min-h-11 rounded-full border border-[#D4AF37]/50 bg-[#1C1917] px-4 py-3 text-[#D4AF37] shadow-[0_10px_35px_rgba(0,0,0,0.45)] transition-[background-color,color] hover:bg-[#28231F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAF9] sm:px-5 sm:py-3.5"
+          >
+            <Sparkles className="w-4 h-4 sm:w-5 sm:h-5 text-[#D4AF37]" aria-hidden="true" />
+            <span className="font-serif font-bold text-[11px] sm:text-xs uppercase tracking-[0.18em] text-[#FAFAF9]">
+              AI Stylist
+            </span>
+          </button>
+        </Dialog.Trigger>
 
         {/* Subtle Pulse Ring only when closed */}
-        {!isOpen && (
+        {!isOpen && !shouldReduceMotion && (
           <motion.div
             className="absolute inset-0 rounded-full bg-[#D4AF37] pointer-events-none"
             animate={{ scale: [1, 1.35, 1], opacity: [0.25, 0, 0.25] }}
@@ -418,7 +379,8 @@ export default function GeminiNanoPanel() {
           />
         )}
       </motion.div>
-    </>
+      </>
+    </Dialog.Root>
   );
 }
 
@@ -446,7 +408,7 @@ function ChatProductCard({
   const thumb = product.images && product.images.length > 0 ? product.images[0] : null;
 
   return (
-    <div className="bg-[#1C1917] border border-[#D4AF37]/25 rounded-sm p-3 hover:border-[#D4AF37]/60 transition-all shadow-md flex gap-3">
+    <div className="bg-[#1C1917] border border-[#D4AF37]/25 rounded-sm p-3 hover:border-[#D4AF37]/60 transition-[border-color] shadow-md flex gap-3">
       {/* Thumbnail */}
       <Link
         href={`/product/${product.id}`}
@@ -492,7 +454,7 @@ function ChatProductCard({
           <button
             type="button"
             onClick={handleAdd}
-            className="text-[10px] font-bold uppercase tracking-wider bg-[#D4AF37] text-[#1C1917] px-2.5 py-1 rounded-sm hover:bg-[#F3E5AB] transition-all flex items-center gap-1"
+            className="flex min-h-11 items-center gap-1 rounded-sm bg-[#D4AF37] px-2.5 py-2 text-[10px] font-bold uppercase tracking-wider text-[#1C1917] transition-[background-color] hover:bg-[#F3E5AB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB]"
           >
             <ShoppingBag className="w-3 h-3" />
             <span>Add to Bag</span>
@@ -501,7 +463,7 @@ function ChatProductCard({
           <Link
             href={`/product/${product.id}`}
             onClick={onNavigate}
-            className="text-[10px] font-semibold uppercase tracking-wider text-[#E2D9C8] hover:text-[#D4AF37] flex items-center gap-0.5"
+            className="flex min-h-11 items-center gap-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#E2D9C8] hover:text-[#D4AF37] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB]"
           >
             <span>Inspect</span>
             <ChevronRight className="w-3 h-3" />

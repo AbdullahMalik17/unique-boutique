@@ -66,7 +66,7 @@ export function Footer() {
                 />
                 <button
                   type="submit"
-                  className="bg-gold hover:bg-gold-light text-deep-charcoal font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-sm transition-all flex items-center justify-center gap-1"
+                  className="bg-gold hover:bg-gold-light text-deep-charcoal font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-sm transition-[background-color] flex items-center justify-center gap-1"
                 >
                   Subscribe <ArrowRight className="w-4 h-4" />
                 </button>

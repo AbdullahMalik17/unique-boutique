@@ -37,7 +37,7 @@ export function Header() {
     <>
       <header
         className={cn(
-          'fixed top-0 left-0 right-0 z-40 transition-all duration-500 border-b border-transparent',
+          'fixed top-0 left-0 right-0 z-40 transition-[background-color,border-color,box-shadow,padding] duration-500 border-b border-transparent',
           isScrolled
             ? 'bg-ivory/90 backdrop-blur-md border-stone/40 shadow-luxury py-3'
             : 'bg-gradient-to-b from-charcoal/20 to-transparent py-5'
@@ -168,7 +168,7 @@ export function Header() {
                     }
                   }}
                   placeholder="Type category (Gota, Mukesh, Karahi) or keyword..."
-                  className="w-full bg-cream border border-stone/50 rounded-xl px-5 py-4 text-charcoal text-base focus:outline-none focus:border-gold transition-all"
+                  className="w-full bg-cream border border-stone/50 rounded-xl px-5 py-4 text-charcoal text-base focus:outline-none focus:border-gold transition-[border-color]"
                   autoFocus
                 />
                 <button
@@ -177,7 +177,7 @@ export function Header() {
                       window.location.href = `/shop?q=${encodeURIComponent(searchQuery.trim())}`;
                     }
                   }}
-                  className="absolute right-3 top-3 bg-gold text-deep-charcoal px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-gold-light transition-all"
+                  className="absolute right-3 top-3 bg-gold text-deep-charcoal px-4 py-2 rounded-lg font-bold text-xs uppercase tracking-wider hover:bg-gold-light transition-[background-color]"
                 >
                   Search
                 </button>
@@ -190,7 +190,7 @@ export function Header() {
                     key={tag}
                     href={`/shop?q=${encodeURIComponent(tag)}`}
                     onClick={() => setIsSearchOpen(false)}
-                    className="text-xs bg-cream border border-stone/40 px-3 py-1.5 rounded-full text-charcoal hover:bg-gold hover:text-deep-charcoal transition-all"
+                    className="text-xs bg-cream border border-stone/40 px-3 py-1.5 rounded-full text-charcoal hover:bg-gold hover:text-deep-charcoal transition-[background-color,color]"
                   >
                     {tag}
                   </Link>
@@ -242,7 +242,7 @@ export function Header() {
                       className="block font-serif text-2xl font-normal text-ivory/90 hover:text-gold transition-colors flex items-center justify-between group"
                     >
                       <span>{link.label}</span>
-                      <ChevronRight className="w-5 h-5 opacity-0 group-hover:opacity-100 text-gold transition-all" />
+                      <ChevronRight className="w-5 h-5 opacity-0 group-hover:opacity-100 text-gold transition-opacity" />
                     </Link>
                   ))}
                 </nav>

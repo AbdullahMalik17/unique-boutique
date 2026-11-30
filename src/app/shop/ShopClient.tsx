@@ -108,7 +108,7 @@ function ShopContent() {
       {/* Editorial Collection Header */}
       <section className="bg-[#FAF8F5] py-14 border-b border-[#E2D9C8] mb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+          <span className="text-gold-editorial text-xs uppercase tracking-[0.3em] font-semibold">
             The Haute Couture Catalog
           </span>
           <motion.h1
@@ -119,7 +119,7 @@ function ShopContent() {
           >
             Handcrafted Collections
           </motion.h1>
-          <p className="text-sm text-[#78746E] max-w-xl mx-auto leading-relaxed">
+          <p className="text-sm text-muted-on-light max-w-xl mx-auto leading-relaxed">
             Explore authentic Gota Patti, Mukesh wirework, and Fine Karahi ensembles handcrafted in Bahawalpur.
           </p>
 
@@ -128,7 +128,7 @@ function ShopContent() {
             <button
               type="button"
               onClick={() => setSelectedCategory('all')}
-              className={`px-5 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all ${
+              className={`px-5 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-[background-color,color,border-color,box-shadow] ${
                 selectedCategory === 'all'
                   ? 'bg-[#1C1917] text-[#FAFAF9] shadow-sm border border-[#D4AF37]/40'
                   : 'bg-white text-[#1C1917]/80 hover:border-[#D4AF37] border border-[#E2D9C8]'
@@ -141,7 +141,7 @@ function ShopContent() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id as CategoryFilter)}
-                className={`px-5 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-all ${
+                className={`px-5 py-2 rounded-sm text-xs font-semibold uppercase tracking-wider transition-[background-color,color,border-color,box-shadow] ${
                   selectedCategory === cat.id
                     ? 'bg-[#1C1917] text-[#FAFAF9] shadow-sm border border-[#D4AF37]/40'
                     : 'bg-white text-[#1C1917]/80 hover:border-[#D4AF37] border border-[#E2D9C8]'
@@ -165,7 +165,7 @@ function ShopContent() {
               className="w-full justify-between"
             >
               <span className="flex items-center gap-2">
-                <Filter className="w-4 h-4 text-[#D4AF37]" /> Filter Collection
+                <Filter className="w-4 h-4 text-gold-editorial" /> Filter Collection
               </span>
               <span>{showFilters ? 'Close' : 'Expand'}</span>
             </Button>
@@ -183,7 +183,7 @@ function ShopContent() {
                 Search Catalog
               </h3>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#78746E] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-muted-on-light absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
@@ -195,7 +195,7 @@ function ShopContent() {
                   <button
                     type="button"
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[#78746E] hover:text-[#1C1917]"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-on-light hover:text-[#1C1917]"
                     aria-label="Clear search"
                   >
                     <X className="w-3.5 h-3.5" />
@@ -212,7 +212,7 @@ function ShopContent() {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory('all')}
-                  className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                  className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-[background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-editorial ${
                     selectedCategory === 'all'
                       ? 'bg-[#1C1917] text-[#D4AF37] font-bold'
                       : 'text-[#1C1917]/75 hover:bg-[#F4EFEA]'
@@ -225,7 +225,7 @@ function ShopContent() {
                     key={cat.id}
                     type="button"
                     onClick={() => setSelectedCategory(cat.id as CategoryFilter)}
-                    className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                    className={`block w-full text-left px-3 py-2 rounded-sm text-xs font-medium uppercase tracking-wider transition-[background-color,color] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-editorial ${
                       selectedCategory === cat.id
                         ? 'bg-[#1C1917] text-[#D4AF37] font-bold'
                         : 'text-[#1C1917]/75 hover:bg-[#F4EFEA]'
@@ -253,7 +253,7 @@ function ShopContent() {
                   onChange={(e) => setPriceRange([0, parseInt(e.target.value, 10)])}
                   className="w-full accent-[#D4AF37]"
                 />
-                <div className="flex justify-between text-xs text-[#78746E] font-medium tabular-nums">
+                <div className="flex justify-between text-xs text-muted-on-light font-medium tabular-nums">
                   <span>{formatPrice(0)}</span>
                   <span className="text-[#1C1917] font-bold">Up to {formatPrice(priceRange[1])}</span>
                 </div>
@@ -270,7 +270,7 @@ function ShopContent() {
           <div className="flex-1 space-y-6">
             {/* Top Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-3 bg-white px-5 py-3.5 rounded-sm border border-[#E2D9C8] shadow-sm">
-              <div className="flex items-center gap-2 text-xs text-[#78746E] font-medium">
+              <div className="flex items-center gap-2 text-xs text-muted-on-light font-medium">
                 <span>
                   Showing <strong className="text-[#1C1917]">{filteredProducts.length}</strong> Handcrafted Ensembles
                 </span>
@@ -280,7 +280,7 @@ function ShopContent() {
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="text-[#78746E] hover:text-[#1C1917]"
+                      className="text-muted-on-light hover:text-[#1C1917]"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -289,7 +289,7 @@ function ShopContent() {
               </div>
 
               <div className="flex items-center space-x-3">
-                <SlidersHorizontal className="w-4 h-4 text-[#D4AF37]" />
+                <SlidersHorizontal className="w-4 h-4 text-gold-editorial" />
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as SortOption)}
@@ -315,13 +315,13 @@ function ShopContent() {
               </div>
             ) : (
               <div className="text-center py-20 bg-white rounded-sm border border-[#E2D9C8] p-8 space-y-4">
-                <div className="w-16 h-16 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mx-auto text-[#D4AF37]">
+                <div className="w-16 h-16 bg-[#D4AF37]/10 rounded-full flex items-center justify-center mx-auto text-gold-editorial">
                   <Sparkles className="w-8 h-8" />
                 </div>
                 <h3 className="text-2xl font-serif text-[#1C1917] font-semibold">
                   No Ensembles Match Your Filters
                 </h3>
-                <p className="text-xs text-[#78746E] max-w-sm mx-auto">
+                <p className="text-xs text-muted-on-light max-w-sm mx-auto">
                   Try clearing your search keyword or adjusting your budget range to view available Bahawalpur inventory.
                 </p>
                 <Button onClick={handleResetAll} variant="primary">
@@ -347,7 +347,7 @@ export default function ShopClient() {
     <Suspense
       fallback={
         <div className="min-h-screen pt-32 flex items-center justify-center">
-          <p className="text-xs uppercase tracking-widest text-[#D4AF37] animate-pulse">
+          <p className="text-xs uppercase tracking-widest text-gold-editorial animate-pulse-subtle motion-reduce:animate-none">
             Loading Luxury Catalog...
           </p>
         </div>

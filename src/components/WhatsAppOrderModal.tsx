@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
+import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import { Product } from '@/data/products';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { SITE_URL } from '@/lib/site';
 import {
   CraftMonogram,
   WhatsAppHairlineIcon,
@@ -31,13 +33,14 @@ const SWATCH_PALETTES = [
 ];
 
 export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderModalProps) {
-  const { formatPrice, currency } = useCurrency();
+  const { formatPrice } = useCurrency();
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const [selectedOccasion, setSelectedOccasion] = useState('Bridal Barat');
   const [selectedSwatch, setSelectedSwatch] = useState(SWATCH_PALETTES[0].name);
   const [customColorName, setCustomColorName] = useState('');
   const [sizingMode, setSizingMode] = useState<'unstitched' | 'standard' | 'bespoke'>('unstitched');
-  const [standardSize, setStandardSize] = useState('M (Medium)');
+  const [standardSize, setStandardSize] = useState('M (Chest 38")');
   const [measurements, setMeasurements] = useState({
     bust: '',
     waist: '',
@@ -56,8 +59,6 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
       if (product.occasion) setSelectedOccasion(product.occasion.split(',')[0].trim());
     }
   }, [product]);
-
-  if (!isOpen) return null;
 
   const handleMeasurementChange = (field: string, val: string) => {
     setMeasurements((prev) => ({ ...prev, [field]: val }));
@@ -96,7 +97,7 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
       `*Craft Technique:* ${craft}`,
       `*Listed Price:* ${priceFormatted} ${product ? `(PKR ${product.price.toLocaleString()})` : ''}`,
       product?.images?.[0]
-        ? `*Reference Image:* ${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'}${product.images[0]}`
+        ? `*Reference Image:* ${SITE_URL}${product.images[0]}`
         : null,
       '----------------------------------------',
       `*Occasion:* ${selectedOccasion}`,
@@ -117,35 +118,52 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-[#1C1917]/80 backdrop-blur-md">
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 15 }}
-        className="relative max-w-3xl w-full bg-[#FAFAF9] border border-[#D4AF37]/50 shadow-2xl rounded-sm overflow-hidden flex flex-col max-h-[90vh]"
-      >
+    <Dialog.Root open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      {isOpen && (
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#1C1917]/80 backdrop-blur-md" />
+          <Dialog.Content
+            onOpenAutoFocus={() => {
+              returnFocusRef.current =
+                document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            }}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              returnFocusRef.current?.focus();
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 outline-none"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
+              className="relative flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-sm border border-[#D4AF37]/50 bg-[#FAFAF9] shadow-2xl"
+            >
         {/* Modal Top Bar */}
         <div className="p-5 border-b border-[#E2D9C8] flex items-center justify-between bg-white">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 border border-[#D4AF37]/50 flex items-center justify-center text-[#D4AF37] bg-[#FAFAF9]">
+            <div className="w-8 h-8 border border-[#D4AF37]/50 flex items-center justify-center text-gold-editorial bg-[#FAFAF9]">
               <CraftMonogram className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-serif text-lg sm:text-xl text-[#1C1917] font-normal leading-none">
+              <Dialog.Title className="font-serif text-lg sm:text-xl text-[#1C1917] font-normal leading-none">
                 1-Click VIP WhatsApp Consultation
-              </h3>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#78746E] mt-1">
+              </Dialog.Title>
+              <Dialog.Description className="mt-1 text-[10px] uppercase tracking-[0.2em] text-[#6B6660]">
                 Direct Line to Bahawalpur Master Needleworker • +92 323 0723602
-              </p>
+              </Dialog.Description>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-[#78746E] hover:text-[#1C1917] transition-colors"
-            aria-label="Close"
-          >
-            <X className="w-5 h-5" />
-          </button>
+          <Dialog.Close asChild>
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-h-11 min-w-11 text-[#6B6660] hover:text-[#1C1917] transition-colors"
+              aria-label="Close consultation"
+            >
+              <X className="mx-auto h-5 w-5" aria-hidden="true" />
+            </button>
+          </Dialog.Close>
         </div>
 
         {/* Scrollable Form Body */}
@@ -162,19 +180,19 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
                     className="object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[#D4AF37]">
+                  <div className="w-full h-full flex items-center justify-center text-gold-editorial">
                     <CraftMonogram className="w-6 h-6" />
                   </div>
                 )}
               </div>
               <div className="flex-1">
-                <span className="text-[9px] uppercase tracking-widest text-[#D4AF37] font-semibold block">
+                <span className="text-[9px] uppercase tracking-widest text-gold-editorial font-semibold block">
                   {product.designNumber || 'Bespoke Atelier SKU'} • {product.category.toUpperCase()}
                 </span>
                 <h4 className="font-serif text-base text-[#1C1917] font-medium leading-snug">
                   {product.name}
                 </h4>
-                <div className="flex items-center gap-3 mt-1 text-[11px] text-[#78746E]">
+                <div className="flex items-center gap-3 mt-1 text-[11px] text-muted-on-light">
                   <span>{product.fabric}</span>
                   <span>•</span>
                   <span className="font-bold text-[#1C1917]">
@@ -203,7 +221,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
                   key={occ}
                   type="button"
                   onClick={() => setSelectedOccasion(occ)}
-                  className={`p-2.5 rounded-sm border text-left text-[11px] transition-all ${
+                  aria-pressed={selectedOccasion === occ}
+                  className={`min-h-11 rounded-sm border p-2.5 text-left text-[11px] transition-[color,background-color,border-color] duration-150 ${
                     selectedOccasion === occ
                       ? 'border-[#D4AF37] bg-[#1C1917] text-[#FAFAF9] font-medium'
                       : 'border-[#E2D9C8] bg-white text-[#1C1917] hover:border-[#D4AF37]/50'
@@ -221,8 +240,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
               <label className="text-[11px] uppercase tracking-wider font-semibold text-[#1C1917]">
                 2. Bespoke Dyeing & Colorway Palette
               </label>
-              <span className="text-[10px] text-[#D4AF37] font-medium">
-                100% Custom Shade Matching Guaranteed
+              <span className="text-[10px] font-medium text-gold-editorial">
+                Custom shade requests welcome
               </span>
             </div>
 
@@ -232,7 +251,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
                   key={swatch.name}
                   type="button"
                   onClick={() => setSelectedSwatch(swatch.name)}
-                  className={`p-2 border rounded-sm flex items-center gap-2 transition-all ${
+                  aria-pressed={selectedSwatch === swatch.name}
+                  className={`min-h-11 rounded-sm border p-2 transition-[background-color,border-color,box-shadow] duration-150 flex items-center gap-2 ${
                     selectedSwatch === swatch.name
                       ? 'border-[#D4AF37] bg-[#FAFAF9] font-semibold ring-1 ring-[#D4AF37]'
                       : 'border-[#E2D9C8] bg-white hover:border-[#D4AF37]/40'
@@ -244,7 +264,7 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
                       style={{ backgroundColor: swatch.hex }}
                     />
                   ) : (
-                    <span className="w-4 h-4 rounded-full border border-dashed border-[#D4AF37] flex items-center justify-center text-[8px] text-[#D4AF37]">
+                    <span className="w-4 h-4 rounded-full border border-dashed border-[#D4AF37] flex items-center justify-center text-[8px] text-gold-editorial">
                       *
                     </span>
                   )}
@@ -260,7 +280,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
                   value={customColorName}
                   onChange={(e) => setCustomColorName(e.target.value)}
                   placeholder="Enter Pantone code or description (e.g., Deep Rust Terracotta or Pantone 19-1664)..."
-                  className="w-full p-2.5 bg-white border border-[#E2D9C8] rounded-sm text-xs focus:border-[#D4AF37] focus:outline-none"
+                  aria-label="Custom Pantone shade or color name"
+                  className="w-full rounded-sm border border-[#E2D9C8] bg-white p-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                 />
               </div>
             )}
@@ -272,8 +293,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
               <label className="text-[11px] uppercase tracking-wider font-semibold text-[#1C1917]">
                 3. Sizing & Tailoring Mode
               </label>
-              <div className="flex items-center gap-1 text-[10px] text-[#78746E]">
-                <BespokeTapeIcon className="w-3.5 h-3.5 text-[#D4AF37]" />
+              <div className="flex items-center gap-1 text-[10px] text-[#6B6660]">
+                <BespokeTapeIcon className="w-3.5 h-3.5 text-gold-editorial" />
                 <span>Master Tailor Guidance</span>
               </div>
             </div>
@@ -282,7 +303,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
               <button
                 type="button"
                 onClick={() => setSizingMode('unstitched')}
-                className={`flex-1 py-2 text-center text-xs font-medium transition-colors ${
+                aria-pressed={sizingMode === 'unstitched'}
+                className={`min-h-11 flex-1 py-2 text-center text-xs font-medium transition-colors ${
                   sizingMode === 'unstitched'
                     ? 'bg-[#1C1917] text-[#FAFAF9]'
                     : 'bg-white text-[#1C1917] hover:bg-[#F4EFEA]'
@@ -293,7 +315,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
               <button
                 type="button"
                 onClick={() => setSizingMode('standard')}
-                className={`flex-1 py-2 text-center text-xs font-medium transition-colors ${
+                aria-pressed={sizingMode === 'standard'}
+                className={`min-h-11 flex-1 py-2 text-center text-xs font-medium transition-colors ${
                   sizingMode === 'standard'
                     ? 'bg-[#1C1917] text-[#FAFAF9]'
                     : 'bg-white text-[#1C1917] hover:bg-[#F4EFEA]'
@@ -304,7 +327,8 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
               <button
                 type="button"
                 onClick={() => setSizingMode('bespoke')}
-                className={`flex-1 py-2 text-center text-xs font-medium transition-colors ${
+                aria-pressed={sizingMode === 'bespoke'}
+                className={`min-h-11 flex-1 py-2 text-center text-xs font-medium transition-colors ${
                   sizingMode === 'bespoke'
                     ? 'bg-[#1C1917] text-[#FAFAF9]'
                     : 'bg-white text-[#1C1917] hover:bg-[#F4EFEA]'
@@ -322,10 +346,11 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
                     key={sz}
                     type="button"
                     onClick={() => setStandardSize(sz)}
-                    className={`p-2 border rounded-sm text-center text-[10px] ${
+                    aria-pressed={standardSize === sz}
+                    className={`min-h-11 rounded-sm border p-2 text-center text-[10px] ${
                       standardSize === sz
                         ? 'border-[#D4AF37] bg-[#D4AF37]/10 font-bold text-[#1C1917]'
-                        : 'border-[#E2D9C8] bg-white text-[#78746E]'
+                        : 'border-[#E2D9C8] bg-white text-muted-on-light'
                     }`}
                   >
                     {sz}
@@ -337,80 +362,98 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
             {/* Bespoke Measurement Inputs */}
             {sizingMode === 'bespoke' && (
               <div className="p-3 bg-white border border-[#E2D9C8] rounded-sm space-y-3">
-                <p className="text-[10px] text-[#78746E]">
+                <p className="text-[10px] text-muted-on-light">
                   Provide measurements in inches (all optional—our master tailor will verify on WhatsApp):
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#78746E] block mb-0.5">
+                    <label htmlFor="order-bust" className="mb-0.5 block text-[9px] uppercase tracking-wider text-[#6B6660]">
                       Bust (inches)
                     </label>
                     <input
+                      id="order-bust"
+                      name="bust"
                       type="text"
+                      inputMode="decimal"
                       placeholder="e.g. 38"
                       value={measurements.bust}
                       onChange={(e) => handleMeasurementChange('bust', e.target.value)}
-                      className="w-full p-1.5 border border-[#E2D9C8] rounded-sm focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-sm border border-[#E2D9C8] p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#78746E] block mb-0.5">
+                    <label htmlFor="order-waist" className="mb-0.5 block text-[9px] uppercase tracking-wider text-[#6B6660]">
                       Waist (inches)
                     </label>
                     <input
+                      id="order-waist"
+                      name="waist"
                       type="text"
+                      inputMode="decimal"
                       placeholder="e.g. 32"
                       value={measurements.waist}
                       onChange={(e) => handleMeasurementChange('waist', e.target.value)}
-                      className="w-full p-1.5 border border-[#E2D9C8] rounded-sm focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-sm border border-[#E2D9C8] p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#78746E] block mb-0.5">
+                    <label htmlFor="order-hips" className="mb-0.5 block text-[9px] uppercase tracking-wider text-[#6B6660]">
                       Hips (inches)
                     </label>
                     <input
+                      id="order-hips"
+                      name="hips"
                       type="text"
+                      inputMode="decimal"
                       placeholder="e.g. 42"
                       value={measurements.hips}
                       onChange={(e) => handleMeasurementChange('hips', e.target.value)}
-                      className="w-full p-1.5 border border-[#E2D9C8] rounded-sm focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-sm border border-[#E2D9C8] p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#78746E] block mb-0.5">
+                    <label htmlFor="order-shirt-length" className="mb-0.5 block text-[9px] uppercase tracking-wider text-[#6B6660]">
                       Shirt Length
                     </label>
                     <input
+                      id="order-shirt-length"
+                      name="shirtLength"
                       type="text"
+                      inputMode="decimal"
                       placeholder="e.g. 45"
                       value={measurements.shirtLength}
                       onChange={(e) => handleMeasurementChange('shirtLength', e.target.value)}
-                      className="w-full p-1.5 border border-[#E2D9C8] rounded-sm focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-sm border border-[#E2D9C8] p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#78746E] block mb-0.5">
+                    <label htmlFor="order-trouser-length" className="mb-0.5 block text-[9px] uppercase tracking-wider text-[#6B6660]">
                       Trouser Length
                     </label>
                     <input
+                      id="order-trouser-length"
+                      name="trouserLength"
                       type="text"
+                      inputMode="decimal"
                       placeholder="e.g. 39"
                       value={measurements.trouserLength}
                       onChange={(e) => handleMeasurementChange('trouserLength', e.target.value)}
-                      className="w-full p-1.5 border border-[#E2D9C8] rounded-sm focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-sm border border-[#E2D9C8] p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#78746E] block mb-0.5">
+                    <label htmlFor="order-shoulders" className="mb-0.5 block text-[9px] uppercase tracking-wider text-[#6B6660]">
                       Shoulders
                     </label>
                     <input
+                      id="order-shoulders"
+                      name="shoulders"
                       type="text"
+                      inputMode="decimal"
                       placeholder="e.g. 14.5"
                       value={measurements.shoulders}
                       onChange={(e) => handleMeasurementChange('shoulders', e.target.value)}
-                      className="w-full p-1.5 border border-[#E2D9C8] rounded-sm focus:border-[#D4AF37] focus:outline-none"
+                      className="w-full rounded-sm border border-[#E2D9C8] p-2 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
                     />
                   </div>
                 </div>
@@ -421,24 +464,28 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
           {/* Section 4: Ceremony Date & Destination */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] uppercase tracking-wider font-semibold text-[#1C1917] block mb-1">
+              <label htmlFor="order-event-date" className="mb-1 block text-[11px] uppercase tracking-wider font-semibold text-[#1C1917]">
                 Target Ceremony Date
               </label>
               <input
+                id="order-event-date"
+                name="eventDate"
                 type="date"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="w-full p-2.5 bg-white border border-[#E2D9C8] rounded-sm text-xs focus:border-[#D4AF37] focus:outline-none"
+                className="w-full rounded-sm border border-[#E2D9C8] bg-white p-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
               />
             </div>
             <div>
-              <label className="text-[11px] uppercase tracking-wider font-semibold text-[#1C1917] block mb-1">
+              <label htmlFor="order-destination" className="mb-1 block text-[11px] uppercase tracking-wider font-semibold text-[#1C1917]">
                 Delivery Destination
               </label>
               <select
+                id="order-destination"
+                name="destinationCountry"
                 value={destinationCountry}
                 onChange={(e) => setDestinationCountry(e.target.value)}
-                className="w-full p-2.5 bg-white border border-[#E2D9C8] rounded-sm text-xs focus:border-[#D4AF37] focus:outline-none"
+                className="w-full rounded-sm border border-[#E2D9C8] bg-white p-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
               >
                 <option value="Pakistan (Domestic)">Pakistan (Domestic Delivery)</option>
                 <option value="United Kingdom (DHL Express)">United Kingdom (DHL Express)</option>
@@ -453,43 +500,52 @@ export function WhatsAppOrderModal({ isOpen, onClose, product }: WhatsAppOrderMo
 
           {/* Section 5: Custom Notes */}
           <div>
-            <label className="text-[11px] uppercase tracking-wider font-semibold text-[#1C1917] block mb-1">
+            <label htmlFor="order-custom-notes" className="mb-1 block text-[11px] uppercase tracking-wider font-semibold text-[#1C1917]">
               Additional Notes for the Master Artisan
             </label>
             <textarea
+              id="order-custom-notes"
+              name="customNotes"
               rows={2}
               value={customNotes}
               onChange={(e) => setCustomNotes(e.target.value)}
               placeholder="Any specific dupatta drape preference, neckline depth, lining requests, or rush timelines..."
-              className="w-full p-2.5 bg-white border border-[#E2D9C8] rounded-sm text-xs focus:border-[#D4AF37] focus:outline-none"
+              className="w-full rounded-sm border border-[#E2D9C8] bg-white p-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914] sm:text-xs"
             />
           </div>
         </div>
 
         {/* Modal Action Footer */}
         <div className="p-5 border-t border-[#E2D9C8] bg-white flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#78746E]">
-            <HandmadeCertificateIcon className="w-4 h-4 text-[#D4AF37]" />
+          <div className="flex items-center gap-2 text-xs text-[#6B6660]">
+            <HandmadeCertificateIcon className="w-4 h-4 text-gold-editorial" />
             <span>Pre-fills SKU, colorway, and sizing directly into WhatsApp</span>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Dialog.Close asChild>
+              <button
+                type="button"
+                onClick={onClose}
+                className="min-h-11 border border-[#E2D9C8] px-4 py-3 text-xs uppercase tracking-wider text-[#1C1917] transition-colors hover:bg-[#F4EFEA]"
+              >
+                Cancel
+              </button>
+            </Dialog.Close>
             <button
-              onClick={onClose}
-              className="px-4 py-3 border border-[#E2D9C8] text-[#1C1917] text-xs uppercase tracking-wider hover:bg-[#F4EFEA] rounded-sm transition-colors"
-            >
-              Cancel
-            </button>
-            <button
+              type="button"
               onClick={handleGenerateAndOpen}
-              className="flex-1 sm:flex-initial px-6 py-3 bg-[#1C1917] hover:bg-[#D4AF37] hover:text-[#1C1917] text-[#FAFAF9] text-xs font-bold uppercase tracking-[0.18em] rounded-sm transition-all shadow-md flex items-center justify-center gap-2"
+              className="min-h-11 flex-1 rounded-sm bg-[#1C1917] px-6 py-3 text-xs font-bold uppercase tracking-[0.18em] text-[#FAFAF9] shadow-md transition-[background-color,color] duration-150 hover:bg-[#D4AF37] hover:text-[#1C1917] sm:flex-initial flex items-center justify-center gap-2"
             >
               <WhatsAppHairlineIcon className="w-4 h-4 text-[#D4AF37]" />
               <span>Launch VIP Consultation</span>
             </button>
           </div>
         </div>
-      </motion.div>
-    </div>
+            </motion.div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      )}
+    </Dialog.Root>
   );
 }

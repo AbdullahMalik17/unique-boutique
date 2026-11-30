@@ -151,7 +151,7 @@ export default function TrendAnalyzerPage() {
                   <div className="h-4 bg-gray-100 rounded w-full"></div>
                   <div className="h-32 bg-gray-50 rounded w-full"></div>
                 </div>
-                <p className="text-center text-gold font-medium animate-bounce mt-12 text-sm">
+                <p className="text-center text-gold font-medium animate-pulse-subtle mt-12 text-sm">
                   Analyzing luxury market pricing and running trend models...
                 </p>
               </div>

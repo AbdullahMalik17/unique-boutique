@@ -1,7 +1,6 @@
 import { MetadataRoute } from 'next';
 import { products } from '@/data/products';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+import { SITE_URL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date().toISOString();

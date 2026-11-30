@@ -10,6 +10,7 @@ import OpenAI from 'openai';
 import { apiKeyRotation } from '@/lib/apiKeyRotation';
 import { aiLogger } from '../observability/logger';
 import { products } from '@/data/products';
+import { SITE_URL } from '@/lib/site';
 import {
   AIProvider,
   GenerationOptions,
@@ -58,7 +59,7 @@ export function extractAndParseJson<T>(rawText: string, fallback?: T): T {
 
 const PROVIDER_TIMEOUT_MS = 8000;
 const HEALTH_PING_TIMEOUT_MS = 6000;
-const CANONICAL_SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+const CANONICAL_SITE_URL = SITE_URL;
 
 /**
  * Cleanly validate an environment key without exposing its value.

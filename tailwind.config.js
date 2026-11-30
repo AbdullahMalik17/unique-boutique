@@ -12,8 +12,11 @@ module.exports = {
         'alabaster': '#FAFAF9',
         'charcoal-obsidian': '#1C1917',
         'gold-imperial': '#D4AF37',
+        'gold-editorial': '#8A6914',
         'gold-light': '#F3E5AB',
         'border-champagne': '#E2D9C8',
+        'muted-on-light': '#6B6660',
+        'muted-on-dark': '#B8AFA2',
 
         // Legacy & complementary tokens
         'ivory': '#FAF8F5',
@@ -27,11 +30,10 @@ module.exports = {
         'muted-gray': '#78746E',
       },
       fontFamily: {
-        'serif': ['Cormorant Garamond', 'Playfair Display', 'Georgia', 'serif'],
-        'editorial': ['Cormorant Garamond', 'Playfair Display', 'serif'],
-        'sans': ['Montserrat', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        'montserrat': ['Montserrat', 'Inter', 'sans-serif'],
-        'cormorant': ['Cormorant Garamond', 'serif'],
+        'serif': ['var(--font-cormorant)', 'Georgia', 'serif'],
+        'editorial': ['var(--font-cormorant)', 'Georgia', 'serif'],
+        'sans': ['var(--font-jost)', 'system-ui', '-apple-system', 'sans-serif'],
+        'cormorant': ['var(--font-cormorant)', 'Georgia', 'serif'],
       },
       aspectRatio: {
         'fashion': '3 / 4',

@@ -5,6 +5,7 @@
  */
 
 import nodemailer from 'nodemailer';
+import { SITE_URL } from '@/lib/site';
 
 export interface ContactNotificationPayload {
   name: string;
@@ -72,7 +73,7 @@ function buildContactEmailHtml(payload: ContactNotificationPayload): string {
 
     <!-- Body -->
     <div style="padding: 32px 28px;">
-      <div style="background-color: #fdfbf7; border-left: 4px solid #d4af37; padding: 14px 18px; margin-bottom: 24px; border-radius: 0 6px 6px 0;">
+      <div style="background-color: #fdfbf7; border: 1px solid #e2d9c8; padding: 14px 18px; margin-bottom: 24px; border-radius: 6px;">
         <span style="display: block; font-size: 12px; font-weight: 700; color: #8a7024; text-transform: uppercase; letter-spacing: 1px;">
           New Website Contact Message
         </span>
@@ -115,7 +116,7 @@ function buildContactEmailHtml(payload: ContactNotificationPayload): string {
     <!-- Footer -->
     <div style="background-color: #1a1a1a; padding: 20px; text-align: center; color: #888888; font-size: 11px;">
       <p style="margin: 0;">Unique Boutique • Handcrafted Bahawalpur Bridal & Festive Haute Couture</p>
-      <p style="margin: 4px 0 0 0; color: #666666;">WhatsApp Concierge: +92 323 0723602 • ${process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'}</p>
+      <p style="margin: 4px 0 0 0; color: #666666;">WhatsApp Concierge: +92 323 0723602 • ${SITE_URL}</p>
     </div>
   </div>
 </body>

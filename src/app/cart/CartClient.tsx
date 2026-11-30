@@ -18,13 +18,13 @@ export default function CartClient() {
     return (
       <main className="min-h-screen pt-20 pb-24 bg-[#FAFAF9] flex items-center justify-center">
         <div className="max-w-md mx-auto px-4 text-center space-y-6">
-          <div className="w-24 h-24 bg-[#F4EFEA] rounded-full flex items-center justify-center mx-auto border border-[#E2D9C8] text-[#D4AF37] shadow-sm">
+          <div className="w-24 h-24 bg-[#F4EFEA] rounded-full flex items-center justify-center mx-auto border border-[#E2D9C8] text-gold-editorial shadow-sm">
             <ShoppingBag className="w-10 h-10" />
           </div>
           <h1 className="text-3xl font-serif font-normal text-[#1C1917]">
             Your Shopping Bag is Empty
           </h1>
-          <p className="text-xs text-[#78746E] leading-relaxed max-w-sm mx-auto">
+          <p className="text-xs text-muted-on-light leading-relaxed max-w-sm mx-auto">
             Explore our handcrafted Gota, Mukesh, and Karahi formal collections to add royal elegance to your wardrobe.
           </p>
           <Button href="/shop" variant="primary" size="lg" className="w-full justify-center">
@@ -41,7 +41,7 @@ export default function CartClient() {
         {/* Page Title */}
         <div className="border-b border-[#E2D9C8] pb-6 flex items-center justify-between">
           <div>
-            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.25em] font-semibold">
+            <span className="text-gold-editorial text-xs uppercase tracking-[0.25em] font-semibold">
               Shopping Bag
             </span>
             <h1 className="font-serif text-3xl sm:text-4xl text-[#1C1917] font-normal mt-1">
@@ -50,7 +50,7 @@ export default function CartClient() {
           </div>
           <Link
             href="/shop"
-            className="text-xs uppercase tracking-widest font-semibold text-[#D4AF37] hover:underline hidden sm:inline-block"
+            className="text-xs uppercase tracking-widest font-semibold text-gold-editorial hover:underline hidden sm:inline-block"
           >
             Continue Shopping →
           </Link>
@@ -79,20 +79,20 @@ export default function CartClient() {
                 <div className="flex-1 flex flex-col justify-between space-y-4 w-full">
                   <div className="flex justify-between items-start">
                     <div>
-                      <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold">
+                      <span className="text-[10px] uppercase tracking-widest text-gold-editorial font-bold">
                         {item.product.category} • {item.product.fabric}
                       </span>
                       <h3 className="font-serif text-xl font-semibold text-[#1C1917]">
                         {item.product.name}
                       </h3>
-                      <p className="text-xs text-[#78746E] mt-1">
+                      <p className="text-xs text-muted-on-light mt-1">
                         Dispatch: {item.product.dispatchTime || '3-5 Business Days'}
                       </p>
                     </div>
                     <button
                       type="button"
                       onClick={() => removeFromCart(item.product.id)}
-                      className="text-[#78746E] hover:text-red-600 transition-colors p-1"
+                      className="text-muted-on-light hover:text-red-600 transition-colors p-1"
                       aria-label="Remove outfit"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -127,7 +127,7 @@ export default function CartClient() {
                         {formatPrice(item.product.price * item.quantity)}
                       </span>
                       {currency !== 'PKR' && (
-                        <span className="text-[10px] text-[#78746E]">
+                        <span className="text-[10px] text-muted-on-light">
                           PKR {(item.product.price * item.quantity).toLocaleString()}
                         </span>
                       )}
@@ -156,9 +156,9 @@ export default function CartClient() {
               <div className="border-t border-[#E2D9C8] pt-4 flex justify-between text-base font-serif font-bold text-[#1C1917]">
                 <span>Estimated Total</span>
                 <div className="text-right">
-                  <span className="text-[#D4AF37] font-sans block">{formatPrice(total)}</span>
+                  <span className="text-gold-editorial font-sans block">{formatPrice(total)}</span>
                   {currency !== 'PKR' && (
-                    <span className="text-[10px] text-[#78746E] font-sans font-normal">
+                    <span className="text-[10px] text-muted-on-light font-sans font-normal">
                       (PKR {total.toLocaleString()})
                     </span>
                   )}
@@ -175,8 +175,8 @@ export default function CartClient() {
               Proceed to Checkout <ArrowRight className="ml-2 w-4 h-4" />
             </Button>
 
-            <div className="pt-2 text-[11px] text-[#78746E] space-y-2 border-t border-[#E2D9C8]">
-              <div className="flex items-center gap-1.5 text-[#D4AF37] font-semibold">
+            <div className="pt-2 text-[11px] text-muted-on-light space-y-2 border-t border-[#E2D9C8]">
+              <div className="flex items-center gap-1.5 text-gold-editorial font-semibold">
                 <ShieldCheck className="w-4 h-4" /> 100% Authentic Handcrafted Guarantee
               </div>
               <p>Prices include all taxes. Delivery nationwide in 3-5 business days.</p>

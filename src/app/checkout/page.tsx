@@ -188,19 +188,19 @@ export default function CheckoutPage() {
             className="bg-white p-8 md:p-12 rounded-sm border border-[#E2D9C8] shadow-luxury text-center space-y-8"
           >
             {/* Crown & Royal Check Icon */}
-            <div className="w-20 h-20 mx-auto bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-full flex items-center justify-center text-[#D4AF37]">
+            <div className="w-20 h-20 mx-auto bg-[#D4AF37]/10 border border-[#D4AF37]/40 rounded-full flex items-center justify-center text-gold-editorial">
               <CheckCircle className="w-10 h-10" />
             </div>
 
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
+              <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.3em] text-gold-editorial font-semibold">
                 <GoldBurstIcon className="w-3 h-3" />
                 <span>Atelier Order Registered</span>
               </div>
               <h1 className="text-3xl md:text-5xl font-serif text-[#1C1917] font-normal">
                 Thank You For Your Patronage
               </h1>
-              <p className="text-xs sm:text-sm text-[#78746E] max-w-md mx-auto leading-relaxed">
+              <p className="text-xs sm:text-sm text-muted-on-light max-w-md mx-auto leading-relaxed">
                 Your order has been recorded in our Bahawalpur atelier system. An automatic alert has been dispatched to our master craftsmen.
               </p>
             </div>
@@ -208,19 +208,19 @@ export default function CheckoutPage() {
             {/* Order Reference Box */}
             <div className="p-6 bg-[#F4EFEA] border border-[#E2D9C8] rounded-sm flex flex-col sm:flex-row items-center justify-between gap-4 text-left">
               <div>
-                <span className="text-[10px] uppercase tracking-widest text-[#78746E] block font-semibold">
+                <span className="text-[10px] uppercase tracking-widest text-muted-on-light block font-semibold">
                   Official Atelier Order ID
                 </span>
                 <span className="font-mono text-2xl sm:text-3xl font-bold text-[#1C1917] tracking-wider">
                   {placedOrder.id}
                 </span>
-                <span className="text-[11px] text-[#78746E] block mt-0.5">
+                <span className="text-[11px] text-muted-on-light block mt-0.5">
                   Placed on {new Date(placedOrder.createdAt).toLocaleDateString('en-PK', { dateStyle: 'long' })}
                 </span>
               </div>
               <button
                 onClick={handleCopyOrderId}
-                className="px-4 py-2 bg-white border border-[#E2D9C8] hover:border-[#D4AF37] text-xs font-semibold uppercase tracking-wider text-[#1C1917] rounded-sm transition-all flex items-center gap-2"
+                className="px-4 py-2 bg-white border border-[#E2D9C8] hover:border-[#D4AF37] text-xs font-semibold uppercase tracking-wider text-[#1C1917] rounded-sm transition-[border-color] flex items-center gap-2"
               >
                 {copiedOrderId ? (
                   <>
@@ -228,7 +228,7 @@ export default function CheckoutPage() {
                   </>
                 ) : (
                   <>
-                    <Copy className="w-4 h-4 text-[#D4AF37]" /> Copy Order ID
+                    <Copy className="w-4 h-4 text-gold-editorial" /> Copy Order ID
                   </>
                 )}
               </button>
@@ -238,13 +238,13 @@ export default function CheckoutPage() {
             <div className="p-6 bg-white border border-[#E2D9C8] rounded-sm text-left space-y-4">
               <h3 className="font-serif text-lg text-[#1C1917] font-semibold border-b border-[#E2D9C8] pb-3 flex items-center justify-between">
                 <span>Payment & Dispatch Instructions</span>
-                <span className="text-xs uppercase tracking-widest font-mono text-[#D4AF37]">
+                <span className="text-xs uppercase tracking-widest font-mono text-gold-editorial">
                   {placedOrder.paymentMethod.toUpperCase()}
                 </span>
               </h3>
 
               {placedOrder.paymentMethod === 'cod' && (
-                <div className="space-y-2 text-xs text-[#78746E]">
+                <div className="space-y-2 text-xs text-muted-on-light">
                   <p className="text-[#1C1917] font-medium">
                     Cash on Delivery Confirmed: Full Amount PKR {placedOrder.total.toLocaleString()}
                   </p>
@@ -255,7 +255,7 @@ export default function CheckoutPage() {
               )}
 
               {placedOrder.paymentMethod === 'jazzcash' && (
-                <div className="space-y-3 text-xs text-[#78746E]">
+                <div className="space-y-3 text-xs text-muted-on-light">
                   <p className="text-[#1C1917] font-medium">
                     JazzCash Payment Instruction:
                   </p>
@@ -265,7 +265,7 @@ export default function CheckoutPage() {
                     <span>Account Title:</span>
                     <strong className="text-[#1C1917]">Unique Boutique / Abdullah Malik</strong>
                     <span>Amount:</span>
-                    <strong className="text-[#D4AF37]">
+                    <strong className="text-gold-editorial">
                       PKR {placedOrder.advanceAmount.toLocaleString()} (50% Deposit)
                     </strong>
                   </div>
@@ -278,7 +278,7 @@ export default function CheckoutPage() {
               )}
 
               {placedOrder.paymentMethod === 'easypaisa' && (
-                <div className="space-y-3 text-xs text-[#78746E]">
+                <div className="space-y-3 text-xs text-muted-on-light">
                   <p className="text-[#1C1917] font-medium">
                     Easypaisa Payment Instruction:
                   </p>
@@ -288,7 +288,7 @@ export default function CheckoutPage() {
                     <span>Account Title:</span>
                     <strong className="text-[#1C1917]">Unique Boutique / Abdullah Malik</strong>
                     <span>Amount:</span>
-                    <strong className="text-[#D4AF37]">
+                    <strong className="text-gold-editorial">
                       PKR {placedOrder.advanceAmount.toLocaleString()} (50% Deposit)
                     </strong>
                   </div>
@@ -301,7 +301,7 @@ export default function CheckoutPage() {
               )}
 
               {placedOrder.paymentMethod === 'bank-transfer' && (
-                <div className="space-y-3 text-xs text-[#78746E]">
+                <div className="space-y-3 text-xs text-muted-on-light">
                   <p className="text-[#1C1917] font-medium">
                     Bank Alfalah Transfer Details:
                   </p>
@@ -315,7 +315,7 @@ export default function CheckoutPage() {
                     <span>IBAN:</span>
                     <strong className="text-[#1C1917]">PK01ALFH0000001234567890</strong>
                     <span>Deposit Due:</span>
-                    <strong className="text-[#D4AF37]">
+                    <strong className="text-gold-editorial">
                       PKR {placedOrder.advanceAmount.toLocaleString()} (50%)
                     </strong>
                   </div>
@@ -328,7 +328,7 @@ export default function CheckoutPage() {
               {(placedOrder.paymentMethod === 'credit-card' ||
                 placedOrder.paymentMethod === 'safepay' ||
                 placedOrder.paymentMethod === 'stripe') && (
-                <div className="space-y-2 text-xs text-[#78746E]">
+                <div className="space-y-2 text-xs text-muted-on-light">
                   <p className="text-[#1C1917] font-medium">
                     Electronic Payment Authorized
                   </p>
@@ -347,7 +347,7 @@ export default function CheckoutPage() {
                   <WhatsAppHairlineIcon className="w-4 h-4 text-[#0B4619]" />
                   Instant WhatsApp VIP Confirmation
                 </span>
-                <p className="text-xs text-[#78746E]">
+                <p className="text-xs text-muted-on-light">
                   Notify our master craftsmen directly on WhatsApp (+92 323 0723602) with 1 tap to prioritize your dispatch.
                 </p>
               </div>
@@ -355,7 +355,7 @@ export default function CheckoutPage() {
                 href={customerWhatsAppLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-3 bg-[#0B4619] hover:bg-[#083513] text-white text-xs font-bold uppercase tracking-wider rounded-sm transition-all shadow-sm flex items-center gap-2 whitespace-nowrap"
+                className="px-5 py-3 bg-[#0B4619] hover:bg-[#083513] text-white text-xs font-bold uppercase tracking-wider rounded-sm transition-[background-color] shadow-sm flex items-center gap-2 whitespace-nowrap"
               >
                 <span>Notify on WhatsApp</span>
                 <ExternalLink className="w-3.5 h-3.5" />
@@ -382,11 +382,11 @@ export default function CheckoutPage() {
     return (
       <main className="min-h-screen pt-36 pb-20 bg-[#FAFAF9]">
         <div className="max-w-2xl mx-auto px-4 text-center space-y-6">
-          <div className="w-20 h-20 mx-auto bg-[#F4EFEA] border border-[#E2D9C8] rounded-full flex items-center justify-center text-[#D4AF37]">
+          <div className="w-20 h-20 mx-auto bg-[#F4EFEA] border border-[#E2D9C8] rounded-full flex items-center justify-center text-gold-editorial">
             <CraftMonogram className="w-8 h-8" />
           </div>
           <h1 className="text-3xl sm:text-4xl font-serif text-[#1C1917]">Your Atelier Bag is Empty</h1>
-          <p className="text-xs sm:text-sm text-[#78746E] max-w-sm mx-auto">
+          <p className="text-xs sm:text-sm text-muted-on-light max-w-sm mx-auto">
             Please add an authentic handcrafted Gota, Mukesh, or Karahi ensemble to your bag before proceeding to checkout.
           </p>
           <Button href="/shop" variant="primary">
@@ -403,7 +403,7 @@ export default function CheckoutPage() {
         {/* Navigation Breadcrumb */}
         <Link
           href="/cart"
-          className="inline-flex items-center text-xs uppercase tracking-widest font-semibold text-[#78746E] hover:text-[#D4AF37] transition-colors"
+          className="inline-flex items-center text-xs uppercase tracking-widest font-semibold text-muted-on-light hover:text-gold-editorial transition-colors"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Return to Atelier Bag
@@ -411,13 +411,13 @@ export default function CheckoutPage() {
 
         {/* Page Title */}
         <div className="space-y-1">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-bold">
+          <span className="text-[10px] uppercase tracking-[0.3em] text-gold-editorial font-bold">
             Direct Atelier Purchase
           </span>
           <h1 className="text-3xl sm:text-5xl font-serif text-[#1C1917] font-normal tracking-tight">
             Secure Atelier Checkout
           </h1>
-          <p className="text-xs sm:text-sm text-[#78746E]">
+          <p className="text-xs sm:text-sm text-muted-on-light">
             Direct checkout for curated masterpiece ensembles with nationwide courier dispatch and automated tracking.
           </p>
         </div>
@@ -432,7 +432,7 @@ export default function CheckoutPage() {
                   <h2 className="font-serif text-xl sm:text-2xl text-[#1C1917] font-normal">
                     1. Contact & Recipient Details
                   </h2>
-                  <span className="text-[10px] uppercase tracking-wider text-[#D4AF37] font-semibold">
+                  <span className="text-[10px] uppercase tracking-wider text-gold-editorial font-semibold">
                     Bahawalpur Atelier
                   </span>
                 </div>
@@ -491,7 +491,7 @@ export default function CheckoutPage() {
                   <h2 className="font-serif text-xl sm:text-2xl text-[#1C1917] font-normal">
                     2. Nationwide Delivery Destination
                   </h2>
-                  <span className="text-[10px] uppercase tracking-wider text-[#78746E]">
+                  <span className="text-[10px] uppercase tracking-wider text-muted-on-light">
                     3-5 Business Days
                   </span>
                 </div>
@@ -566,18 +566,18 @@ export default function CheckoutPage() {
                     <h2 className="font-serif text-xl sm:text-2xl text-[#1C1917] font-normal">
                       3. Select Payment Gateway
                     </h2>
-                    <p className="text-[11px] text-[#78746E] mt-0.5">
+                    <p className="text-[11px] text-muted-on-light mt-0.5">
                       All options settle in PKR with automated WhatsApp confirmation to +92 323 0723602
                     </p>
                   </div>
-                  <Shield className="w-5 h-5 text-[#D4AF37]" />
+                  <Shield className="w-5 h-5 text-gold-editorial" />
                 </div>
 
                 <div className="space-y-3">
                   {/* Option 1: Cash on Delivery (COD) */}
                   <div
                     onClick={() => setPaymentMethod('cod')}
-                    className={`p-5 rounded-sm border-2 cursor-pointer transition-all ${
+                    className={`p-5 rounded-sm border-2 cursor-pointer transition-[border-color,background-color] ${
                       paymentMethod === 'cod'
                         ? 'border-[#D4AF37] bg-[#D4AF37]/5'
                         : 'border-[#E2D9C8] hover:border-[#D4AF37]/50 bg-white'
@@ -596,7 +596,7 @@ export default function CheckoutPage() {
                             Nationwide
                           </span>
                         </div>
-                        <p className="text-xs text-[#78746E]">
+                        <p className="text-xs text-muted-on-light">
                           Pay cash at your doorstep upon receiving your parcel via tracked courier. Free inspection before handover.
                         </p>
                       </div>
@@ -606,7 +606,7 @@ export default function CheckoutPage() {
                   {/* Option 2: JazzCash Mobile Wallet */}
                   <div
                     onClick={() => setPaymentMethod('jazzcash')}
-                    className={`p-5 rounded-sm border-2 cursor-pointer transition-all ${
+                    className={`p-5 rounded-sm border-2 cursor-pointer transition-[border-color,background-color] ${
                       paymentMethod === 'jazzcash'
                         ? 'border-[#D4AF37] bg-[#D4AF37]/5'
                         : 'border-[#E2D9C8] hover:border-[#D4AF37]/50 bg-white'
@@ -625,7 +625,7 @@ export default function CheckoutPage() {
                             Instant Wallet
                           </span>
                         </div>
-                        <p className="text-xs text-[#78746E]">
+                        <p className="text-xs text-muted-on-light">
                           Direct wallet transfer or merchant till payment to 0323 0723602.
                         </p>
 
@@ -641,7 +641,7 @@ export default function CheckoutPage() {
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Your JazzCash Account #
                                 </label>
                                 <input
@@ -654,7 +654,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Transaction ID / TID (If already sent)
                                 </label>
                                 <input
@@ -676,7 +676,7 @@ export default function CheckoutPage() {
                   {/* Option 3: Easypaisa Mobile Wallet */}
                   <div
                     onClick={() => setPaymentMethod('easypaisa')}
-                    className={`p-5 rounded-sm border-2 cursor-pointer transition-all ${
+                    className={`p-5 rounded-sm border-2 cursor-pointer transition-[border-color,background-color] ${
                       paymentMethod === 'easypaisa'
                         ? 'border-[#D4AF37] bg-[#D4AF37]/5'
                         : 'border-[#E2D9C8] hover:border-[#D4AF37]/50 bg-white'
@@ -695,7 +695,7 @@ export default function CheckoutPage() {
                             Direct App Push
                           </span>
                         </div>
-                        <p className="text-xs text-[#78746E]">
+                        <p className="text-xs text-muted-on-light">
                           Pay directly from your Easypaisa wallet or send deposit to 0323 0723602.
                         </p>
 
@@ -711,7 +711,7 @@ export default function CheckoutPage() {
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Your Easypaisa Mobile #
                                 </label>
                                 <input
@@ -724,7 +724,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Easypaisa Transaction ID
                                 </label>
                                 <input
@@ -746,7 +746,7 @@ export default function CheckoutPage() {
                   {/* Option 4: Safepay / PayFast (Unified Pakistan Card & Wallet Gateway) */}
                   <div
                     onClick={() => setPaymentMethod('safepay')}
-                    className={`p-5 rounded-sm border-2 cursor-pointer transition-all ${
+                    className={`p-5 rounded-sm border-2 cursor-pointer transition-[border-color,background-color] ${
                       paymentMethod === 'safepay'
                         ? 'border-[#D4AF37] bg-[#D4AF37]/5'
                         : 'border-[#E2D9C8] hover:border-[#D4AF37]/50 bg-white'
@@ -765,7 +765,7 @@ export default function CheckoutPage() {
                             Visa • Mastercard • PayPak
                           </span>
                         </div>
-                        <p className="text-xs text-[#78746E]">
+                        <p className="text-xs text-muted-on-light">
                           Unified checkout supporting all Pakistani bank cards, 3D Secure OTP verification, and instant settlement.
                         </p>
 
@@ -776,11 +776,11 @@ export default function CheckoutPage() {
                           >
                             <div className="p-3 bg-white border border-[#E2D9C8] rounded-sm text-xs space-y-1">
                               <p className="text-[#1C1917] font-semibold">Safepay Pakistan Card Checkout:</p>
-                              <p className="text-[#78746E]">Accepts all Pakistani debit/credit cards (Visa, Mastercard, PayPak) with 3D Secure OTP verification.</p>
+                              <p className="text-muted-on-light">Accepts all Pakistani debit/credit cards (Visa, Mastercard, PayPak) with 3D Secure OTP verification.</p>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="sm:col-span-2">
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Cardholder Name *
                                 </label>
                                 <input
@@ -793,7 +793,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div className="sm:col-span-2">
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Card Number *
                                 </label>
                                 <input
@@ -807,7 +807,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Expiry Date (MM/YY) *
                                 </label>
                                 <input
@@ -821,7 +821,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Security Code (CVC) *
                                 </label>
                                 <input
@@ -844,7 +844,7 @@ export default function CheckoutPage() {
                   {/* Option 5: Bank Alfalah Direct Transfer */}
                   <div
                     onClick={() => setPaymentMethod('bank-transfer')}
-                    className={`p-5 rounded-sm border-2 cursor-pointer transition-all ${
+                    className={`p-5 rounded-sm border-2 cursor-pointer transition-[border-color,background-color] ${
                       paymentMethod === 'bank-transfer'
                         ? 'border-[#D4AF37] bg-[#D4AF37]/5'
                         : 'border-[#E2D9C8] hover:border-[#D4AF37]/50 bg-white'
@@ -852,7 +852,7 @@ export default function CheckoutPage() {
                   >
                     <div className="flex items-start gap-4">
                       <div className="w-10 h-10 rounded-full bg-[#D4AF37]/20 text-[#1C1917] flex items-center justify-center flex-shrink-0">
-                        <Banknote className="w-5 h-5 text-[#D4AF37]" />
+                        <Banknote className="w-5 h-5 text-gold-editorial" />
                       </div>
                       <div className="flex-1 space-y-1">
                         <div className="flex items-center justify-between">
@@ -863,7 +863,7 @@ export default function CheckoutPage() {
                             IBAN Wire
                           </span>
                         </div>
-                        <p className="text-xs text-[#78746E]">
+                        <p className="text-xs text-muted-on-light">
                           Transfer 50% deposit to our official boutique bank account; balance payable on delivery.
                         </p>
 
@@ -877,11 +877,11 @@ export default function CheckoutPage() {
                               <p>Bank: <strong className="text-[#1C1917]">Bank Alfalah Islamic</strong></p>
                               <p>Account Title: <strong className="text-[#1C1917]">Unique Boutique</strong></p>
                               <p>IBAN: <strong className="text-[#1C1917]">PK01ALFH0000001234567890</strong></p>
-                              <p className="text-[#D4AF37] font-semibold">Required 50% Deposit: PKR {advanceAmount.toLocaleString()}</p>
+                              <p className="text-gold-editorial font-semibold">Required 50% Deposit: PKR {advanceAmount.toLocaleString()}</p>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Your Sending Bank Name
                                 </label>
                                 <input
@@ -894,7 +894,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Transfer Reference / TID
                                 </label>
                                 <input
@@ -916,7 +916,7 @@ export default function CheckoutPage() {
                   {/* Option 6: Stripe International Checkout (UK / USA / UAE) */}
                   <div
                     onClick={() => setPaymentMethod('stripe')}
-                    className={`p-5 rounded-sm border-2 cursor-pointer transition-all ${
+                    className={`p-5 rounded-sm border-2 cursor-pointer transition-[border-color,background-color] ${
                       paymentMethod === 'stripe'
                         ? 'border-[#D4AF37] bg-[#D4AF37]/5'
                         : 'border-[#E2D9C8] hover:border-[#D4AF37]/50 bg-white'
@@ -935,7 +935,7 @@ export default function CheckoutPage() {
                             USD • GBP • AED • EUR
                           </span>
                         </div>
-                        <p className="text-xs text-[#78746E]">
+                        <p className="text-xs text-muted-on-light">
                           Seamless payment with any international Visa, Mastercard, or Amex card for overseas delivery via DHL.
                         </p>
 
@@ -946,11 +946,11 @@ export default function CheckoutPage() {
                           >
                             <div className="p-3 bg-white border border-[#E2D9C8] rounded-sm text-xs space-y-1">
                               <p className="text-[#1C1917] font-semibold">Stripe International Card Processing:</p>
-                              <p className="text-[#78746E]">Encrypted payment gateway for international patrons (UK, USA, UAE, Canada, Europe).</p>
+                              <p className="text-muted-on-light">Encrypted payment gateway for international patrons (UK, USA, UAE, Canada, Europe).</p>
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                               <div className="sm:col-span-2">
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Cardholder Name *
                                 </label>
                                 <input
@@ -963,7 +963,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div className="sm:col-span-2">
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Card Number *
                                 </label>
                                 <input
@@ -977,7 +977,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Expiry Date (MM/YY) *
                                 </label>
                                 <input
@@ -991,7 +991,7 @@ export default function CheckoutPage() {
                                 />
                               </div>
                               <div>
-                                <label className="block text-[10px] font-bold uppercase tracking-wider text-[#78746E] mb-1">
+                                <label className="block text-[10px] font-bold uppercase tracking-wider text-muted-on-light mb-1">
                                   Security Code (CVC) *
                                 </label>
                                 <input
@@ -1021,7 +1021,7 @@ export default function CheckoutPage() {
                   <h3 className="font-serif text-2xl text-[#1C1917] font-normal">
                     Order Summary ({cart.length})
                   </h3>
-                  <CraftMonogram className="w-5 h-5 text-[#D4AF37]" />
+                  <CraftMonogram className="w-5 h-5 text-gold-editorial" />
                 </div>
 
                 {/* Items List */}
@@ -1038,7 +1038,7 @@ export default function CheckoutPage() {
                             sizes="56px"
                           />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[#D4AF37]">
+                          <div className="w-full h-full flex items-center justify-center text-gold-editorial">
                             <CraftMonogram className="w-5 h-5" />
                           </div>
                         )}
@@ -1050,7 +1050,7 @@ export default function CheckoutPage() {
                         <h4 className="font-serif text-sm text-[#1C1917] font-medium line-clamp-1">
                           {item.product.name}
                         </h4>
-                        <p className="text-[10px] text-[#78746E] uppercase tracking-wider">
+                        <p className="text-[10px] text-muted-on-light uppercase tracking-wider">
                           {item.product.fabric} • {item.product.workType || item.product.category}
                         </p>
                         <p className="font-semibold text-[#1C1917] mt-1">
@@ -1063,18 +1063,18 @@ export default function CheckoutPage() {
 
                 {/* Pricing Calculation */}
                 <div className="space-y-2 pt-4 border-t border-[#E2D9C8] text-xs">
-                  <div className="flex justify-between text-[#78746E]">
+                  <div className="flex justify-between text-muted-on-light">
                     <span>Catalog Subtotal</span>
                     <span>PKR {subtotal.toLocaleString()}</span>
                   </div>
-                  <div className="flex justify-between text-[#78746E]">
+                  <div className="flex justify-between text-muted-on-light">
                     <span>Nationwide Shipping</span>
                     <span>{shipping === 0 ? 'FREE (Orders > 100k)' : `PKR ${shipping.toLocaleString()}`}</span>
                   </div>
 
                   <div className="pt-3 border-t border-[#E2D9C8] flex justify-between text-lg font-serif font-bold text-[#1C1917]">
                     <span>Total Order Value</span>
-                    <span className="text-[#D4AF37]">PKR {total.toLocaleString()}</span>
+                    <span className="text-gold-editorial">PKR {total.toLocaleString()}</span>
                   </div>
 
                   {paymentMethod !== 'cod' && (
@@ -1083,7 +1083,7 @@ export default function CheckoutPage() {
                         <span>50% Advance Deposit Due:</span>
                         <span className="font-mono text-[#1C1917]">PKR {advanceAmount.toLocaleString()}</span>
                       </div>
-                      <div className="flex justify-between text-[11px] text-[#78746E]">
+                      <div className="flex justify-between text-[11px] text-muted-on-light">
                         <span>Balance Payable on Delivery:</span>
                         <span className="font-mono">PKR {balanceAmount.toLocaleString()}</span>
                       </div>
@@ -1118,13 +1118,13 @@ export default function CheckoutPage() {
                 </Button>
 
                 {/* Security and Courier Guarantees */}
-                <div className="space-y-2.5 pt-4 border-t border-[#E2D9C8] text-[11px] text-[#78746E]">
+                <div className="space-y-2.5 pt-4 border-t border-[#E2D9C8] text-[11px] text-muted-on-light">
                   <div className="flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
+                    <Shield className="w-4 h-4 text-gold-editorial flex-shrink-0" />
                     <span>Encrypted 256-Bit SSL Checkout & Privacy Guarantee</span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <Truck className="w-4 h-4 text-[#D4AF37] flex-shrink-0" />
+                    <Truck className="w-4 h-4 text-gold-editorial flex-shrink-0" />
                     <span>Tracked Nationwide Dispatch across all Pakistan cities</span>
                   </div>
                 </div>

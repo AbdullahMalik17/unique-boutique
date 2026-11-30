@@ -2,7 +2,6 @@
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { ZoomIn, ZoomOut } from 'lucide-react';
 
 interface ZoomImageProps {
@@ -12,11 +11,10 @@ interface ZoomImageProps {
 
 export function ZoomImage({ src, alt }: ZoomImageProps) {
   const [isZoomed, setIsZoomed] = useState(false);
-  const [scale, setScale] = useState(1);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [position, setPosition] = useState({ x: 50, y: 50 });
   const imgRef = useRef<HTMLDivElement>(null);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!imgRef.current || !isZoomed) return;
 
     const rect = imgRef.current.getBoundingClientRect();
@@ -28,77 +26,64 @@ export function ZoomImage({ src, alt }: ZoomImageProps) {
 
   const handleZoomIn = () => {
     setIsZoomed(true);
-    setScale(2);
   };
 
   const handleZoomOut = () => {
     setIsZoomed(false);
-    setScale(1);
-    setPosition({ x: 0, y: 0 });
+    setPosition({ x: 50, y: 50 });
   };
 
   return (
     <div className="relative flex justify-center">
       <div
         ref={imgRef}
-        className="relative w-full max-w-[400px] overflow-hidden bg-cream cursor-crosshair rounded-sm"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => isZoomed && handleZoomOut()}
+        className="img-zoom-container relative w-full max-w-[400px] overflow-hidden bg-cream cursor-crosshair rounded-sm"
+        onPointerMove={handlePointerMove}
         style={{ aspectRatio: '3/4' }}
       >
         <Image
           src={src}
           alt={alt}
-          width={400}
-          height={533}
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, 400px"
+          width={1000}
+          height={1333}
+          className="h-full w-full object-cover transition-transform duration-300 ease-out"
+          sizes="(max-width: 400px) 100vw, 400px"
           priority
+          style={{
+            transform: `scale(${isZoomed ? 2 : 1})`,
+            transformOrigin: `${position.x}% ${position.y}%`,
+          }}
         />
-
-        {/* Zoom overlay effect */}
-        {isZoomed && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url(${src})`,
-              backgroundSize: `${scale * 100}%`,
-              backgroundPosition: `${position.x}% ${position.y}%`,
-              backgroundRepeat: 'no-repeat',
-            }}
-          />
-        )}
       </div>
 
       {/* Zoom Controls */}
       <div className="absolute bottom-4 right-4 flex space-x-2">
         {!isZoomed ? (
           <button
+            type="button"
             onClick={handleZoomIn}
-            className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-gold hover:text-ivory transition-colors"
+            className="min-h-11 min-w-11 bg-white/95 text-[#1C1917] backdrop-blur-sm rounded-full shadow-lg hover:bg-gold-editorial hover:text-white transition-[background-color,color] duration-150"
             title="Zoom in"
+            aria-label={`Zoom in on ${alt}`}
           >
-            <ZoomIn className="w-5 h-5" />
+            <ZoomIn className="mx-auto h-5 w-5" aria-hidden="true" />
           </button>
         ) : (
           <button
+            type="button"
             onClick={handleZoomOut}
-            className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-gold hover:text-ivory transition-colors"
+            className="min-h-11 min-w-11 bg-white/95 text-[#1C1917] backdrop-blur-sm rounded-full shadow-lg hover:bg-gold-editorial hover:text-white transition-[background-color,color] duration-150"
             title="Zoom out"
+            aria-label="Zoom out"
           >
-            <ZoomOut className="w-5 h-5" />
+            <ZoomOut className="mx-auto h-5 w-5" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {/* Zoom hint */}
-      {!isZoomed && (
-        <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 text-ivory text-xs rounded-full">
-          Hover to zoom
-        </div>
-      )}
+      <p className="sr-only" aria-live="polite">
+        {isZoomed ? 'Zoom enabled. Move the pointer to inspect detail.' : 'Zoom is off.'}
+      </p>
     </div>
   );
 }

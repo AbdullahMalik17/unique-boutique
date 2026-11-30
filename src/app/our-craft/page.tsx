@@ -27,14 +27,14 @@ export default function OurCraftPage() {
             transition={{ duration: 0.7 }}
             className="space-y-4"
           >
-            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold border border-[#D4AF37]/40 px-4 py-1.5 rounded-full bg-white">
+            <span className="text-gold-editorial text-xs uppercase tracking-[0.3em] font-semibold border border-[#D4AF37]/40 px-4 py-1.5 rounded-full bg-white">
               The House of Heritage • Bahawalpur
             </span>
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-normal text-[#1C1917] leading-tight">
               Handcrafted with Soul, <br />
-              <span className="italic font-light text-[#D4AF37]">Cherished Across Generations</span>
+              <span className="italic font-light text-gold-editorial">Cherished Across Generations</span>
             </h1>
-            <p className="text-base text-[#78746E] max-w-2xl mx-auto leading-relaxed font-sans">
+            <p className="text-base text-muted-on-light max-w-2xl mx-auto leading-relaxed font-sans">
               Every stitch carries the quiet mastery of Bahawalpur&apos;s royal artisan lineage. We preserve centuries-old Gota, Mukesh, and Karahi techniques.
             </p>
           </motion.div>
@@ -52,7 +52,7 @@ export default function OurCraftPage() {
               transition={{ duration: 0.6 }}
               className="lg:col-span-6 bg-white p-8 sm:p-12 rounded-sm border border-[#E2D9C8] space-y-6 shadow-sm"
             >
-              <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+              <span className="text-xs font-bold uppercase tracking-widest text-gold-editorial">
                 Origin &amp; Legacy
               </span>
               <h2 className="text-3xl sm:text-4xl font-serif font-normal text-[#1C1917] leading-tight">
@@ -94,12 +94,12 @@ export default function OurCraftPage() {
                   key={item.title}
                   className="flex items-start gap-4 p-5 bg-white rounded-sm border border-[#E2D9C8] shadow-sm"
                 >
-                  <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center text-[#D4AF37] flex-shrink-0 mt-0.5">
+                  <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center text-gold-editorial flex-shrink-0 mt-0.5">
                     <item.icon className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-serif text-lg font-semibold text-[#1C1917]">{item.title}</h3>
-                    <p className="text-xs text-[#78746E] leading-relaxed mt-1">{item.desc}</p>
+                    <p className="text-xs text-muted-on-light leading-relaxed mt-1">{item.desc}</p>
                   </div>
                 </div>
               ))}
@@ -112,7 +112,7 @@ export default function OurCraftPage() {
       <section className="py-24 bg-[#FAF8F5] border-y border-[#E2D9C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+            <span className="text-gold-editorial text-xs uppercase tracking-[0.3em] font-semibold">
               Artisanal Specifications
             </span>
             <h2 className="text-3xl md:text-5xl font-serif text-[#1C1917] font-normal">
@@ -146,21 +146,21 @@ export default function OurCraftPage() {
                 className="bg-white p-8 rounded-sm border border-[#E2D9C8] shadow-sm space-y-6 flex flex-col justify-between"
               >
                 <div className="space-y-4">
-                  <span className="text-xs font-bold uppercase tracking-widest text-[#D4AF37]">
+                  <span className="text-xs font-bold uppercase tracking-widest text-gold-editorial">
                     Craft 0{idx + 1}
                   </span>
                   <h3 className="font-serif text-2xl font-semibold text-[#1C1917]">{craft.name}</h3>
-                  <p className="text-xs text-[#78746E] leading-relaxed font-sans">{craft.desc}</p>
+                  <p className="text-xs text-muted-on-light leading-relaxed font-sans">{craft.desc}</p>
                 </div>
 
-                <div className="pt-4 border-t border-[#E2D9C8] space-y-2 text-xs text-[#78746E] font-medium">
+                <div className="pt-4 border-t border-[#E2D9C8] space-y-2 text-xs text-muted-on-light font-medium">
                   <div className="flex justify-between">
                     <span>Stitching Time:</span>
                     <strong className="text-[#1C1917]">{craft.time}</strong>
                   </div>
                   <div className="flex justify-between">
                     <span>Expertise Required:</span>
-                    <strong className="text-[#D4AF37]">{craft.difficulty}</strong>
+                    <strong className="text-gold-editorial">{craft.difficulty}</strong>
                   </div>
                 </div>
               </div>
@@ -173,7 +173,7 @@ export default function OurCraftPage() {
       <section className="py-24 bg-[#FAFAF9]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+            <span className="text-gold-editorial text-xs uppercase tracking-[0.3em] font-semibold">
               Artisan Catalog
             </span>
             <h2 className="text-3xl md:text-5xl font-serif text-[#1C1917] font-normal">

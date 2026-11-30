@@ -17,6 +17,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { SITE_URL } from '@/lib/site';
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -30,12 +31,11 @@ export default function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastSubmission, setLastSubmission] = useState({ name: '', subject: '' });
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
   const localBusinessSchema = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
     name: 'Unique Boutique',
-    image: `${siteUrl}/products/image3.png`,
+    image: `${SITE_URL}/og-image.jpg`,
     telephone: '+92-323-0723602',
     email: 'uniqueboutique.pk@gmail.com',
     address: {
@@ -53,7 +53,7 @@ export default function ContactPage() {
       },
     ],
     priceRange: 'PKR',
-    url: siteUrl,
+    url: SITE_URL,
     sameAs: [
       'https://www.instagram.com/uni.queboutique1/',
       'https://www.facebook.com/share/1HpwNo9Le5/',
@@ -120,7 +120,7 @@ export default function ContactPage() {
       {/* Hero Section */}
       <section className="bg-[#FAF8F5] py-16 border-b border-[#E2D9C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
+          <span className="text-gold-editorial text-xs uppercase tracking-[0.3em] font-semibold">
             Private Atelier Concierge
           </span>
           <motion.h1
@@ -135,7 +135,7 @@ export default function ContactPage() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-sm sm:text-base text-[#78746E] max-w-2xl mx-auto"
+            className="text-sm sm:text-base text-muted-on-light max-w-2xl mx-auto"
           >
             Inquire about bespoke bridal commissions, custom Pantone dyeing, or international DHL Express shipping.
           </motion.p>
@@ -163,7 +163,7 @@ export default function ContactPage() {
                   <h3 className="text-xl font-serif font-semibold text-[#1C1917] mb-2">
                     Message Sent Successfully!
                   </h3>
-                  <p className="text-[#78746E] text-sm mb-6">
+                  <p className="text-muted-on-light text-sm mb-6">
                     Thank you for reaching out. We have received your message and will respond within 24 hours.
                   </p>
 
@@ -174,7 +174,7 @@ export default function ContactPage() {
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center justify-center w-full bg-[#1C1917] text-[#FAFAF9] border border-[#D4AF37] font-semibold text-xs uppercase tracking-wider px-6 py-3.5 rounded-sm hover:bg-[#D4AF37] hover:text-[#1C1917] transition-all"
+                      className="flex items-center justify-center w-full bg-[#1C1917] text-[#FAFAF9] border border-[#D4AF37] font-semibold text-xs uppercase tracking-wider px-6 py-3.5 rounded-sm hover:bg-[#D4AF37] hover:text-[#1C1917] transition-[background-color,color]"
                     >
                       <MessageCircle className="w-4 h-4 mr-2 text-[#D4AF37]" />
                       Notify Us on WhatsApp
@@ -310,7 +310,7 @@ export default function ContactPage() {
               <h2 className="text-2xl font-serif font-semibold text-[#1C1917] mb-3">
                 Bahawalpur Digital Atelier
               </h2>
-              <p className="text-sm text-[#78746E]">
+              <p className="text-sm text-muted-on-light">
                 Reach out to our master artisans and styling concierge through any of our official channels below.
               </p>
             </div>
@@ -318,7 +318,7 @@ export default function ContactPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
                 <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Phone className="w-5 h-5 text-[#D4AF37]" />
+                  <Phone className="w-5 h-5 text-gold-editorial" />
                 </div>
                 <div>
                   <h3 className="font-serif font-semibold text-[#1C1917] text-sm">
@@ -326,49 +326,49 @@ export default function ContactPage() {
                   </h3>
                   <a
                     href="tel:+923230723602"
-                    className="text-xs text-[#1C1917] hover:text-[#D4AF37] transition-colors font-semibold block mt-0.5"
+                    className="text-xs text-[#1C1917] hover:text-gold-editorial transition-colors font-semibold block mt-0.5"
                   >
                     +92 323 0723602
                   </a>
-                  <p className="text-[11px] text-[#78746E] mt-0.5">Mon – Sat, 10 AM – 7 PM PKT</p>
+                  <p className="text-[11px] text-muted-on-light mt-0.5">Mon – Sat, 10 AM – 7 PM PKT</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
                 <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Mail className="w-5 h-5 text-[#D4AF37]" />
+                  <Mail className="w-5 h-5 text-gold-editorial" />
                 </div>
                 <div className="min-w-0">
                   <h3 className="font-serif font-semibold text-[#1C1917] text-sm">Email</h3>
                   <a
                     href="mailto:uniqueboutique.pk@gmail.com"
-                    className="text-xs text-[#1C1917] hover:text-[#D4AF37] transition-colors font-medium truncate block mt-0.5"
+                    className="text-xs text-[#1C1917] hover:text-gold-editorial transition-colors font-medium truncate block mt-0.5"
                   >
                     uniqueboutique.pk@gmail.com
                   </a>
-                  <p className="text-[11px] text-[#78746E] mt-0.5">24-hour concierge reply</p>
+                  <p className="text-[11px] text-muted-on-light mt-0.5">24-hour concierge reply</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
                 <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
-                  <MapPin className="w-5 h-5 text-[#D4AF37]" />
+                  <MapPin className="w-5 h-5 text-gold-editorial" />
                 </div>
                 <div>
                   <h3 className="font-serif font-semibold text-[#1C1917] text-sm">Location</h3>
                   <p className="text-xs text-[#1C1917] mt-0.5">Bahawalpur, Punjab, Pakistan</p>
-                  <p className="text-[11px] text-[#78746E] mt-0.5">Studio visits by appointment</p>
+                  <p className="text-[11px] text-muted-on-light mt-0.5">Studio visits by appointment</p>
                 </div>
               </div>
 
               <div className="flex items-start space-x-3.5 p-4 bg-white border border-[#E2D9C8] rounded-sm">
                 <div className="w-10 h-10 bg-[#D4AF37]/15 rounded-full flex items-center justify-center flex-shrink-0">
-                  <Clock className="w-5 h-5 text-[#D4AF37]" />
+                  <Clock className="w-5 h-5 text-gold-editorial" />
                 </div>
                 <div>
                   <h3 className="font-serif font-semibold text-[#1C1917] text-sm">Atelier Hours</h3>
                   <p className="text-xs text-[#1C1917] mt-0.5">Mon – Sat: 10:00 AM – 7:00 PM</p>
-                  <p className="text-[11px] text-[#78746E] mt-0.5">Worldwide online support</p>
+                  <p className="text-[11px] text-muted-on-light mt-0.5">Worldwide online support</p>
                 </div>
               </div>
             </div>
@@ -376,13 +376,13 @@ export default function ContactPage() {
             {/* Official Social Channels (Instagram & Facebook) */}
             <div className="p-6 bg-white border border-[#E2D9C8] rounded-sm space-y-4 shadow-sm">
               <div className="space-y-1">
-                <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold">
+                <span className="text-[10px] uppercase tracking-[0.25em] text-gold-editorial font-bold">
                   Official Social Presence
                 </span>
                 <h3 className="font-serif text-xl text-[#1C1917] font-semibold">
                   Follow Unique Boutique Online
                 </h3>
-                <p className="text-xs text-[#78746E]">
+                <p className="text-xs text-muted-on-light">
                   View daily reels of our Mukesh, Gota Patti, and Karahi creations or message us on Instagram and Facebook.
                 </p>
               </div>
@@ -392,36 +392,36 @@ export default function ContactPage() {
                   href="https://www.instagram.com/uni.queboutique1/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3.5 bg-[#FAFAF9] border border-[#E2D9C8] hover:border-[#D4AF37] rounded-sm flex items-center justify-between group transition-all"
+                  className="p-3.5 bg-[#FAFAF9] border border-[#E2D9C8] hover:border-[#D4AF37] rounded-sm flex items-center justify-between group transition-[border-color]"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Instagram className="w-5 h-5 text-[#D4AF37]" />
+                    <Instagram className="w-5 h-5 text-gold-editorial" />
                     <div>
-                      <span className="text-xs font-bold text-[#1C1917] block group-hover:text-[#D4AF37] transition-colors">
+                      <span className="text-xs font-bold text-[#1C1917] block group-hover:text-gold-editorial transition-colors">
                         Instagram
                       </span>
-                      <span className="text-[11px] text-[#78746E]">@uni.queboutique1</span>
+                      <span className="text-[11px] text-muted-on-light">@uni.queboutique1</span>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-[#78746E] group-hover:text-[#D4AF37]" />
+                  <ExternalLink className="w-4 h-4 text-muted-on-light group-hover:text-gold-editorial" />
                 </a>
 
                 <a
                   href="https://www.facebook.com/share/1HpwNo9Le5/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-3.5 bg-[#FAFAF9] border border-[#E2D9C8] hover:border-[#D4AF37] rounded-sm flex items-center justify-between group transition-all"
+                  className="p-3.5 bg-[#FAFAF9] border border-[#E2D9C8] hover:border-[#D4AF37] rounded-sm flex items-center justify-between group transition-[border-color]"
                 >
                   <div className="flex items-center gap-2.5">
-                    <Facebook className="w-5 h-5 text-[#D4AF37]" />
+                    <Facebook className="w-5 h-5 text-gold-editorial" />
                     <div>
-                      <span className="text-xs font-bold text-[#1C1917] block group-hover:text-[#D4AF37] transition-colors">
+                      <span className="text-xs font-bold text-[#1C1917] block group-hover:text-gold-editorial transition-colors">
                         Facebook Page
                       </span>
-                      <span className="text-[11px] text-[#78746E]">Unique Boutique Official</span>
+                      <span className="text-[11px] text-muted-on-light">Unique Boutique Official</span>
                     </div>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-[#78746E] group-hover:text-[#D4AF37]" />
+                  <ExternalLink className="w-4 h-4 text-muted-on-light group-hover:text-gold-editorial" />
                 </a>
               </div>
             </div>
@@ -448,7 +448,7 @@ export default function ContactPage() {
                 href="https://wa.me/923230723602?text=Assalam-o-Alaikum%20Unique%20Boutique!%20I%20would%20like%20to%20inquire%20about%20your%20handcrafted%20collections."
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#1C1917] font-bold text-xs uppercase tracking-[0.18em] px-6 py-3.5 rounded-sm hover:bg-[#F3E5AB] transition-all"
+                className="inline-flex items-center justify-center gap-2 bg-[#D4AF37] text-[#1C1917] font-bold text-xs uppercase tracking-[0.18em] px-6 py-3.5 rounded-sm hover:bg-[#F3E5AB] transition-[background-color]"
               >
                 <MessageCircle className="w-4 h-4" />
                 <span>Start WhatsApp Consultation</span>

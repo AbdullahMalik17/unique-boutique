@@ -1,13 +1,28 @@
 import type { Metadata } from "next";
+import { Cormorant_Garamond, Jost } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { MotionConfig } from "framer-motion";
 import { NavbarAtelier } from "@/components/NavbarAtelier";
 import { Footer } from "@/components/Footer";
 import { CartProvider } from "@/contexts/CartContext";
 import { CurrencyProvider } from "@/contexts/CurrencyContext";
 import GeminiNanoPanel from "@/components/GeminiNanoPanel";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://uniqueboutique.tech";
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+const jost = Jost({
+  variable: "--font-jost",
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -102,10 +117,20 @@ export default function RootLayout({
 }>) {
   const organizationSchema = {
     "@context": "https://schema.org",
-    "@type": "Organization",
+    "@type": ["ClothingStore", "Organization"],
     "name": "Unique Boutique",
     "url": SITE_URL,
+    "foundingDate": "1998",
     "description": "Handcrafted traditional Pakistani clothing with Gota, Mukesh & Karahi embroidery",
+    "currenciesAccepted": "PKR, GBP, USD, AED",
+    "paymentAccepted": "Cash on Delivery, JazzCash, Easypaisa, Visa, Mastercard, American Express",
+    "areaServed": [
+      { "@type": "Country", "name": "Pakistan" },
+      { "@type": "Country", "name": "United Kingdom" },
+      { "@type": "Country", "name": "United States" },
+      { "@type": "Country", "name": "United Arab Emirates" },
+      { "@type": "Country", "name": "Canada" }
+    ],
     "address": {
       "@type": "PostalAddress",
       "addressLocality": "Bahawalpur",
@@ -138,7 +163,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en">
+    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
       <head>
         <script
           type="application/ld+json"
@@ -150,17 +175,19 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased bg-ivory">
-        <ToastProvider>
-          <CurrencyProvider>
-            <CartProvider>
-              <NavbarAtelier />
-              {children}
-              <Footer />
-              <GeminiNanoPanel />
-            </CartProvider>
-          </CurrencyProvider>
-        </ToastProvider>
-        <Analytics />
+        <MotionConfig reducedMotion="user">
+          <ToastProvider>
+            <CurrencyProvider>
+              <CartProvider>
+                <NavbarAtelier />
+                {children}
+                <Footer />
+                <GeminiNanoPanel />
+              </CartProvider>
+            </CurrencyProvider>
+          </ToastProvider>
+          <Analytics />
+        </MotionConfig>
       </body>
     </html>
   );

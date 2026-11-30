@@ -23,7 +23,7 @@ export function Button({
   type = 'button',
   disabled = false
 }: ButtonProps) {
-  const baseStyles = "inline-flex items-center justify-center font-medium transition-all duration-300 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2";
+  const baseStyles = "inline-flex items-center justify-center font-medium transition-[background-color,border-color,color,box-shadow] duration-300 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2";
   
   const variants = {
     primary: "bg-charcoal text-ivory hover:bg-gold focus:ring-gold",

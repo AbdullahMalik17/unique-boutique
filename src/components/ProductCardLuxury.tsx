@@ -3,12 +3,14 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
+import * as Dialog from '@radix-ui/react-dialog';
 import { Product } from '@/data/products';
 import { ShoppingBag, Heart, Check, X } from 'lucide-react';
 import { useCart } from '@/contexts/CartContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useToast } from '@/components/ui/Toast';
+import { SITE_URL } from '@/lib/site';
 import {
   CraftMonogram,
   WhatsAppHairlineIcon,
@@ -68,21 +70,21 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
     }
 
     const phone = '923230723602';
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
-    const imageRef = primaryImage ? `\n*Reference Image:* ${siteUrl}${primaryImage}` : '';
+    const imageRef = primaryImage ? `\n*Reference Image:* ${SITE_URL}${primaryImage}` : '';
     const message = `*VIP BESPOKE ATELIER INQUIRY*\nUnique Boutique Bahawalpur\n--------------------------------\n*Piece:* ${product.name}\n*SKU / Design:* ${product.designNumber || product.id}\n*Fabric:* ${product.fabric}\n*Craft:* ${product.workType || product.category.toUpperCase()}\n*Price:* ${formatPrice(product.price)} (PKR ${product.price.toLocaleString()})${imageRef}\n--------------------------------\nAssalam-o-Alaikum! I would like to inquire about availability, custom color dyeing, and size measurements for this piece.`;
 
     window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
   };
 
   return (
-    <>
+    <Dialog.Root open={isMacroZoomOpen} onOpenChange={setIsMacroZoomOpen}>
+      <>
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.55, ease: [0.25, 1, 0.5, 1] }}
-        className="group flex flex-col h-full bg-[#FAFAF9] border border-[#E2D9C8]/70 hover:border-[#D4AF37]/60 transition-all duration-500 rounded-sm overflow-hidden shadow-sm hover:shadow-luxury"
+        className="group flex h-full flex-col overflow-hidden rounded-sm border border-[#E2D9C8]/70 bg-[#FAFAF9] shadow-sm transition-[border-color,box-shadow] duration-300 hover:border-[#D4AF37]/60 hover:shadow-luxury"
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
@@ -101,13 +103,12 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                     src={primaryImage}
                     alt={product.name}
                     fill
-                    className={`object-cover transition-all duration-700 ease-out ${
+                    className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
                       isHovered && secondaryImage && secondaryImage !== primaryImage
                         ? 'opacity-0 scale-105'
                         : 'opacity-100 group-hover:scale-105'
                     }`}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    priority={product.featured}
                   />
 
                   {/* Secondary Macro / Detail Image on Hover */}
@@ -116,7 +117,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                       src={secondaryImage}
                       alt={`${product.name} - Macro Needlework Detail`}
                       fill
-                      className={`object-cover transition-all duration-700 ease-out ${
+                      className={`object-cover transition-[transform,opacity] duration-700 ease-out ${
                         isHovered ? 'opacity-100 scale-105' : 'opacity-0'
                       }`}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -125,7 +126,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                 </>
               ) : (
                 <div className="absolute inset-0 bg-[#F4EFEA] flex items-center justify-center">
-                  <CraftMonogram className="w-12 h-12 text-[#D4AF37]/50" />
+                  <CraftMonogram className="w-12 h-12 text-gold-editorial" />
                 </div>
               )}
             </Link>
@@ -151,7 +152,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
               <button
                 type="button"
                 onClick={handleWishlist}
-                className={`p-2 rounded-full transition-all duration-300 backdrop-blur-md shadow-sm ${
+                className={`min-h-11 min-w-11 rounded-full backdrop-blur-md shadow-sm transition-[background-color,color] duration-200 ${
                   isWishlisted
                     ? 'bg-[#D4AF37] text-[#1C1917]'
                     : 'bg-[#FAFAF9]/85 text-[#1C1917] hover:bg-[#D4AF37] hover:text-[#1C1917]'
@@ -162,19 +163,16 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
               </button>
 
               {/* Macro Texture Inspect Trigger */}
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  setIsMacroZoomOpen(true);
-                }}
-                className="p-2 rounded-full bg-[#1C1917]/80 text-[#D4AF37] hover:bg-[#1C1917] hover:text-[#F3E5AB] transition-all backdrop-blur-md shadow-sm border border-[#D4AF37]/30"
-                title="Inspect Mukesh & Gota Needlework Texture"
-                aria-label="Inspect Macro Texture"
-              >
-                <InspectZoomIcon className="w-3.5 h-3.5" />
-              </button>
+              <Dialog.Trigger asChild>
+                <button
+                  type="button"
+                  className="min-h-11 min-w-11 rounded-full border border-[#D4AF37]/30 bg-[#1C1917]/80 text-[#F3E5AB] shadow-sm backdrop-blur-md transition-[background-color,color] duration-200 hover:bg-[#1C1917]"
+                  title="Inspect Mukesh & Gota Needlework Texture"
+                  aria-label="Inspect Macro Texture"
+                >
+                  <InspectZoomIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </Dialog.Trigger>
             </div>
 
             {/* Out of Stock Notice */}
@@ -188,12 +186,12 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
 
             {/* Quick Action Overlay on Hover */}
             {product.inStock && (
-              <div className="absolute inset-x-3 bottom-3 z-20 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0 flex gap-2">
+              <div className="absolute inset-x-3 bottom-3 z-20 flex translate-y-0 gap-2 opacity-100 transition-[opacity,transform] duration-200 focus-within:opacity-100 sm:translate-y-2 sm:opacity-0 sm:group-hover:translate-y-0 sm:group-hover:opacity-100">
                 {/* Instant Bag Add */}
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className={`flex-1 py-2.5 px-3 rounded-sm text-[11px] font-bold uppercase tracking-[0.16em] transition-all shadow-lg flex items-center justify-center gap-1.5 ${
+                  className={`min-h-11 flex-1 rounded-sm px-3 py-2.5 text-[11px] font-bold uppercase tracking-[0.16em] shadow-lg transition-[background-color,color] duration-200 flex items-center justify-center gap-1.5 ${
                     isAdded
                       ? 'bg-[#0B4619] text-[#FAFAF9]'
                       : 'bg-[#1C1917] hover:bg-[#2C2724] text-[#FAFAF9] border border-[#D4AF37]/40'
@@ -214,11 +212,11 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                 <button
                   type="button"
                   onClick={handleWhatsAppInquiry}
-                  className="py-2.5 px-3 bg-[#FAFAF9] hover:bg-[#D4AF37] hover:text-[#1C1917] text-[#1C1917] border border-[#D4AF37] rounded-sm text-[11px] font-semibold uppercase tracking-[0.16em] transition-all shadow-lg flex items-center justify-center gap-1"
+                  className="min-h-11 rounded-sm border border-[#D4AF37] bg-[#FAFAF9] px-3 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#1C1917] shadow-lg transition-[background-color,color] duration-200 hover:bg-[#D4AF37] flex items-center justify-center gap-1"
                   title="Customize on WhatsApp"
                   aria-label="Customize on WhatsApp"
                 >
-                  <WhatsAppHairlineIcon className="w-3.5 h-3.5 text-[#D4AF37] group-hover/btn:text-[#1C1917]" />
+                  <WhatsAppHairlineIcon className="w-3.5 h-3.5 text-gold-editorial group-hover/btn:text-[#1C1917]" />
                   <span className="hidden xl:inline">VIP Inquiry</span>
                 </button>
               </div>
@@ -228,21 +226,21 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
           {/* Product Editorial Details */}
           <div className="p-4 flex-1 flex flex-col justify-between space-y-3 bg-[#FAFAF9]">
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-[#78746E]">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.2em] text-muted-on-light">
                 <span>{product.fabric} • {product.category}</span>
                 {product.designNumber && (
-                  <span className="text-[#D4AF37] font-semibold">{product.designNumber}</span>
+                  <span className="text-gold-editorial font-semibold">{product.designNumber}</span>
                 )}
               </div>
 
               <Link href={`/product/${product.id}`} className="block group/title">
-                <h3 className="font-serif text-base text-[#1C1917] group-hover/title:text-[#D4AF37] transition-colors line-clamp-1 font-normal tracking-wide">
+                <h3 className="font-serif text-base text-[#1C1917] group-hover/title:text-gold-editorial transition-colors line-clamp-1 font-normal tracking-wide">
                   {product.name}
                 </h3>
               </Link>
 
               {product.workType && (
-                <p className="text-[11px] text-[#78746E] line-clamp-1 italic font-serif">
+                <p                 className="text-[11px] text-[#6B6660] line-clamp-1 italic font-serif">
                   {product.workType}
                 </p>
               )}
@@ -255,7 +253,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                   {formatPrice(product.price)}
                 </span>
                 {currency !== 'PKR' && (
-                  <span className="text-[9px] uppercase tracking-wider text-[#78746E] tabular-nums">
+                  <span className="text-[9px] uppercase tracking-wider text-[#6B6660] tabular-nums">
                     PKR {product.price.toLocaleString()}
                   </span>
                 )}
@@ -264,7 +262,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
               <button
                 type="button"
                 onClick={handleWhatsAppInquiry}
-                className="text-[10px] uppercase tracking-[0.16em] text-[#D4AF37] hover:text-[#1C1917] font-semibold transition-colors flex items-center gap-1"
+                className="min-h-11 text-[10px] uppercase tracking-[0.16em] text-gold-editorial hover:text-[#1C1917] font-semibold transition-colors flex items-center gap-1"
               >
                 <span>Customize</span>
                 <span className="text-xs">→</span>
@@ -275,36 +273,38 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
       </motion.div>
 
       {/* Macro Texture Inspection Modal */}
-      <AnimatePresence>
-        {isMacroZoomOpen && (
-          <div className="fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 bg-[#1C1917]/85 backdrop-blur-md">
+      {isMacroZoomOpen && (
+        <Dialog.Portal>
+          <Dialog.Overlay className="fixed inset-0 z-50 bg-[#1C1917]/85 backdrop-blur-md" />
+          <Dialog.Content className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain p-4 outline-none">
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.98 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
+              transition={{ type: 'spring', duration: 0.35, bounce: 0 }}
               className="relative max-w-2xl w-full bg-[#FAFAF9] border border-[#D4AF37]/50 shadow-2xl rounded-sm overflow-hidden"
             >
               {/* Header */}
               <div className="p-4 sm:p-5 border-b border-[#E2D9C8] flex items-center justify-between bg-white">
                 <div className="flex items-center gap-2">
-                  <InspectZoomIcon className="w-5 h-5 text-[#D4AF37]" />
+                  <InspectZoomIcon className="w-5 h-5 text-gold-editorial" />
                   <div>
-                    <h3 className="font-serif text-lg text-[#1C1917] font-normal">
+                    <Dialog.Title className="font-serif text-lg text-[#1C1917] font-normal">
                       Macro Craft Inspection
-                    </h3>
-                    <p className="text-[10px] uppercase tracking-wider text-[#78746E]">
+                    </Dialog.Title>
+                    <Dialog.Description className="text-[10px] uppercase tracking-wider text-[#6B6660]">
                       Bahawalpur Master Needlework Detail
-                    </p>
+                    </Dialog.Description>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setIsMacroZoomOpen(false)}
-                  aria-label="Close macro craft inspection"
-                  className="p-1.5 text-[#78746E] hover:text-[#1C1917] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-sm"
-                >
-                  <X className="w-5 h-5" aria-hidden="true" />
-                </button>
+                <Dialog.Close asChild>
+                  <button
+                    type="button"
+                    aria-label="Close macro craft inspection"
+                    className="min-h-11 min-w-11 text-[#6B6660] transition-colors hover:text-[#1C1917] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6914]"
+                  >
+                    <X className="mx-auto h-5 w-5" aria-hidden="true" />
+                  </button>
+                </Dialog.Close>
               </div>
 
               {/* Macro Image View with Loupe Overlay */}
@@ -315,6 +315,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                     alt={`${product.name} - Macro Inspection`}
                     fill
                     className="object-cover scale-150 transition-transform duration-1000 hover:scale-[1.8] cursor-crosshair"
+                    sizes="(max-width: 768px) 100vw, 672px"
                   />
                 ) : null}
 
@@ -336,7 +337,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                   <span className="font-serif text-base font-bold text-[#1C1917]">
                     {formatPrice(product.price)}
                   </span>
-                  <span className="text-[10px] text-[#78746E] block">
+                  <span className="text-[10px] text-[#6B6660] block">
                     Bespoke Dyeing & Measurement Included
                   </span>
                 </div>
@@ -347,7 +348,7 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                       setIsMacroZoomOpen(false);
                       handleAddToCart(e);
                     }}
-                    className="flex-1 sm:flex-initial px-5 py-2.5 bg-[#1C1917] hover:bg-[#2C2724] text-[#FAFAF9] text-xs font-bold uppercase tracking-wider rounded-sm transition-all"
+                    className="min-h-11 flex-1 rounded-sm bg-[#1C1917] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#FAFAF9] transition-[background-color,color] hover:bg-[#2C2724] sm:flex-initial"
                   >
                     Add to Bag
                   </button>
@@ -356,17 +357,18 @@ export function ProductCardLuxury({ product, onOpenWhatsAppModal }: ProductCardL
                       setIsMacroZoomOpen(false);
                       handleWhatsAppInquiry(e);
                     }}
-                    className="flex-1 sm:flex-initial px-5 py-2.5 bg-[#FAFAF9] border border-[#D4AF37] hover:bg-[#D4AF37]/10 text-[#1C1917] text-xs font-semibold uppercase tracking-wider rounded-sm transition-all flex items-center justify-center gap-1.5"
+                    className="flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-sm border border-[#D4AF37] bg-[#FAFAF9] px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#1C1917] transition-[background-color,color] hover:bg-[#D4AF37]/10 sm:flex-initial"
                   >
-                    <WhatsAppHairlineIcon className="w-4 h-4 text-[#D4AF37]" />
+                    <WhatsAppHairlineIcon className="w-4 h-4 text-gold-editorial" />
                     WhatsApp
                   </button>
                 </div>
               </div>
             </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-    </>
+          </Dialog.Content>
+        </Dialog.Portal>
+      )}
+      </>
+    </Dialog.Root>
   );
 }

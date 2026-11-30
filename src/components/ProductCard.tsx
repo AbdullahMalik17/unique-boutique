@@ -56,7 +56,6 @@ export function ProductCard({ product }: ProductCardProps) {
               fill
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-              priority={product.featured}
             />
           ) : (
             <div className="absolute inset-0 bg-gradient-to-br from-cream to-ivory flex items-center justify-center">
@@ -74,7 +73,7 @@ export function ProductCard({ product }: ProductCardProps) {
           {/* Floating Wishlist Button */}
           <button
             onClick={handleWishlist}
-            className={`absolute top-3 right-3 p-2.5 rounded-full transition-all duration-300 backdrop-blur-md shadow-sm z-10 ${
+            className={`absolute top-3 right-3 p-2.5 rounded-full transition-[background-color,color] duration-300 backdrop-blur-md shadow-sm z-10 ${
               isWishlisted
                 ? 'bg-gold text-deep-charcoal'
                 : 'bg-ivory/80 text-charcoal hover:bg-gold hover:text-deep-charcoal'
@@ -105,7 +104,7 @@ export function ProductCard({ product }: ProductCardProps) {
             <div className="absolute inset-x-3 bottom-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-2 group-hover:translate-y-0">
               <button
                 onClick={handleAddToCart}
-                className={`w-full py-3 rounded-lg font-bold text-xs uppercase tracking-widest transition-all shadow-lg flex items-center justify-center gap-2 ${
+                className={`w-full py-3 rounded-lg font-bold text-xs uppercase tracking-widest transition-[background-color,color] shadow-lg flex items-center justify-center gap-2 ${
                   isAdded
                     ? 'bg-green-600 text-ivory'
                     : 'bg-gold hover:bg-gold-light text-deep-charcoal'

@@ -1,6 +1,6 @@
 # Unique Boutique — Bahawalpur Handcrafted Bridal & Formal Couture
 
-> Unique Boutique (https://uniqueboutique.tech) is a heritage Pakistani luxury fashion atelier based in Bahawalpur, Punjab, specializing in 100% hand-embroidered Mukesh wirework, Royal Gota Patti, and Fine Karahi ensembles for weddings, bridal ceremonies (Barat, Walima, Mehndi, Nikkah), and festive occasions, with nationwide Pakistan delivery and worldwide insured DHL Express shipping.
+> Unique Boutique (https://uniqueboutique1.vercel.app) is a heritage Pakistani fashion atelier based in Bahawalpur, Punjab, specializing in hand-embroidered Mukesh wirework, Royal Gota Patti, and Fine Karahi ensembles for weddings, bridal ceremonies (Barat, Walima, Mehndi, Nikkah), and festive occasions, with nationwide Pakistan delivery and international tracked DHL Express / FedEx shipping.
 
 ## Core Bahawalpur Craft Heritage
 - **Mukesh Wirework (Badla)**: Pure flattened gold and silver metallic wire pierced by hand through 80g crinkal chiffon and metallic tissue silk into Dana (starlight dots) and Chhalla (ring) constellations.
@@ -11,21 +11,21 @@
 ## Catalog Categories & Fabrics
 - **Categories**: Gota Work (`/shop?category=gota`), Mukesh Work (`/shop?category=mukesh`), Karahi Work (`/shop?category=karahi`), Mixed Techniques (`/shop?category=mixed`).
 - **Base Fabrics**: Pure 80g Crinkal Chiffon, Metallic Tissue Silk, Pure Kathan Raw Silk, and Lavish Gaggi Silk.
-- **Price Range**: Handcrafted formal and bridal couture starting from PKR 28,000 to PKR 60,000+ (multi-currency storefront supporting PKR, USD, GBP, EUR, AED).
+- **Pricing**: Current product and bespoke prices are shown in PKR in the catalog and configurator. The storefront also provides approximate display conversions in USD, GBP, and AED.
 
 ## Bespoke Customization, Sizing & Global Delivery
 - **Custom Pantone Dyeing**: Small-vat artisanal dyeing in Bahawalpur in any custom shade or reference swatch, with physical swatch strike-offs shared on WhatsApp before embroidery begins.
 - **Sizing Options**: Available as Unstitched 3-Piece fabric sets, Standard Stitched sizes (XS 34" to XL 44"), or Bespoke Made-to-Measure tailoring via 1-on-1 Master Tailor consultation.
-- **Shipping**: Nationwide delivery across Pakistan and insured DHL Express / FedEx International Priority shipping (5–7 business days transit) for UK, USA, UAE, and Canada diaspora clients.
+- **Shipping**: Nationwide delivery across Pakistan and tracked DHL Express / FedEx International Priority options for international orders. The site describes typical 5–7 business-day transit to the UK and USA after artisan dispatch; preparation times vary by product.
 
 ## Key Pages
-- [Home & Featured Heirlooms](https://uniqueboutique.tech/): Flagship Bahawalpur bridal & formal couture showcase and live AI Atelier Stylist.
-- [Shop All Collections](https://uniqueboutique.tech/shop): Filterable catalog of Gota, Mukesh, Karahi, and Mixed Techniques ensembles.
-- [Our Craft & Heritage](https://uniqueboutique.tech/our-craft): Behind-the-scenes guide to Bahawalpur hand-embroidery traditions and artisan techniques.
-- [Contact & Private Atelier Concierge](https://uniqueboutique.tech/contact): Direct inquiries for bespoke bridal commissions, custom dyeing, and international orders.
+- [Home & Featured Heirlooms](https://uniqueboutique1.vercel.app/): Flagship Bahawalpur bridal & formal couture showcase and live AI Atelier Stylist.
+- [Shop All Collections](https://uniqueboutique1.vercel.app/shop): Filterable catalog of Gota, Mukesh, Karahi, and Mixed Techniques ensembles.
+- [Our Craft & Heritage](https://uniqueboutique1.vercel.app/our-craft): Behind-the-scenes guide to Bahawalpur hand-embroidery traditions and artisan techniques.
+- [Contact & Private Atelier Concierge](https://uniqueboutique1.vercel.app/contact): Direct inquiries for bespoke bridal commissions, custom dyeing, and international orders.
 
 ## Official Contact & Social Channels
-- **Website**: https://uniqueboutique.tech
+- **Website**: https://uniqueboutique1.vercel.app
 - **WhatsApp VIP Concierge**: +92 323 0723602
 - **Email**: uniqueboutique.pk@gmail.com
 - **Location**: Bahawalpur, Punjab, Pakistan

@@ -59,7 +59,7 @@ export function ArtisanHeritageInteractive() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#D4AF37]/40 rounded-full bg-white text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-semibold">
+          <div className="inline-flex items-center gap-2 px-3 py-1 border border-[#D4AF37]/40 rounded-full bg-white text-[10px] uppercase tracking-[0.3em] text-gold-editorial font-semibold">
             <LoomCraftIcon className="w-3.5 h-3.5" />
             <span>Heritage Craftsmanship</span>
           </div>
@@ -68,7 +68,7 @@ export function ArtisanHeritageInteractive() {
             The Making of a Royal Heirloom
           </h2>
 
-          <p className="text-xs sm:text-sm text-[#78746E] leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted-on-light leading-relaxed">
             Every piece requires 48 to 120 hours of concentrated hand needlework by third-generation Bahawalpur artisans.
           </p>
 
@@ -83,7 +83,7 @@ export function ArtisanHeritageInteractive() {
               <button
                 key={step.stepNumber}
                 onClick={() => setActiveStep(idx)}
-                className={`text-left p-4 rounded-sm transition-all border ${
+                className={`text-left p-4 rounded-sm transition-[background-color,border-color,box-shadow,color] border ${
                   activeStep === idx
                     ? 'bg-[#1C1917] text-[#FAFAF9] border-[#D4AF37] shadow-sm'
                     : 'bg-[#FAFAF9] text-[#1C1917] border-[#E2D9C8] hover:border-[#D4AF37]/50'
@@ -92,7 +92,7 @@ export function ArtisanHeritageInteractive() {
                 <div className="flex items-center justify-between mb-1.5">
                   <span
                     className={`text-[10px] font-bold tracking-widest font-mono uppercase ${
-                      activeStep === idx ? 'text-[#D4AF37]' : 'text-[#78746E]'
+                      activeStep === idx ? 'text-[#D4AF37]' : 'text-muted-on-light'
                     }`}
                   >
                     Step {step.stepNumber}
@@ -101,7 +101,7 @@ export function ArtisanHeritageInteractive() {
                     className={`text-[9px] uppercase tracking-wider px-2 py-0.5 rounded-full ${
                       activeStep === idx
                         ? 'bg-[#D4AF37]/20 text-[#F3E5AB]'
-                        : 'bg-[#E2D9C8]/60 text-[#78746E]'
+                        : 'bg-[#E2D9C8]/60 text-muted-on-light'
                     }`}
                   >
                     {step.hours}
@@ -130,7 +130,7 @@ export function ArtisanHeritageInteractive() {
                     alt={current.title}
                     fill
                     className="object-cover"
-                    priority
+                    sizes="(max-width: 1023px) 100vw, 42vw"
                   />
                   <div className="absolute top-3 left-3 bg-[#1C1917]/85 backdrop-blur-md text-[#D4AF37] text-[10px] font-bold uppercase tracking-[0.2em] px-3 py-1 border border-[#D4AF37]/40">
                     {current.craftCategory}
@@ -141,7 +141,7 @@ export function ArtisanHeritageInteractive() {
               {/* Scannable Narrative */}
               <div className="lg:col-span-7 space-y-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-semibold">
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-gold-editorial font-semibold">
                     Bahawalpur Traditional Atelier
                   </span>
                   <h3 className="font-serif text-2xl sm:text-3xl text-[#1C1917] font-normal">
@@ -149,7 +149,7 @@ export function ArtisanHeritageInteractive() {
                   </h3>
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#78746E] leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-on-light leading-relaxed">
                   {current.summary}
                 </p>
 
@@ -160,7 +160,7 @@ export function ArtisanHeritageInteractive() {
                       key={i}
                       className="text-[11px] bg-[#F4EFEA] border border-[#E2D9C8] text-[#1C1917] px-3 py-1 rounded-sm font-medium flex items-center gap-1.5"
                     >
-                      <GoldBurstIcon className="w-3 h-3 text-[#D4AF37]" />
+                      <GoldBurstIcon className="w-3 h-3 text-gold-editorial" />
                       {b}
                     </span>
                   ))}
@@ -170,10 +170,10 @@ export function ArtisanHeritageInteractive() {
                 <div className="pt-3 flex items-center gap-4">
                   <Link
                     href={`/shop?category=${current.categorySlug}`}
-                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-[#1C1917] hover:text-[#D4AF37] transition-colors"
+                    className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-bold text-[#1C1917] hover:text-gold-editorial transition-colors"
                   >
                     <span>Shop {current.craftCategory} Ensembles</span>
-                    <ArrowRight className="w-4 h-4 text-[#D4AF37]" />
+                    <ArrowRight className="w-4 h-4 text-gold-editorial" />
                   </Link>
                 </div>
               </div>

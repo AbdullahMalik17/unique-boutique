@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check } from 'lucide-react';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import {
@@ -11,8 +12,30 @@ import {
   GoldBurstIcon,
 } from '@/components/AtelierIcons';
 
+type SizingMode = 'unstitched' | 'standard' | 'bespoke';
+
+const sizingOptions: Array<{ id: SizingMode; label: string }> = [
+  { id: 'unstitched', label: 'Unstitched Fabric' },
+  { id: 'standard', label: 'Standard Stitched' },
+  { id: 'bespoke', label: 'Custom Measurements' },
+];
+
 export function BespokeConfigurator() {
   const { formatPrice, currency } = useCurrency();
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [showMobileSummary, setShowMobileSummary] = useState(false);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowMobileSummary(entry.isIntersecting),
+      { threshold: 0 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
 
   // Step 1: Occasion
   const [occasion, setOccasion] = useState('Bridal Barat');
@@ -71,8 +94,8 @@ export function BespokeConfigurator() {
   const [craftType, setCraftType] = useState(crafts[0].name);
 
   // Step 6: Sizing Mode
-  const [sizingMode, setSizingMode] = useState<'unstitched' | 'standard' | 'bespoke'>('unstitched');
-  const [standardSize, setStandardSize] = useState('M (Medium)');
+  const [sizingMode, setSizingMode] = useState<SizingMode>('unstitched');
+  const [standardSize, setStandardSize] = useState('M (38")');
   const [measurements, setMeasurements] = useState({
     bust: '',
     waist: '',
@@ -84,6 +107,9 @@ export function BespokeConfigurator() {
     activeSilhouettes.find((s) => s.name === silhouette) || activeSilhouettes[0];
   const currentCraft = crafts.find((c) => c.name === craftType) || crafts[0];
   const totalPrice = currentSilhouette.price + currentCraft.extra;
+  const diasporaEstimate = (['GBP', 'USD', 'AED'] as const)
+    .map((code) => formatPrice(totalPrice, code))
+    .join(' · ');
 
   const activeColorwayName = isCustomPantone ? customPantoneName : selectedSwatch.name;
   const activeColorwayHex = isCustomPantone ? customHex : selectedSwatch.hex;
@@ -121,7 +147,8 @@ export function BespokeConfigurator() {
   };
 
   return (
-    <section id="bespoke-configurator" className="py-24 bg-[#1C1917] text-[#FAFAF9] relative overflow-hidden border-y border-[#D4AF37]/30">
+    <>
+    <section ref={sectionRef} id="bespoke-configurator" className="relative overflow-hidden border-y border-[#D4AF37]/30 bg-[#1C1917] py-24 pb-36 text-[#FAFAF9] lg:pb-24">
       {/* Subtle Background Glows */}
       <div className="absolute top-0 right-0 w-[30rem] h-[30rem] bg-[#D4AF37]/10 rounded-full blur-[140px] pointer-events-none" />
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-[#D4AF37]/5 rounded-full blur-[120px] pointer-events-none" />
@@ -145,12 +172,28 @@ export function BespokeConfigurator() {
           <ArchitecturalDivider className="my-4" />
         </div>
 
+        <nav aria-label="Bespoke customization stages" className="mx-auto max-w-5xl">
+          <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6 sm:gap-3">
+            {['Occasion', 'Silhouette', 'Fabric', 'Color', 'Craft', 'Sizing'].map((step, index) => (
+              <li key={step}>
+                <a
+                  href={`#bespoke-step-${index + 1}`}
+                  className="flex min-h-11 items-center gap-2 border-b border-[#D4AF37]/35 pb-2 text-[10px] uppercase tracking-wider text-[#E2D9C8] transition-[color,border-color] duration-150 hover:border-[#D4AF37] hover:text-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB]"
+                >
+                  <span className="font-serif text-base text-[#F3E5AB]">{index + 1}</span>
+                  <span>{step}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+
         {/* Configurator 2-Column Studio Board */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           {/* Left Column: Interactive Controls */}
           <div className="lg:col-span-7 bg-[#24201D] p-6 sm:p-8 rounded-sm border border-[#D4AF37]/30 shadow-2xl space-y-7">
             {/* Step 1: Occasion Selector */}
-            <div className="space-y-2.5">
+            <div id="bespoke-step-1" className="space-y-2.5 scroll-mt-28">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold block">
                   1. Select Ceremony Occasion
@@ -163,7 +206,8 @@ export function BespokeConfigurator() {
                     key={occ}
                     type="button"
                     onClick={() => setOccasion(occ)}
-                    className={`py-2 px-3 rounded-sm border text-xs text-center transition-all ${
+                    aria-pressed={occasion === occ}
+                    className={`min-h-11 rounded-sm border px-3 py-2 text-center text-xs transition-[color,background-color,border-color,box-shadow] duration-150 ${
                       occasion === occ
                         ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3E5AB] font-semibold'
                         : 'border-[#E2D9C8]/20 bg-[#1C1917]/40 text-[#E2D9C8] hover:border-[#D4AF37]/40'
@@ -176,7 +220,7 @@ export function BespokeConfigurator() {
             </div>
 
             {/* Step 2: Garment Category & Silhouette */}
-            <div className="space-y-2.5">
+            <div id="bespoke-step-2" className="space-y-2.5 scroll-mt-28">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold block">
                   2. Garment Classification & Silhouette
@@ -188,7 +232,8 @@ export function BespokeConfigurator() {
                       setGarmentType('dress');
                       setSilhouette(dressSilhouettes[0].name);
                     }}
-                    className={`px-2.5 py-1 uppercase tracking-wider rounded-sm transition-all ${
+                    aria-pressed={garmentType === 'dress'}
+                    className={`min-h-11 rounded-sm px-2.5 py-1 uppercase tracking-wider transition-[color,background-color,border-color] duration-150 ${
                       garmentType === 'dress'
                         ? 'bg-[#D4AF37] text-[#1C1917] font-bold'
                         : 'text-[#E2D9C8]/80 hover:text-[#FAFAF9]'
@@ -202,7 +247,8 @@ export function BespokeConfigurator() {
                       setGarmentType('dupatta');
                       setSilhouette(dupattaSilhouettes[0].name);
                     }}
-                    className={`px-2.5 py-1 uppercase tracking-wider rounded-sm transition-all ${
+                    aria-pressed={garmentType === 'dupatta'}
+                    className={`min-h-11 rounded-sm px-2.5 py-1 uppercase tracking-wider transition-[color,background-color,border-color] duration-150 ${
                       garmentType === 'dupatta'
                         ? 'bg-[#D4AF37] text-[#1C1917] font-bold'
                         : 'text-[#E2D9C8]/80 hover:text-[#FAFAF9]'
@@ -219,14 +265,15 @@ export function BespokeConfigurator() {
                     key={s.name}
                     type="button"
                     onClick={() => setSilhouette(s.name)}
-                    className={`p-3 rounded-sm border text-left text-xs transition-all ${
+                    aria-pressed={currentSilhouette.name === s.name}
+                    className={`min-h-11 rounded-sm border p-3 text-left text-xs transition-[color,background-color,border-color,box-shadow] duration-150 ${
                       currentSilhouette.name === s.name
                         ? 'border-[#D4AF37] bg-[#1C1917] text-[#FAFAF9] ring-1 ring-[#D4AF37]'
                         : 'border-[#E2D9C8]/20 bg-[#1C1917]/40 text-[#E2D9C8] hover:border-[#D4AF37]/40'
                     }`}
                   >
                     <div className="font-serif font-medium text-sm text-[#FAFAF9]">{s.name}</div>
-                    <div className="flex items-center justify-between text-[10px] text-[#78746E] mt-1">
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-[#B8AFA2]">
                       <span>{s.time} handcraft</span>
                       <span className="text-[#D4AF37] font-semibold">{formatPrice(s.price)}</span>
                     </div>
@@ -236,7 +283,7 @@ export function BespokeConfigurator() {
             </div>
 
             {/* Step 3: Base Fabric Selection */}
-            <div className="space-y-2">
+            <div id="bespoke-step-3" className="space-y-2 scroll-mt-28">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold block">
                 3. Foundation Fabric Selection
               </span>
@@ -246,7 +293,8 @@ export function BespokeConfigurator() {
                     key={f}
                     type="button"
                     onClick={() => setFabric(f)}
-                    className={`p-2.5 rounded-sm border text-center text-[11px] transition-all ${
+                    aria-pressed={fabric === f}
+                    className={`min-h-11 rounded-sm border p-2.5 text-center text-[11px] transition-[color,background-color,border-color] duration-150 ${
                       fabric === f
                         ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3E5AB] font-semibold'
                         : 'border-[#E2D9C8]/20 bg-[#1C1917]/40 text-[#E2D9C8] hover:border-[#D4AF37]/40'
@@ -259,7 +307,7 @@ export function BespokeConfigurator() {
             </div>
 
             {/* Step 4: Swatch Shade & Custom Pantone */}
-            <div className="space-y-2.5">
+            <div id="bespoke-step-4" className="space-y-2.5 scroll-mt-28">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold">
                   4. Bespoke Dyeing Swatch & Pantone Shade
@@ -279,7 +327,9 @@ export function BespokeConfigurator() {
                       setSelectedSwatch(swatch);
                     }}
                     title={swatch.name}
-                    className={`w-9 h-9 rounded-full border-2 transition-all transform flex items-center justify-center ${
+                    aria-label={swatch.name}
+                    aria-pressed={!isCustomPantone && selectedSwatch.name === swatch.name}
+                    className={`min-h-11 min-w-11 rounded-full border-2 transition-[border-color,box-shadow,transform] duration-150 flex items-center justify-center ${
                       !isCustomPantone && selectedSwatch.name === swatch.name
                         ? 'scale-110 border-[#D4AF37] shadow-gold-subtle ring-2 ring-[#D4AF37]/40'
                         : 'border-[#FAFAF9]/20 hover:scale-105'
@@ -302,7 +352,8 @@ export function BespokeConfigurator() {
                 <button
                   type="button"
                   onClick={() => setIsCustomPantone(true)}
-                  className={`px-3 py-1.5 rounded-full border text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                  aria-pressed={isCustomPantone}
+                  className={`min-h-11 rounded-full border px-3 py-1.5 text-[10px] uppercase tracking-wider transition-[color,background-color,border-color,box-shadow] duration-150 flex items-center gap-1.5 ${
                     isCustomPantone
                       ? 'border-[#D4AF37] bg-[#D4AF37]/20 text-[#F3E5AB] font-bold ring-1 ring-[#D4AF37]'
                       : 'border-[#E2D9C8]/30 text-[#E2D9C8] hover:border-[#D4AF37]/50'
@@ -322,9 +373,10 @@ export function BespokeConfigurator() {
                   <div className="flex items-center gap-2 w-full sm:w-auto">
                     <input
                       type="color"
+                      aria-label="Select custom colorway"
                       value={customHex}
                       onChange={(e) => setCustomHex(e.target.value)}
-                      className="w-8 h-8 rounded border border-[#D4AF37] cursor-pointer bg-transparent"
+                      className="min-h-11 min-w-11 rounded border border-[#D4AF37] cursor-pointer bg-transparent"
                       title="Select Colorway"
                     />
                     <span className="text-[10px] uppercase tracking-widest text-[#E2D9C8] font-mono">
@@ -332,18 +384,19 @@ export function BespokeConfigurator() {
                     </span>
                   </div>
                   <input
+                    aria-label="Custom Pantone shade name or code"
                     type="text"
                     value={customPantoneName}
                     onChange={(e) => setCustomPantoneName(e.target.value)}
                     placeholder="e.g. Pantone 19-1664 True Red / Desert Sand..."
-                    className="w-full bg-[#24201D] border border-[#E2D9C8]/40 rounded-sm px-3 py-1.5 text-xs text-[#FAFAF9] placeholder-[#78746E] focus:outline-none focus:border-[#D4AF37]"
+                    className="w-full rounded-sm border border-[#E2D9C8]/50 bg-[#24201D] px-3 py-2 text-base text-[#FAFAF9] placeholder-[#B8AFA2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] sm:text-xs"
                   />
                 </div>
               )}
             </div>
 
             {/* Step 5: Craft Technique & Embellishment Density */}
-            <div className="space-y-2">
+            <div id="bespoke-step-5" className="space-y-2 scroll-mt-28">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold block">
                 5. Craft Technique & Embellishment Density
               </span>
@@ -353,14 +406,15 @@ export function BespokeConfigurator() {
                     key={c.name}
                     type="button"
                     onClick={() => setCraftType(c.name)}
-                    className={`p-3 rounded-sm border text-left text-xs transition-all ${
+                    aria-pressed={craftType === c.name}
+                    className={`min-h-11 rounded-sm border p-3 text-left text-xs transition-[color,background-color,border-color,box-shadow] duration-150 ${
                       craftType === c.name
                         ? 'border-[#D4AF37] bg-[#1C1917] text-[#FAFAF9] ring-1 ring-[#D4AF37]'
                         : 'border-[#E2D9C8]/20 bg-[#1C1917]/40 text-[#E2D9C8] hover:border-[#D4AF37]/40'
                     }`}
                   >
                     <div className="font-medium text-xs text-[#FAFAF9]">{c.name}</div>
-                    <div className="text-[10px] text-[#78746E] mt-0.5">
+                    <div className="mt-0.5 text-[10px] text-[#B8AFA2]">
                       {c.extra > 0 ? `+${formatPrice(c.extra)} for heavy jaal` : 'Included in base atelier price'}
                     </div>
                   </button>
@@ -369,21 +423,18 @@ export function BespokeConfigurator() {
             </div>
 
             {/* Step 6: Sizing & Measurement Specification */}
-            <div className="space-y-2.5">
+            <div id="bespoke-step-6" className="space-y-2.5 scroll-mt-28">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[#D4AF37] font-bold block">
                 6. Sizing & Tailoring Mode
               </span>
               <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'unstitched', label: 'Unstitched Fabric' },
-                  { id: 'standard', label: 'Standard Stitched' },
-                  { id: 'bespoke', label: 'Custom Measurements' },
-                ].map((s) => (
+                {sizingOptions.map((s) => (
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => setSizingMode(s.id as any)}
-                    className={`py-2 px-2 text-center rounded-sm border text-[11px] uppercase tracking-wider transition-all ${
+                    onClick={() => setSizingMode(s.id)}
+                    aria-pressed={sizingMode === s.id}
+                    className={`min-h-11 rounded-sm border px-2 py-2 text-center text-[11px] uppercase tracking-wider transition-[color,background-color,border-color] duration-150 ${
                       sizingMode === s.id
                         ? 'border-[#D4AF37] bg-[#D4AF37]/15 text-[#F3E5AB] font-semibold'
                         : 'border-[#E2D9C8]/20 bg-[#1C1917]/40 text-[#E2D9C8] hover:border-[#D4AF37]/40'
@@ -401,7 +452,8 @@ export function BespokeConfigurator() {
                       key={size}
                       type="button"
                       onClick={() => setStandardSize(size)}
-                      className={`px-3 py-1.5 rounded-sm border text-xs transition-all ${
+                      aria-pressed={standardSize === size}
+                      className={`min-h-11 rounded-sm border px-3 py-1.5 text-xs transition-[color,background-color,border-color] duration-150 ${
                         standardSize === size
                           ? 'border-[#D4AF37] bg-[#D4AF37] text-[#1C1917] font-bold'
                           : 'border-[#E2D9C8]/30 bg-[#1C1917] text-[#E2D9C8] hover:border-[#D4AF37]/50'
@@ -416,51 +468,63 @@ export function BespokeConfigurator() {
               {sizingMode === 'bespoke' && (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#E2D9C8]/70 block mb-1">
+                    <label htmlFor="bespoke-bust" className="mb-1 block text-[9px] uppercase tracking-wider text-[#E2D9C8]">
                       Bust (inches)
                     </label>
                     <input
+                      id="bespoke-bust"
+                      name="bust"
                       type="text"
+                      inputMode="decimal"
                       placeholder='e.g. 38"'
                       value={measurements.bust}
                       onChange={(e) => setMeasurements({ ...measurements, bust: e.target.value })}
-                      className="w-full bg-[#1C1917] border border-[#E2D9C8]/30 rounded-sm px-2.5 py-1 text-xs text-[#FAFAF9] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full rounded-sm border border-[#E2D9C8]/50 bg-[#1C1917] px-2.5 py-2 text-base text-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#E2D9C8]/70 block mb-1">
+                    <label htmlFor="bespoke-waist" className="mb-1 block text-[9px] uppercase tracking-wider text-[#E2D9C8]">
                       Waist (inches)
                     </label>
                     <input
+                      id="bespoke-waist"
+                      name="waist"
                       type="text"
+                      inputMode="decimal"
                       placeholder='e.g. 32"'
                       value={measurements.waist}
                       onChange={(e) => setMeasurements({ ...measurements, waist: e.target.value })}
-                      className="w-full bg-[#1C1917] border border-[#E2D9C8]/30 rounded-sm px-2.5 py-1 text-xs text-[#FAFAF9] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full rounded-sm border border-[#E2D9C8]/50 bg-[#1C1917] px-2.5 py-2 text-base text-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#E2D9C8]/70 block mb-1">
+                    <label htmlFor="bespoke-hips" className="mb-1 block text-[9px] uppercase tracking-wider text-[#E2D9C8]">
                       Hips (inches)
                     </label>
                     <input
+                      id="bespoke-hips"
+                      name="hips"
                       type="text"
+                      inputMode="decimal"
                       placeholder='e.g. 42"'
                       value={measurements.hips}
                       onChange={(e) => setMeasurements({ ...measurements, hips: e.target.value })}
-                      className="w-full bg-[#1C1917] border border-[#E2D9C8]/30 rounded-sm px-2.5 py-1 text-xs text-[#FAFAF9] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full rounded-sm border border-[#E2D9C8]/50 bg-[#1C1917] px-2.5 py-2 text-base text-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] sm:text-xs"
                     />
                   </div>
                   <div>
-                    <label className="text-[9px] uppercase tracking-wider text-[#E2D9C8]/70 block mb-1">
+                    <label htmlFor="bespoke-length" className="mb-1 block text-[9px] uppercase tracking-wider text-[#E2D9C8]">
                       Length (inches)
                     </label>
                     <input
+                      id="bespoke-length"
+                      name="length"
                       type="text"
+                      inputMode="decimal"
                       placeholder='e.g. 48"'
                       value={measurements.length}
                       onChange={(e) => setMeasurements({ ...measurements, length: e.target.value })}
-                      className="w-full bg-[#1C1917] border border-[#E2D9C8]/30 rounded-sm px-2.5 py-1 text-xs text-[#FAFAF9] focus:outline-none focus:border-[#D4AF37]"
+                      className="w-full rounded-sm border border-[#E2D9C8]/50 bg-[#1C1917] px-2.5 py-2 text-base text-[#FAFAF9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F3E5AB] sm:text-xs"
                     />
                   </div>
                 </div>
@@ -500,29 +564,29 @@ export function BespokeConfigurator() {
 
             {/* Spec Summary Table */}
             <div className="space-y-2 border-t border-[#D4AF37]/20 pt-4 text-xs">
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Occasion</span>
                 <span className="text-[#FAFAF9] font-medium text-right">{occasion}</span>
               </div>
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Classification</span>
                 <span className="text-[#FAFAF9] font-medium text-right">
                   {garmentType === 'dress' ? 'Full Ensemble' : 'Heirloom Dupatta'}
                 </span>
               </div>
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Silhouette</span>
                 <span className="text-[#FAFAF9] font-medium text-right">{currentSilhouette.name}</span>
               </div>
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Foundation Fabric</span>
                 <span className="text-[#FAFAF9] font-medium text-right">{fabric}</span>
               </div>
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Dyeing Colorway</span>
                 <span className="text-[#D4AF37] font-medium text-right">{activeColorwayName}</span>
               </div>
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Sizing Mode</span>
                 <span className="text-[#FAFAF9] font-medium text-right uppercase text-[10px]">
                   {sizingMode === 'unstitched'
@@ -532,7 +596,7 @@ export function BespokeConfigurator() {
                     : 'Bespoke Custom'}
                 </span>
               </div>
-              <div className="flex justify-between text-[#E2D9C8]/70">
+              <div className="flex justify-between text-[#B8AFA2]">
                 <span>Handcraft Time</span>
                 <span className="text-[#FAFAF9] font-medium text-right">{currentSilhouette.time}</span>
               </div>
@@ -541,17 +605,20 @@ export function BespokeConfigurator() {
             {/* Price & Guarantee */}
             <div className="border-t border-[#D4AF37]/30 pt-4 flex items-baseline justify-between">
               <div>
-                <span className="text-[10px] uppercase tracking-wider text-[#78746E] block">
+                <span className="block text-[10px] uppercase tracking-wider text-[#B8AFA2]">
                   Estimated Commission
                 </span>
                 <span className="font-serif text-2xl sm:text-3xl font-bold text-[#FAFAF9]">
                   {formatPrice(totalPrice)}
                 </span>
                 {currency !== 'PKR' && (
-                  <span className="text-[10px] text-[#78746E] block">
+                  <span className="block text-[10px] text-[#B8AFA2]">
                     PKR {totalPrice.toLocaleString()}
                   </span>
                 )}
+                <span className="mt-1 block text-[10px] text-[#B8AFA2]">
+                  Approx. at current site rates: {diasporaEstimate}
+                </span>
               </div>
               <span className="text-[10px] text-[#D4AF37] uppercase tracking-widest text-right">
                 Bespoke Atelier Finish
@@ -562,18 +629,50 @@ export function BespokeConfigurator() {
             <button
               type="button"
               onClick={handleLaunchWhatsApp}
-              className="w-full py-4 bg-[#D4AF37] hover:bg-[#F3E5AB] text-[#1C1917] font-bold text-xs uppercase tracking-[0.2em] rounded-sm transition-all shadow-gold-subtle flex items-center justify-center gap-2"
+              className="min-h-12 w-full rounded-sm bg-[#D4AF37] py-4 text-xs font-bold uppercase tracking-[0.2em] text-[#1C1917] shadow-gold-subtle transition-[background-color,transform] duration-150 hover:bg-[#F3E5AB] active:scale-[0.96] flex items-center justify-center gap-2"
             >
               <WhatsAppHairlineIcon className="w-4 h-4 text-[#1C1917]" />
               <span>Send Configuration via WhatsApp</span>
             </button>
 
-            <p className="text-[10px] text-center text-[#78746E] leading-relaxed">
+            <p className="text-center text-[10px] leading-relaxed text-[#B8AFA2]">
               Routes directly to <strong>+92 323 0723602</strong> with your chosen occasion, silhouette, fabric, Pantone shade, and measurements.
             </p>
           </div>
         </div>
       </div>
     </section>
+    {showMobileSummary &&
+      createPortal(
+        <div
+          role="region"
+          aria-label="Live bespoke estimate"
+          className="fixed inset-x-0 bottom-0 z-[60] border-t border-[#D4AF37]/50 bg-[#1C1917]/95 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] text-[#FAFAF9] shadow-2xl backdrop-blur-md lg:hidden"
+        >
+          <div className="mx-auto flex max-w-3xl items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="h-8 w-8 shrink-0 rounded-full border border-white/40"
+              style={{ backgroundColor: activeColorwayHex }}
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[11px] font-medium">{currentSilhouette.name}</p>
+              <p aria-live="polite" aria-atomic="true" className="tabular-nums text-[10px] text-[#E2D9C8]">
+                {formatPrice(totalPrice, 'PKR')}
+                <span className="ml-1 text-[#B8AFA2]">≈ {diasporaEstimate}</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleLaunchWhatsApp}
+              className="min-h-11 shrink-0 rounded-sm bg-[#D4AF37] px-3 text-[10px] font-bold uppercase tracking-wider text-[#1C1917] transition-[background-color,transform] duration-150 hover:bg-[#F3E5AB] active:scale-[0.96]"
+            >
+              Send on WhatsApp
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
+    </>
   );
 }
