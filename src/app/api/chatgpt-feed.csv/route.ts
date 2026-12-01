@@ -10,9 +10,9 @@ function escapeCsv(value: string): string {
 }
 
 export async function GET() {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'
-  ).replace(/\/+$/, '');
+  // Keep feed landing pages on the verified storefront domain. A deployment
+  // environment override can otherwise emit Vercel preview URLs in product rows.
+  const baseUrl = 'https://uniqueboutique.tech';
   const currency = process.env.FEED_CURRENCY || 'PKR';
   const targetCountries = process.env.FEED_TARGET_COUNTRIES || 'PK';
 
