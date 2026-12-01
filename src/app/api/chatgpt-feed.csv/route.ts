@@ -14,6 +14,7 @@ export async function GET() {
     process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech'
   ).replace(/\/+$/, '');
   const currency = process.env.FEED_CURRENCY || 'PKR';
+  const targetCountries = process.env.FEED_TARGET_COUNTRIES || 'PK';
 
   const headers = [
     'item_id',
@@ -25,6 +26,7 @@ export async function GET() {
     'image_url',
     'availability',
     'price',
+    'target_countries',
   ];
 
   const rows = products.map((product) => {
@@ -43,6 +45,7 @@ export async function GET() {
       escapeCsv(imageUrl),
       escapeCsv(product.inStock ? 'in_stock' : 'out_of_stock'),
       escapeCsv(`${product.price} ${currency}`),
+      escapeCsv(targetCountries),
     ].join(',');
   });
 
