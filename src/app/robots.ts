@@ -1,6 +1,5 @@
 import { MetadataRoute } from 'next';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+import { SITE_URL } from '@/lib/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
@@ -11,7 +10,14 @@ export default function robots(): MetadataRoute.Robots {
         disallow: ['/api/admin/', '/admin/', '/cart', '/checkout', '/orders/track'],
       },
       {
-        userAgent: ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended', 'Applebot-Extended'],
+        userAgent: [
+          'GPTBot',
+          'OAI-SearchBot',
+          'ClaudeBot',
+          'PerplexityBot',
+          'Google-Extended',
+          'Applebot-Extended',
+        ],
         allow: ['/', '/llms.txt'],
         disallow: ['/api/admin/', '/admin/', '/cart', '/checkout', '/orders/track'],
       },

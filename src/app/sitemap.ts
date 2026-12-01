@@ -1,12 +1,15 @@
 import { MetadataRoute } from 'next';
 import { products } from '@/data/products';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+import { SITE_URL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date().toISOString();
 
-  const staticRoutes: Array<{ path: string; priority: number; changeFrequency: 'daily' | 'weekly' | 'monthly' }> = [
+  const staticRoutes: Array<{
+    path: string;
+    priority: number;
+    changeFrequency: 'daily' | 'weekly' | 'monthly';
+  }> = [
     { path: '', priority: 1.0, changeFrequency: 'daily' },
     { path: '/shop', priority: 0.9, changeFrequency: 'daily' },
     { path: '/our-craft', priority: 0.8, changeFrequency: 'monthly' },

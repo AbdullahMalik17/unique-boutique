@@ -22,20 +22,19 @@ export default function OurCraftPage() {
       <section className="relative bg-[#FAF8F5] py-20 border-b border-[#E2D9C8]">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
+            transition={{ duration: 0.5 }}
             className="space-y-4"
           >
-            <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold border border-[#D4AF37]/40 px-4 py-1.5 rounded-full bg-white">
-              The House of Heritage • Bahawalpur
-            </span>
             <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-normal text-[#1C1917] leading-tight">
-              Handcrafted with Soul, <br />
-              <span className="italic font-light text-[#D4AF37]">Cherished Across Generations</span>
+              Handcrafted in Bahawalpur,{' '}
+              <span className="italic font-light text-gold-editorial">
+                Cherished Across Generations
+              </span>
             </h1>
-            <p className="text-base text-[#78746E] max-w-2xl mx-auto leading-relaxed font-sans">
-              Every stitch carries the quiet mastery of Bahawalpur&apos;s royal artisan lineage. We preserve centuries-old Gota, Mukesh, and Karahi techniques.
+            <p className="text-base text-muted-editorial max-w-2xl mx-auto leading-relaxed font-sans">
+              Every stitch carries the quiet mastery of Bahawalpur&apos;s royal artisan lineage—preserving centuries-old Gota Patti, Mukesh badla wire, and Karahi techniques since 1998.
             </p>
           </motion.div>
         </div>

@@ -2,103 +2,93 @@
 
 import { useState, useRef } from 'react';
 import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { ZoomIn, ZoomOut } from 'lucide-react';
+import { ATELIER_BLUR_DATA_URL } from '@/lib/site';
 
 interface ZoomImageProps {
   src: string;
   alt: string;
 }
 
+/**
+ * High-Performance Couture Garment Loupe
+ * Uses Next.js optimized WebP/AVIF <Image> + GPU transform scaling instead of raw 6–9 MB PNG backgroundImage.
+ */
 export function ZoomImage({ src, alt }: ZoomImageProps) {
   const [isZoomed, setIsZoomed] = useState(false);
-  const [scale, setScale] = useState(1);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const imgRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ x: 50, y: 50 });
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!imgRef.current || !isZoomed) return;
+    if (!containerRef.current || !isZoomed) return;
 
-    const rect = imgRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-
+    const rect = containerRef.current.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     setPosition({ x, y });
   };
 
-  const handleZoomIn = () => {
-    setIsZoomed(true);
-    setScale(2);
-  };
-
-  const handleZoomOut = () => {
-    setIsZoomed(false);
-    setScale(1);
-    setPosition({ x: 0, y: 0 });
+  const toggleZoom = () => {
+    setIsZoomed((prev) => {
+      if (prev) setPosition({ x: 50, y: 50 });
+      return !prev;
+    });
   };
 
   return (
-    <div className="relative flex justify-center">
-      <div
-        ref={imgRef}
-        className="relative w-full max-w-[400px] overflow-hidden bg-cream cursor-crosshair rounded-sm"
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => isZoomed && handleZoomOut()}
-        style={{ aspectRatio: '3/4' }}
+    <div
+      ref={containerRef}
+      onClick={toggleZoom}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={() => {
+        if (isZoomed) {
+          setIsZoomed(false);
+          setPosition({ x: 50, y: 50 });
+        }
+      }}
+      className={`relative aspect-[3/4] w-full overflow-hidden bg-[#F4EFEA] select-none ${
+        isZoomed ? 'cursor-zoom-out' : 'cursor-zoom-in'
+      }`}
+    >
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        priority
+        {...({ fetchPriority: 'high' } as any)}
+        quality={85}
+        placeholder="blur"
+        blurDataURL={ATELIER_BLUR_DATA_URL}
+        sizes="(max-width: 1024px) 100vw, 56vw"
+        style={{
+          transformOrigin: `${position.x}% ${position.y}%`,
+          transform: isZoomed ? 'scale(2)' : 'scale(1)',
+        }}
+        className="object-cover transition-transform duration-200 ease-out"
+      />
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          toggleZoom();
+        }}
+        aria-pressed={isZoomed}
+        aria-label={isZoomed ? 'Zoom out garment detail' : 'Zoom in needlework detail'}
+        className="atelier-press absolute bottom-4 right-4 min-w-[42px] min-h-[42px] px-3 py-2 bg-[#FAFAF9]/92 hover:bg-[#1C1917] text-[#1C1917] hover:text-[#FAFAF9] border border-[#E2D9C8] rounded-full shadow-md flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-medium"
       >
-        <Image
-          src={src}
-          alt={alt}
-          width={400}
-          height={533}
-          className="object-cover"
-          sizes="(max-width: 768px) 100vw, 400px"
-          priority
-        />
-
-        {/* Zoom overlay effect */}
-        {isZoomed && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="absolute inset-0"
-            style={{
-              backgroundImage: `url(${src})`,
-              backgroundSize: `${scale * 100}%`,
-              backgroundPosition: `${position.x}% ${position.y}%`,
-              backgroundRepeat: 'no-repeat',
-            }}
-          />
-        )}
-      </div>
-
-      {/* Zoom Controls */}
-      <div className="absolute bottom-4 right-4 flex space-x-2">
-        {!isZoomed ? (
-          <button
-            onClick={handleZoomIn}
-            className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-gold hover:text-ivory transition-colors"
-            title="Zoom in"
-          >
-            <ZoomIn className="w-5 h-5" />
-          </button>
+        {isZoomed ? (
+          <>
+            <ZoomOut className="w-4 h-4" aria-hidden="true" />
+            <span>Reset</span>
+          </>
         ) : (
-          <button
-            onClick={handleZoomOut}
-            className="p-2 bg-white/90 backdrop-blur-sm rounded-full shadow-lg hover:bg-gold hover:text-ivory transition-colors"
-            title="Zoom out"
-          >
-            <ZoomOut className="w-5 h-5" />
-          </button>
+          <>
+            <ZoomIn className="w-4 h-4" aria-hidden="true" />
+            <span>Inspect Stitch</span>
+          </>
         )}
-      </div>
-
-      {/* Zoom hint */}
-      {!isZoomed && (
-        <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 text-ivory text-xs rounded-full">
-          Hover to zoom
-        </div>
-      )}
+      </button>
     </div>
   );
 }

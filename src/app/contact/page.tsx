@@ -30,12 +30,12 @@ export default function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   const [lastSubmission, setLastSubmission] = useState({ name: '', subject: '' });
 
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique.tech';
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://uniqueboutique1.vercel.app';
   const localBusinessSchema = {
     '@context': 'https://schema.org',
-    '@type': 'LocalBusiness',
+    '@type': ['LocalBusiness', 'ClothingStore'],
     name: 'Unique Boutique',
-    image: `${siteUrl}/products/image3.png`,
+    image: `${siteUrl}/og-image.jpg`,
     telephone: '+92-323-0723602',
     email: 'uniqueboutique.pk@gmail.com',
     address: {
@@ -120,24 +120,21 @@ export default function ContactPage() {
       {/* Hero Section */}
       <section className="bg-[#FAF8F5] py-16 border-b border-[#E2D9C8]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3">
-          <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
-            Private Atelier Concierge
-          </span>
           <motion.h1
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.45 }}
             className="text-4xl md:text-6xl font-serif font-normal text-[#1C1917]"
           >
-            Get in Touch
+            Private Atelier Concierge
           </motion.h1>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-sm sm:text-base text-[#78746E] max-w-2xl mx-auto"
+            transition={{ duration: 0.45, delay: 0.1 }}
+            className="text-sm sm:text-base text-muted-editorial max-w-2xl mx-auto"
           >
-            Inquire about bespoke bridal commissions, custom Pantone dyeing, or international DHL Express shipping.
+            Inquire about bespoke bridal commissions, custom Pantone dyeing, or insured 5–7 day DHL Express shipping.
           </motion.p>
         </div>
       </section>

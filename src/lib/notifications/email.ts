@@ -72,7 +72,7 @@ function buildContactEmailHtml(payload: ContactNotificationPayload): string {
 
     <!-- Body -->
     <div style="padding: 32px 28px;">
-      <div style="background-color: #fdfbf7; border-left: 4px solid #d4af37; padding: 14px 18px; margin-bottom: 24px; border-radius: 0 6px 6px 0;">
+      <div style="background-color: #fdfbf7; border: 1px solid #e2d9c8; padding: 14px 18px; margin-bottom: 24px; border-radius: 4px;">
         <span style="display: block; font-size: 12px; font-weight: 700; color: #8a7024; text-transform: uppercase; letter-spacing: 1px;">
           New Website Contact Message
         </span>

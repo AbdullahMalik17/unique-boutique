@@ -108,19 +108,16 @@ function ShopContent() {
       {/* Editorial Collection Header */}
       <section className="bg-[#FAF8F5] py-14 border-b border-[#E2D9C8] mb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-          <span className="text-[#D4AF37] text-xs uppercase tracking-[0.3em] font-semibold">
-            The Haute Couture Catalog
-          </span>
           <motion.h1
-            initial={{ opacity: 0, y: 18 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+            transition={{ duration: 0.4 }}
             className="text-4xl md:text-6xl font-serif font-normal text-[#1C1917]"
           >
-            Handcrafted Collections
+            Handcrafted Bahawalpur Collections
           </motion.h1>
-          <p className="text-sm text-[#78746E] max-w-xl mx-auto leading-relaxed">
-            Explore authentic Gota Patti, Mukesh wirework, and Fine Karahi ensembles handcrafted in Bahawalpur.
+          <p className="text-sm text-muted-editorial max-w-xl mx-auto leading-relaxed">
+            Explore authentic pure 80g chiffon Gota Patti, Mukesh badla wirework, and Fine Karahi ensembles—available for immediate checkout or bespoke tailoring.
           </p>
 
           {/* Quick Category Pills */}
@@ -183,13 +180,17 @@ function ShopContent() {
                 Search Catalog
               </h3>
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#78746E] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-muted-editorial absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
+                <label htmlFor="shop-sidebar-search" className="sr-only">
+                  Search catalog by craft or fabric
+                </label>
                 <input
-                  type="text"
+                  id="shop-sidebar-search"
+                  type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Mukesh, Tissue Silk, Barat..."
-                  className="w-full pl-8 pr-7 py-2 bg-[#FAFAF9] border border-[#E2D9C8] rounded-sm text-xs text-[#1C1917] focus:outline-none focus:border-[#D4AF37]"
+                  className="w-full pl-8 pr-7 py-2 bg-[#FAFAF9] border border-[#E2D9C8] rounded-sm text-base sm:text-xs text-[#1C1917] focus:outline-none focus:border-gold-editorial"
                 />
                 {searchQuery && (
                   <button
